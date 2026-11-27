@@ -52,7 +52,16 @@ export default function App() {
       <LocaleProvider>
         <CartProvider>
           <StatusBar style="light" />
-          <NavigationContainer theme={{ dark: true, colors: { background: colors.bg, card: colors.card, text: colors.text, border: colors.border, primary: colors.primary, notification: colors.primary } }}>
+          <NavigationContainer theme={{
+            dark: true,
+            colors: { background: colors.bg, card: colors.card, text: colors.text, border: colors.border, primary: colors.primary, notification: colors.primary },
+            fonts: {
+              regular: { fontFamily: 'System', fontWeight: '400' as const },
+              medium: { fontFamily: 'System', fontWeight: '500' as const },
+              bold: { fontFamily: 'System', fontWeight: '700' as const },
+              heavy: { fontFamily: 'System', fontWeight: '800' as const },
+            },
+          }}>
             <Stack.Navigator screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
               <Stack.Screen name="Main" component={Tabs} />
               <Stack.Screen name="Product" component={ProductScreen} />

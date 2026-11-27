@@ -73,6 +73,7 @@ const CATEGORY_TERMS: Array<[string, string[]]> = [
   ['cases', ['case', 'كيس', 'chassis', 'برج']],
   ['desktops', ['desktop', 'ديسكتوب', 'pc مكتبي', 'كمبيوتر مكتبي', 'all in one', 'aio']],
   ['printers', ['printer', 'طابعه', 'طابعة', 'اسكانر', 'scanner']],
+  ['home-appliances', ['refrigerator', 'ثلاجه', 'ثلاجة', 'microwave', 'ميكروويف', 'washing machine', 'غساله', 'غسالة', 'air fryer', 'قلايه', 'قلاية', 'vacuum', 'مكنسه', 'مكنسة', 'coffee maker', 'ماكينه قهوه', 'blender', 'خلاط', 'kettle', 'غلايه', 'غلاية']],
   ['accessories', ['accessory', 'accessories', 'اكسسوار', 'اكسسوارات', 'accessory', 'hub', 'هاب', 'usb', 'كابل', 'cable', 'stand', 'ستاند', 'adapter', 'ادابتر', 'webcam', 'كاميرا ويب', 'dock', 'card reader', 'كارت ريدر']],
 ]
 
@@ -554,11 +555,57 @@ function toProductCard(p: any, reason: string, overBudget = false) {
   }
 }
 
+// Rate limiting: guests are limited per IP. NOTE: this is a process-local
+// limiter — on serverless each instance has its own map, so it is a
+// best-effort abuse brake, not a hard guarantee. A shared store (e.g.
+// Upstash Redis) would be needed for strict distributed limits.
+const RATE_LIMIT = new Map<string, { count: number; resetAt: number }>()
+const RATE_LIMIT_MAX = 30
+const RATE_LIMIT_WINDOW_MS = 60 * 1000
+const MAX_BODY_BYTES = 16 * 1024
+const ALLOWED_ACTIONS = new Set([
+  'search_products',
+  'get_available_categories',
+  'get_category_filters',
+  'get_product_details',
+  'check_product_availability',
+  'compare_products',
+  'get_related_products',
+])
+
+function isRateLimited(ip: string): boolean {
+  const now = Date.now()
+  const entry = RATE_LIMIT.get(ip)
+  if (!entry || now > entry.resetAt) {
+    RATE_LIMIT.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS })
+    return false
+  }
+  if (entry.count >= RATE_LIMIT_MAX) return true
+  entry.count++
+  return false
+}
+
 export async function POST(request: NextRequest) {
   try {
+    const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
+    if (isRateLimited(ip)) {
+      return NextResponse.json({ success: false, error: 'rate_limited' }, { status: 429 })
+    }
+
+    const contentLength = Number(request.headers.get('content-length') || 0)
+    if (contentLength > MAX_BODY_BYTES) {
+      return NextResponse.json({ success: false, error: 'payload_too_large' }, { status: 413 })
+    }
+
     const rawBody = await request.text()
+    if (rawBody.length > MAX_BODY_BYTES) {
+      return NextResponse.json({ success: false, error: 'payload_too_large' }, { status: 413 })
+    }
     const body = rawBody ? JSON.parse(rawBody.replace(/^﻿/, '').trim()) : {}
     const action = String(body.action || 'search_products')
+    if (!ALLOWED_ACTIONS.has(action)) {
+      return NextResponse.json({ success: false, error: 'unknown_action' }, { status: 400 })
+    }
     const lang: 'ar' | 'en' = /[\u0600-\u06FF]/.test(String(body.text || '')) ? 'ar' : 'en'
 
     if (action === 'get_available_categories') {

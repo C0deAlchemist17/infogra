@@ -249,7 +249,7 @@ export default function AssistantWidget() {
                       {product.overBudget && (
                         <p className="mb-2 text-caption text-amber-300">{ar ? '↑ أعلى من الميزانية المطلوبة' : '↑ Above requested budget'}</p>
                       )}
-                      <div className="flex items-center gap-3 cursor-pointer" onClick={() => handleNavigation(`/store/product/${product.slug || product.id}`)}>
+                      <div className="flex items-center gap-3 cursor-pointer" onClick={() => handleNavigation(`/store/product/${product.id}`)}>
                         {product.image ? (
                           <img src={product.image} alt={product.name} className="w-16 h-16 bg-white rounded-lg object-contain p-1 flex-shrink-0" />
                         ) : (
@@ -264,7 +264,7 @@ export default function AssistantWidget() {
                       </div>
                       {product.reason && <p className="mt-2 text-caption text-white/80" dir="auto">{product.reason}</p>}
                       <div className="mt-3 grid grid-cols-3 gap-2">
-                        <button onClick={() => handleNavigation(`/store/product/${product.slug || product.id}`)} className="min-h-10 rounded-lg border border-white/15 text-caption text-white">{ar ? 'عرض' : 'View'}</button>
+                        <button onClick={() => handleNavigation(`/store/product/${product.id}`)} className="min-h-10 rounded-lg border border-white/15 text-caption text-white">{ar ? 'عرض' : 'View'}</button>
                         <button
                           onClick={async () => {
                             const next = comparedIds.includes(product.id)

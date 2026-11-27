@@ -2,6 +2,7 @@
 // More sustainable than rewriting large TypeScript files
 
 import { Product, Category, Brand } from '@/types/store'
+import { enforcePricePolicy } from '@/lib/pricing/policy'
 import * as fs from 'fs'
 import * as path from 'path'
 
@@ -277,11 +278,15 @@ export class JSONStorageManager {
             lastSynced: new Date().toISOString()
           }
         }
-        
+
+        // Enforce approved price policy: final price derives from the
+        // authoritative source price, never a compounded adjusted price.
+        merged[existingIndex] = enforcePricePolicy(merged[existingIndex] as any) as Product
+
         updated++
       } else {
-        // Add new product
-        merged.push(newProduct)
+        // Add new product — enforce price policy before inserting
+        merged.push(enforcePricePolicy(newProduct as any) as Product)
         added++
       }
     })

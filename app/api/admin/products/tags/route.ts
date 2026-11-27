@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { JSONStorageManager } from '@/lib/importers/json-storage-manager'
 
 interface Tag {
   id: string
@@ -14,28 +15,28 @@ let tags: Tag[] = [
     id: 'tag-1',
     name: 'Electronics',
     color: '#3b82f6',
-    productCount: 3250,
+    productCount: 0, // computed live in GET
     createdAt: new Date().toISOString(),
   },
   {
     id: 'tag-2',
     name: 'Accessories',
     color: '#10b981',
-    productCount: 1890,
+    productCount: 0, // computed live in GET
     createdAt: new Date().toISOString(),
   },
   {
     id: 'tag-3',
     name: 'Best Sellers',
     color: '#f59e0b',
-    productCount: 475,
+    productCount: 0, // computed live in GET
     createdAt: new Date().toISOString(),
   },
   {
     id: 'tag-4',
     name: 'New Arrivals',
     color: '#ef4444',
-    productCount: 320,
+    productCount: 0, // computed live in GET
     createdAt: new Date().toISOString(),
   },
 ]
@@ -58,7 +59,7 @@ export async function POST(request: Request) {
       id: `tag-${Date.now()}`,
       name,
       color,
-      productCount: 0,
+      productCount: 0, // computed live in GET
       createdAt: new Date().toISOString(),
     }
 

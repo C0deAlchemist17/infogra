@@ -4,6 +4,7 @@ import { ElhamdScraper } from '@/lib/importers/elhamd-scraper'
 import { ElhamdProductMapper } from '@/lib/importers/elhamd-mapper'
 import { JSONStorageManager } from '@/lib/importers/json-storage-manager'
 import { isAdminRequest, unauthorizedResponse } from '@/lib/auth/admin-auth'
+import { APPROVED_PRICING } from '@/lib/pricing/policy'
 
 export async function GET(request: NextRequest) {
   // Check authentication
@@ -35,10 +36,7 @@ export async function GET(request: NextRequest) {
     // Step 2: Map to INFOGRA format with 9% markup
     console.log('Step 2: Mapping products to INFOGRA format...')
     const mapper = new ElhamdProductMapper({
-      pricing: {
-        mode: 'percentage',
-        value: 9
-      },
+      pricing: APPROVED_PRICING,
       stockSync: false,
       fieldOverrides: {
         name: true,

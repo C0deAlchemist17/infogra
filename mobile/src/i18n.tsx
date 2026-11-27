@@ -74,12 +74,12 @@ export const CATEGORY_AR: Record<string, string> = {
   'security-systems': 'أنظمة مراقبة', speakers: 'مكبرات', desktops: 'كمبيوتر', storage: 'تخزين',
   monitors: 'شاشات', mice: 'ماوس', 'graphics-cards': 'كروت شاشة', keyboards: 'كيبورد',
   motherboards: 'ماذربورد', ram: 'رامات', processors: 'معالجات', 'power-supplies': 'باور سبلاي',
-  cases: 'كيسات', printers: 'طابعات', 'routers-networking': 'شبكات',
+  cases: 'كيسات', printers: 'طابعات', 'routers-networking': 'شبكات', 'home-appliances': 'أجهزة منزلية',
 }
 export const CATEGORY_EN: Record<string, string> = {
   accessories: 'Accessories', headsets: 'Headsets', laptops: 'Laptops', phones: 'Phones',
   'security-systems': 'Security & Surveillance', speakers: 'Speakers', desktops: 'Desktops', storage: 'Storage',
   monitors: 'Monitors', mice: 'Mice', 'graphics-cards': 'Graphics Cards', keyboards: 'Keyboards',
   motherboards: 'Motherboards', ram: 'RAM', processors: 'Processors', 'power-supplies': 'PSU',
-  cases: 'Cases', printers: 'Printers', 'routers-networking': 'Networking',
+  cases: 'Cases', printers: 'Printers', 'routers-networking': 'Networking', 'home-appliances': 'Home Appliances',
 }

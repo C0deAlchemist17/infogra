@@ -4,6 +4,7 @@ import { KimoScraper } from '@/lib/importers/kimo-scraper'
 import { KimoProductMapper } from '@/lib/importers/kimo-mapper'
 import { JSONStorageManager } from '@/lib/importers/json-storage-manager'
 import { isAdminRequest, unauthorizedResponse } from '@/lib/auth/admin-auth'
+import { APPROVED_PRICING } from '@/lib/pricing/policy'
 
 export async function GET(request: NextRequest) {
   // Check authentication
@@ -56,10 +57,7 @@ export async function GET(request: NextRequest) {
     
     // Map to INFOGRA format with no markup
     const mapper = new KimoProductMapper({
-      pricing: {
-        mode: 'unchanged',
-        value: 0
-      },
+      pricing: APPROVED_PRICING,
       stockSync: false,
       fieldOverrides: {
         name: true,

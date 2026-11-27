@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -16,12 +17,33 @@ import {
 } from 'lucide-react'
 import Link from 'next/link'
 
+interface AdminStats {
+  totalProducts?: number
+  totalInventory?: number
+  outOfStock?: number
+  lowStock?: number
+  totalSellingValue?: number
+}
+
 export default function AdminDashboard() {
-  const stats = [
-    { icon: Package, label: 'Total Products', value: '1,247', change: '+12%', color: 'text-accent-primary' },
-    { icon: ShoppingCart, label: 'Orders', value: '348', change: '+8%', color: 'text-accent-secondary' },
-    { icon: Users, label: 'Customers', value: '1,892', change: '+15%', color: 'text-accent-highlight' },
-    { icon: TrendingUp, label: 'Revenue', value: '$48,290', change: '+22%', color: 'text-accent-success' },
+  const [stats, setStats] = useState<AdminStats | null>(null)
+  const [statsError, setStatsError] = useState(false)
+
+  useEffect(() => {
+    fetch('/api/admin/products/stats')
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then(setStats)
+      .catch(() => setStatsError(true))
+  }, [])
+
+  const egp = (n?: number) => (typeof n === 'number' ? `EGP ${n.toLocaleString('en-US', { maximumFractionDigits: 0 })}` : '—')
+  const num = (n?: number) => (typeof n === 'number' ? n.toLocaleString('en-US') : '—')
+
+  const cards = [
+    { icon: Package, label: 'Total Products', value: num(stats?.totalProducts), color: 'text-accent-primary' },
+    { icon: Package, label: 'Units in Stock', value: num(stats?.totalInventory), color: 'text-accent-secondary' },
+    { icon: TrendingUp, label: 'Inventory Value (EGP)', value: egp(stats?.totalSellingValue), color: 'text-accent-highlight' },
+    { icon: ShoppingCart, label: 'Orders / Revenue', value: 'Unavailable', color: 'text-accent-success' },
   ]
 
   const quickActions = [
@@ -52,7 +74,7 @@ export default function AdminDashboard() {
         transition={{ duration: 1.5, delay: 0.2, ease: [0.25, 0.1, 0.25, 1] }}
         className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12"
       >
-        {stats.map((stat, index) => (
+        {cards.map((stat, index) => (
           <motion.div
             key={stat.label}
             initial={{ opacity: 0, y: 60 }}
@@ -65,10 +87,10 @@ export default function AdminDashboard() {
                   <div className="w-16 h-16 bg-accent-primary/10 rounded-xl flex items-center justify-center">
                     <stat.icon className={`w-8 h-8 ${stat.color}`} />
                   </div>
-                  <span className="text-small text-accent-success font-medium">{stat.change}</span>
                 </div>
                 <div className="text-h3 font-bold text-text-primary mb-3">{stat.value}</div>
                 <div className="text-body text-text-secondary">{stat.label}</div>
+                {statsError && <div className="text-small text-text-tertiary mt-2">Live stats unavailable</div>}
               </CardContent>
             </Card>
           </motion.div>

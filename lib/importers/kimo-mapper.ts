@@ -244,7 +244,8 @@ export class KimoProductMapper {
           break
       }
     }
-    
+    finalPrice = Math.round(finalPrice * 100) / 100
+
     // Calculate discount if original price exists
     let discount = 0
     if (kimoProduct.originalPrice && kimoProduct.originalPrice > sourcePrice) {
@@ -279,8 +280,8 @@ export class KimoProductMapper {
       stock: this.config.fieldOverrides.stock ? this.parseStock(kimoProduct.stock || '100') : 100,
       condition: (kimoProduct.condition === 'new' || kimoProduct.condition === 'refurbished') ? kimoProduct.condition : 'new',
       warranty: kimoProduct.warranty || '1 Year Warranty',
-      rating: 4.5,
-      reviews: Math.floor(Math.random() * 50) + 10,
+      rating: 0,
+      reviews: 0,
       isNew: true,
       isBestSeller: false,
       isFeatured: false,

@@ -53,3 +53,9 @@ temp_errors.txt
 data/storage/products.backup*.json
 data/storage/products-backup-*.json
 data/storage/products.json.bak-*
+
+# Mobile app dependencies
+mobile/node_modules/
+
+# Catalog backup snapshots directory
+data/storage/backups/

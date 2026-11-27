@@ -1,9 +1,16 @@
 // Inspection API to understand Kimo's HTML structure
 import { NextRequest, NextResponse } from 'next/server'
+import { isAdminRequest, unauthorizedResponse } from '@/lib/auth/admin-auth'
+
+const ALLOWED_HOST = 'kimostore.net'
+const FETCH_TIMEOUT_MS = 15000
+const MAX_HTML_BYTES = 2_000_000
 
 export async function GET(request: NextRequest) {
+  if (!isAdminRequest(request)) return unauthorizedResponse()
   try {
-    const response = await fetch('https://kimostore.net/', {
+    const response = await fetch(`https://${ALLOWED_HOST}/`, {
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
       headers: {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'
       }
@@ -13,7 +20,7 @@ export async function GET(request: NextRequest) {
       throw new Error(`Failed to fetch: ${response.statusText}`)
     }
 
-    const html = await response.text()
+    const html = (await response.text()).slice(0, MAX_HTML_BYTES)
     
     // Analyze the HTML structure
     const analysis = {

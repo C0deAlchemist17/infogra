@@ -28,6 +28,7 @@ const CATEGORY_LABELS: Record<string, string> = {
   speakers: 'Speakers',
   phones: 'Phones & Tablets',
   'security-systems': 'Security & Surveillance',
+  'home-appliances': 'Home Appliances',
 }
 
 const CATEGORY_LABELS_AR: Record<string, string> = {
@@ -51,6 +52,7 @@ const CATEGORY_LABELS_AR: Record<string, string> = {
   speakers: 'مكبرات صوت',
   phones: 'موبايلات وتابلت',
   'security-systems': 'أنظمة المراقبة والأمان',
+  'home-appliances': 'أجهزة منزلية',
 }
 
 const CONDITION_LABELS_AR: Record<string, string> = {

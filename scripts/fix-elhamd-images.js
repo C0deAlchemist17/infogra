@@ -95,10 +95,10 @@ async function fixProducts() {
       if (details.description) {
         product.description = details.description;
       }
-      if (details.price > 0) {
-        product.price = details.price;
-        product.originalPrice = details.price;
-      }
+      // NOTE: prices are intentionally NOT overwritten here.
+      // Final selling price = sourcePrice x approved uplift policy
+      // (INFOGRA_PRICE_UPLIFT_2_PERCENT_V1). Writing raw source prices
+      // would silently revert the approved adjustment.
       fixed++;
       console.log(`  ✓ Fixed: ${details.images.length} images`);
     } else {

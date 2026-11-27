@@ -135,7 +135,7 @@ function SearchContent() {
               <h2 className="text-h4 font-semibold text-text-primary mb-4">Products</h2>
               <div className="space-y-3">
                 {results.products.map((product) => (
-                  <Link key={product.id} href={`/store/product/${product.slug}`} className="block card-premium rounded-xl p-4 group">
+                  <Link key={product.id} href={`/store/product/${product.id}`} className="block card-premium rounded-xl p-4 group">
                     <div className="flex items-center justify-between">
                       <div>
                         <h3 className="text-body font-semibold text-text-primary group-hover:text-accent-primary transition-colors">{product.name}</h3>

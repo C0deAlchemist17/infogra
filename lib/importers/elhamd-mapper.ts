@@ -161,7 +161,8 @@ export class ElhamdProductMapper {
           break
       }
     }
-    
+    finalPrice = Math.round(finalPrice * 100) / 100
+
     // Calculate discount if original price exists
     let discount = 0
     if (elhamdProduct.originalPrice && elhamdProduct.originalPrice > sourcePrice) {
@@ -196,8 +197,8 @@ export class ElhamdProductMapper {
       stock: this.config.fieldOverrides.stock ? this.parseStock(elhamdProduct.stock || '100') : 100,
       condition: 'new',
       warranty: '1 Year Warranty',
-      rating: 4.5,
-      reviews: Math.floor(Math.random() * 50) + 10,
+      rating: 0,
+      reviews: 0,
       isNew: true,
       isBestSeller: false,
       isFeatured: false,

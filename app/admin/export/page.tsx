@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -12,9 +12,18 @@ import {
   ArrowRight
 } from 'lucide-react'
 import { ProductImportEngine } from '@/lib/import-engine'
-import { products } from '@/data/products'
 
 export default function ExportPage() {
+  const [products, setProducts] = useState<any[]>([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    fetch('/api/products?storage=true&limit=10000')
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((data) => setProducts(data.products || []))
+      .catch(() => setProducts([]))
+      .finally(() => setLoading(false))
+  }, [])
   const [format, setFormat] = useState<'csv' | 'json'>('csv')
   const [isExporting, setIsExporting] = useState(false)
   const [exportResult, setExportResult] = useState<{ success: boolean; message: string } | null>(null)

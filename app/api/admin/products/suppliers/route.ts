@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { JSONStorageManager } from '@/lib/importers/json-storage-manager'
 
 interface Supplier {
   id: string
@@ -19,9 +20,9 @@ let suppliers: Supplier[] = [
     name: 'Kimo Store',
     contact: 'Kimo Store Manager',
     email: 'contact@kimostore.net',
-    phone: '+20 123 456 7890',
-    address: 'Cairo, Egypt',
-    productCount: 4656,
+    phone: '',
+    address: '',
+    productCount: 0, // computed live from catalog in GET
     notes: 'Primary electronics supplier',
     createdAt: new Date().toISOString(),
   },
@@ -29,18 +30,39 @@ let suppliers: Supplier[] = [
     id: 'supplier-2',
     name: 'Elhamd Store',
     contact: 'Elhamd Store Manager',
-    email: 'info@elhamd.com',
-    phone: '+20 987 654 3210',
-    address: 'Alexandria, Egypt',
-    productCount: 957,
+    email: 'info@elhamdstore.com',
+    phone: '',
+    address: '',
+    productCount: 0, // computed live from catalog in GET
     notes: 'Secondary electronics supplier',
     createdAt: new Date().toISOString(),
   },
 ]
 
+async function realProductCounts(): Promise<Map<string, number>> {
+  const counts = new Map<string, number>()
+  try {
+    const storage = new JSONStorageManager()
+    const products = await storage.getAllProducts()
+    for (const p of products as any[]) {
+      const source = String(p.sourceMetadata?.source || '').toLowerCase()
+      if (!source) continue
+      counts.set(source, (counts.get(source) || 0) + 1)
+    }
+  } catch {
+    // catalog unavailable — counts stay 0 rather than fabricated
+  }
+  return counts
+}
+
 export async function GET() {
   try {
-    return NextResponse.json({ suppliers })
+    const counts = await realProductCounts()
+    const withCounts = suppliers.map((s) => ({
+      ...s,
+      productCount: counts.get(s.name.toLowerCase()) ?? 0,
+    }))
+    return NextResponse.json({ suppliers: withCounts })
   } catch (error) {
     console.error('Error fetching suppliers:', error)
     return NextResponse.json({ error: 'Failed to fetch suppliers' }, { status: 500 })

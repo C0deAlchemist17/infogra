@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -17,16 +17,22 @@ import {
   CheckCircle,
   ArrowUpDown
 } from 'lucide-react'
-import { products } from '@/data/products'
-
 export default function InventoryPage() {
+  const [products, setProducts] = useState<any[]>([])
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedProducts, setSelectedProducts] = useState<Set<string>>(new Set())
   const [filterStatus, setFilterStatus] = useState<'all' | 'in-stock' | 'low-stock' | 'out-of-stock'>('all')
 
+  useEffect(() => {
+    fetch('/api/products?storage=true&limit=10000')
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((data) => setProducts(data.products || []))
+      .catch(() => setProducts([]))
+  }, [])
+
   const filteredProducts = products.filter(product => {
-    const matchesSearch = product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         product.brand.toLowerCase().includes(searchQuery.toLowerCase())
+    const matchesSearch = product.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (product.brand || '').toLowerCase().includes(searchQuery.toLowerCase())
     
     const matchesFilter = filterStatus === 'all' ||
                          (filterStatus === 'in-stock' && product.stock > 10) ||

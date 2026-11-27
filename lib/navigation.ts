@@ -60,6 +60,11 @@ export const siteConfig = {
   url: typeof process !== 'undefined' && process.env?.NEXT_PUBLIC_SITE_URL ? process.env.NEXT_PUBLIC_SITE_URL : 'https://infogra.tech',
   email: 'infograofficial1@gmail.com',
   phone: '+20 106 186 6211',
+  // Displayed mobile contact number (shown on contact/store UI).
   mobile: '+201557016170',
+  // WhatsApp order recipient — intentionally a DIFFERENT number than `mobile`.
+  // All WhatsApp ordering (cart, product pages, PC builder, contact) routes here.
+  // TODO(business): confirm whether orders should go to `mobile` instead and
+  // update this single value if so — do not hardcode numbers in components.
   whatsapp: '201061866211',
 }

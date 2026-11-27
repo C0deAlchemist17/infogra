@@ -6,6 +6,7 @@ import { ElhamdScraper } from '@/lib/importers/elhamd-scraper'
 import { ElhamdProductMapper } from '@/lib/importers/elhamd-mapper'
 import { JSONStorageManager } from '@/lib/importers/json-storage-manager'
 import { isAdminRequest, unauthorizedResponse } from '@/lib/auth/admin-auth'
+import { APPROVED_PRICING } from '@/lib/pricing/policy'
 
 export async function GET(request: NextRequest) {
   if (!isAdminRequest(request)) {
@@ -72,10 +73,7 @@ export async function GET(request: NextRequest) {
     // Phase 3: Mapping
     console.log('\n=== PHASE 3: MAPPING ===')
     const mapper = new ElhamdProductMapper({
-      pricing: {
-        mode: 'percentage',
-        value: 0 // No markup - use original prices
-      },
+      pricing: APPROVED_PRICING,
       stockSync: false,
       fieldOverrides: {
         name: true,

@@ -4,6 +4,7 @@ import { ParallelKimoScraper } from '@/lib/importers/parallel-kimo-scraper'
 import { KimoProductMapper } from '@/lib/importers/kimo-mapper'
 import { JSONStorageManager } from '@/lib/importers/json-storage-manager'
 import { isAdminRequest, unauthorizedResponse } from '@/lib/auth/admin-auth'
+import { APPROVED_PRICING } from '@/lib/pricing/policy'
 
 export async function GET(request: NextRequest) {
   if (!isAdminRequest(request)) {
@@ -26,10 +27,7 @@ export async function GET(request: NextRequest) {
     // Map to INFOGRA format with 9% markup
     console.log('Mapping products to INFOGRA format...')
     const mapper = new KimoProductMapper({
-      pricing: {
-        mode: 'percentage',
-        value: 9
-      },
+      pricing: APPROVED_PRICING,
       stockSync: false,
       fieldOverrides: {
         name: true,
