@@ -21,18 +21,25 @@ import { mainNavigation, siteConfig } from '@/lib/navigation'
 
 const storeCategories = [
   { name: 'Laptops', nameAr: 'لابتوبات', slug: 'laptops' },
+  { name: 'Desktops', nameAr: 'كمبيوتر مكتبي', slug: 'desktops' },
+  { name: 'Monitors', nameAr: 'شاشات', slug: 'monitors' },
   { name: 'Processors', nameAr: 'معالجات', slug: 'processors' },
   { name: 'Graphics Cards', nameAr: 'كروت شاشة', slug: 'graphics-cards' },
   { name: 'Motherboards', nameAr: 'ماذربورد', slug: 'motherboards' },
   { name: 'RAM', nameAr: 'رامات', slug: 'ram' },
   { name: 'Storage', nameAr: 'تخزين', slug: 'storage' },
-  { name: 'Monitors', nameAr: 'شاشات', slug: 'monitors' },
+  { name: 'Power Supplies', nameAr: 'باور سبلاي', slug: 'power-supplies' },
+  { name: 'Cases', nameAr: 'كيسات', slug: 'cases' },
   { name: 'Keyboards', nameAr: 'كيبورد', slug: 'keyboards' },
   { name: 'Mice', nameAr: 'ماوس', slug: 'mice' },
   { name: 'Headsets', nameAr: 'سماعات', slug: 'headsets' },
   { name: 'Speakers', nameAr: 'مكبرات الصوت', slug: 'speakers' },
-  { name: 'Accessories', nameAr: 'إكسسوارات', slug: 'accessories' },
+  { name: 'Phones & Tablets', nameAr: 'موبايلات وتابلت', slug: 'phones' },
+  { name: 'Printers', nameAr: 'طابعات', slug: 'printers' },
   { name: 'Networking', nameAr: 'شبكات', slug: 'routers-networking' },
+  { name: 'Security & Surveillance', nameAr: 'أنظمة المراقبة والأمان', slug: 'security-systems' },
+  { name: 'Home Appliances', nameAr: 'أجهزة منزلية', slug: 'home-appliances' },
+  { name: 'Accessories', nameAr: 'إكسسوارات', slug: 'accessories' },
 ]
 
 export default function MobileNavigation() {

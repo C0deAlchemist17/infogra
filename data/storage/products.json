@@ -18066,7 +18066,7 @@
       "description": "",
       "features": [],
       "stock": 100,
-      "condition": "new",
+      "condition": "open box",
       "warranty": "",
       "rating": 0,
       "reviews": 0,
@@ -18091,7 +18091,8 @@
         "version": "INFOGRA_PRICE_UPLIFT_2_PERCENT_V1",
         "appliedAt": "2026-11-27T05:38:34.918Z",
         "factor": 1.02
-      }
+      },
+      "conditionUpdatedAt": "2026-11-27T12:54:12.692Z"
     },
     {
       "id": "antec-flux-argb-gaming-mid-tower-case-black",
@@ -19621,7 +19622,7 @@
       "description": "",
       "features": [],
       "stock": 100,
-      "condition": "new",
+      "condition": "open box",
       "warranty": "",
       "rating": 0,
       "reviews": 0,
@@ -19643,7 +19644,8 @@
         "version": "INFOGRA_PRICE_UPLIFT_2_PERCENT_V1",
         "appliedAt": "2026-11-27T05:38:34.918Z",
         "factor": 1.02
-      }
+      },
+      "conditionUpdatedAt": "2026-11-27T12:54:12.692Z"
     },
     {
       "id": "msi-mag-a750gn-pcie5-750w-80-plus-gold-certified-power-supply",
@@ -21624,7 +21626,7 @@
       "description": "",
       "features": [],
       "stock": 100,
-      "condition": "new",
+      "condition": "open box",
       "warranty": "",
       "rating": 0,
       "reviews": 0,
@@ -21647,7 +21649,8 @@
         "version": "INFOGRA_PRICE_UPLIFT_2_PERCENT_V1",
         "appliedAt": "2026-11-27T05:38:34.918Z",
         "factor": 1.02
-      }
+      },
+      "conditionUpdatedAt": "2026-11-27T12:54:12.692Z"
     },
     {
       "id": "id-cooling-frozn-a620-gdl-cpu-air-cooler",
@@ -34876,7 +34879,7 @@
       "description": "",
       "features": [],
       "stock": 100,
-      "condition": "new",
+      "condition": "open box",
       "warranty": "",
       "rating": 0,
       "reviews": 0,
@@ -34903,7 +34906,8 @@
         "version": "INFOGRA_PRICE_UPLIFT_2_PERCENT_V1",
         "appliedAt": "2026-11-27T05:38:34.918Z",
         "factor": 1.02
-      }
+      },
+      "conditionUpdatedAt": "2026-11-27T12:54:12.692Z"
     },
     {
       "id": "jbl-xtreme-4-waterproof-portable-bluetooth-speaker",
@@ -53371,7 +53375,7 @@
       "description": "",
       "features": [],
       "stock": 100,
-      "condition": "new",
+      "condition": "used",
       "warranty": "",
       "rating": 0,
       "reviews": 0,
@@ -53394,7 +53398,8 @@
         "version": "INFOGRA_PRICE_UPLIFT_2_PERCENT_V1",
         "appliedAt": "2026-11-27T05:38:34.919Z",
         "factor": 1.02
-      }
+      },
+      "conditionUpdatedAt": "2026-11-27T12:54:12.693Z"
     },
     {
       "id": "logitech-g29-driving-force-racing-wheel",
@@ -135283,7 +135288,7 @@
       "description": "",
       "features": [],
       "stock": 100,
-      "condition": "new",
+      "condition": "open box",
       "warranty": "",
       "rating": 0,
       "reviews": 0,
@@ -135308,7 +135313,8 @@
         "factor": 1.02
       },
       "previousCategory": "accessories",
-      "categoryUpdatedAt": "2026-11-27T06:59:46.368Z"
+      "categoryUpdatedAt": "2026-11-27T06:59:46.368Z",
+      "conditionUpdatedAt": "2026-11-27T12:54:12.694Z"
     },
     {
       "id": "arzum-okka-solo-m-semi-automatic-espresso-coffee-maker-ok0032-04-1628w-black-copper",
@@ -141179,7 +141185,7 @@
       "description": "",
       "features": [],
       "stock": 100,
-      "condition": "new",
+      "condition": "open box",
       "warranty": "",
       "rating": 0,
       "reviews": 0,
@@ -141206,7 +141212,8 @@
         "version": "INFOGRA_PRICE_UPLIFT_2_PERCENT_V1",
         "appliedAt": "2026-11-27T05:38:34.922Z",
         "factor": 1.02
-      }
+      },
+      "conditionUpdatedAt": "2026-11-27T12:54:12.694Z"
     },
     {
       "id": "returnal-game-sony-ps5-english-edition",
@@ -193981,7 +193988,7 @@
       "description": "",
       "features": [],
       "stock": 100,
-      "condition": "new",
+      "condition": "used",
       "warranty": "",
       "rating": 0,
       "reviews": 0,
@@ -194008,7 +194015,8 @@
         "version": "INFOGRA_PRICE_UPLIFT_2_PERCENT_V1",
         "appliedAt": "2026-11-27T05:38:34.923Z",
         "factor": 1.02
-      }
+      },
+      "conditionUpdatedAt": "2026-11-27T12:54:12.695Z"
     },
     {
       "id": "hp-elitedisplay-e232-23-inch-led-fhd-hdmi-monitor-original-used",
