@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "INFOGRA",
+    "slug": "infogra",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "infogra",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#020919",
+    "splash": {
+      "backgroundColor": "#020919"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "tech.infogra.app"
+    },
+    "android": {
+      "package": "tech.infogra.app",
+      "permissions": []
+    },
+    "extra": {
+      "apiBaseUrl": "https://www.infogra.tech"
+    }
+  }
+}

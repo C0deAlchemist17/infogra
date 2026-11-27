@@ -150,7 +150,7 @@ const StudioWork = () => {
 
         <motion.div initial={{ opacity: 0, y: 30 }} animate={hasBeenVisible ? { opacity: 1, y: 0 } : {}}
           transition={{ delay: 0.3, duration: 1.2, ease: [0.25, 0.1, 0.25, 1] }} className="flex justify-center mb-24">
-          <div className="inline-flex glass rounded-full p-1 border border-border-subtle" role="tablist" aria-label={isRTL ? 'تصفية المشاريع' : 'Project filters'}>
+          <div className="inline-flex max-w-full flex-wrap justify-center glass rounded-full p-1 border border-border-subtle" role="tablist" aria-label={isRTL ? 'تصفية المشاريع' : 'Project filters'}>
             {filters.map((filter) => (
               <button key={filter.id} onClick={() => setActiveFilter(filter.id)} onMouseEnter={addHoverEffect} onMouseLeave={removeHoverEffect}
                 role="tab" aria-selected={activeFilter === filter.id}

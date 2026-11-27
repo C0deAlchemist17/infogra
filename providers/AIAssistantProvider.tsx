@@ -5,6 +5,28 @@ import { usePathname } from 'next/navigation'
 import { Message, UserPreferences, PageType } from '@/types/ai-assistant'
 import { generateResponse, getPageType } from '@/lib/ai/conversation-service'
 
+interface ShoppingContext {
+  category?: string
+  brand?: string
+  budget?: number
+  minPrice?: number
+  specs: {
+    refreshRate?: number
+    screenSize?: number
+    ramGB?: number
+    storageGB?: number
+    resolution?: string
+    socket?: string
+    gpuModel?: string
+    ddrGen?: number
+  }
+  gaming?: boolean
+  cheapest?: boolean
+  best?: boolean
+  terms?: string[]
+  lastProductIds?: string[]
+}
+
 interface AIAssistantContextType {
   isOpen: boolean
   setIsOpen: (open: boolean) => void
@@ -12,6 +34,8 @@ interface AIAssistantContextType {
   messages: Message[]
   suggestions: string[]
   preferences: UserPreferences
+  shoppingContext: ShoppingContext | null
+  clearShoppingContext: () => void
   sendMessage: (content: string) => void
   clearChat: () => void
   trackProductView: (productId: string) => void
@@ -24,9 +48,15 @@ const AIAssistantContext = createContext<AIAssistantContextType | undefined>(und
 const defaultPreferences: UserPreferences = {
   language: undefined, // No default - detect from user input
   budget: undefined,
+  category: undefined,
+  brand: undefined,
   interests: [],
   viewedProducts: [],
   conversationCount: 0,
+}
+
+const defaultShoppingContext: ShoppingContext = {
+  specs: {},
 }
 
 // Pure functions - defined outside component to avoid recreation on every render
@@ -87,14 +117,125 @@ function extractInterests(content: string): string[] {
   return interests
 }
 
+// Follow-up detection: short constraint refinements while a shopping context is active
+const SHOPPING_KEYWORDS = /laptop|monitor|شاشة|شاشه|مونيتور|لابتوب|لاب توب|كارت شاشة|كرت شاشة|gpu|processor|معالج|بروسسور|رام|ram|mouse|ماوس|keyboard|كيبورد|ssd|hdd|router|راوتر|سماعة|سماعات|هيدست|طابعة|printer|كارت|جرافيك|رقية|رقيه|مذربورد|ماذربورد|motherboard|desktop|ديسكتوب|pc|cases?|كيس|storage|هارد|استوريج|power supply|باور|ايرفونز|headset|earbuds|webcam|كاميرا/i
+const FOLLOW_UP_PATTERN = /(\d|hz|هرتز|جيجا|gb|tb|بوصة|انش|"|ddr|rtx|gtx|rx|intel|amd|nvidia|hp|dell|lenovo|msi|asus|samsung|lg|aoc|am4|am5|lga|سوكيت|مقاس|سرعة|تحديث|دقة|الوان|لون|new|used|مستعمل|جديد|ارخص|أغلى|اغلى|زود|زوّد|زودها|قلل|نقص|كده|كدا|برضه|برضو|كمان|بدل|غير|شيل|امسح|clear|show|اعرض|وريني|هات|جيب|لسه|فقط|only|instead|cheaper|expensive|bigger|smaller|faster|slower|cheapest|best|worst|more|less|higher|lower|upgrade|downgrade)/i
+const CLEAR_PATTERN = /(شيل|امسح|clear|reset|بدون فلتر|show all|كل المنتجات|وريني كل|كل حاجه|ازاي|إزاي|كيف)/i
+
+function contextHasConstraints(c: ShoppingContext | null): boolean {
+  if (!c) return false
+  return !!(c.category || c.brand || c.budget || c.minPrice || c.gaming || c.cheapest || c.best ||
+    Object.keys(c.specs || {}).length > 0 || (c.terms && c.terms.length > 0))
+}
+
+function isFollowUp(content: string, hasContext: boolean): boolean {
+  if (!hasContext) return false
+  const trimmed = content.trim()
+  if (trimmed.length > 120) return false
+  return FOLLOW_UP_PATTERN.test(trimmed)
+}
+
+function contextToApi(context: ShoppingContext | null) {
+  if (!context) return undefined
+  return {
+    category: context.category,
+    brand: context.brand,
+    budget: context.budget,
+    minPrice: context.minPrice,
+    specs: context.specs,
+    gaming: context.gaming,
+    cheapest: context.cheapest,
+    best: context.best,
+    terms: context.terms,
+    lastProductIds: context.lastProductIds,
+  }
+}
+
+function interpretedToContext(interpreted: any, previous: ShoppingContext | null): ShoppingContext {
+  const specs = interpreted?.specs || {}
+  const cleanSpecs = Object.fromEntries(Object.entries(specs).filter(([, v]) => v !== undefined && v !== null && v !== ''))
+  const cleared: string[] = interpreted?.cleared || []
+  const clearedSet = new Set(cleared)
+  const hasAny = interpreted?.category || interpreted?.brand || interpreted?.budget || interpreted?.minPrice || Object.keys(cleanSpecs).length > 0 || interpreted?.gaming || interpreted?.cheapest || interpreted?.best || cleared.length > 0
+  if (!hasAny) return previous || defaultShoppingContext
+  const specCleared: Record<string, boolean> = {
+    refreshRate: clearedSet.has('refreshRate'),
+    screenSize: clearedSet.has('screenSize'),
+    ramGB: clearedSet.has('ramGB'),
+    storageGB: clearedSet.has('storageGB'),
+    resolution: clearedSet.has('resolution'),
+    socket: clearedSet.has('socket'),
+    gpuModel: clearedSet.has('gpuModel'),
+    ddrGen: clearedSet.has('ramGB'),
+    storageType: clearedSet.has('storageGB'),
+  }
+  const mergedSpecs = { ...(previous?.specs || {}) }
+  for (const [k, v] of Object.entries(cleanSpecs)) (mergedSpecs as any)[k] = v
+  for (const [k, flag] of Object.entries(specCleared)) if (flag) delete (mergedSpecs as any)[k]
+  return {
+    category: clearedSet.has('all') ? undefined : (interpreted.category ?? previous?.category),
+    brand: clearedSet.has('all') ? undefined : (interpreted.brand ?? previous?.brand),
+    budget: clearedSet.has('all') || clearedSet.has('budget') ? undefined : (interpreted.budget ?? previous?.budget),
+    minPrice: clearedSet.has('all') || clearedSet.has('budget') ? undefined : (interpreted.minPrice ?? previous?.minPrice),
+    specs: clearedSet.has('all') ? {} : mergedSpecs,
+    gaming: clearedSet.has('all') ? undefined : (interpreted.gaming ?? previous?.gaming),
+    cheapest: clearedSet.has('all') ? undefined : (interpreted.cheapest ?? previous?.cheapest),
+    best: clearedSet.has('all') ? undefined : (interpreted.best ?? previous?.best),
+    terms: clearedSet.has('all') ? undefined : (interpreted.terms?.length ? interpreted.terms : previous?.terms),
+    lastProductIds: clearedSet.has('all') ? undefined : previous?.lastProductIds,
+  }
+}
+
 export function AIAssistantProvider({ children }: { children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false)
   const [isTyping, setIsTyping] = useState(false)
   const [messages, setMessages] = useState<Message[]>([])
   const [suggestions, setSuggestions] = useState<string[]>([
-    'Featured Products', 'Our Services', 'Build PC', 'Contact Us'
+    'رشحلي شاشة في حدود 5000 جنيه', 'عايز لابتوب للشغل', 'قارنلي كروت الشاشة', 'عايز تجميعة كمبيوتر'
   ])
   const [preferences, setPreferences] = useState<UserPreferences>(defaultPreferences)
+  const [shoppingContext, setShoppingContext] = useState<ShoppingContext | null>(null)
+
+  useEffect(() => {
+    try {
+      const savedMessages = localStorage.getItem('infogra-assistant-messages')
+      const savedPreferences = localStorage.getItem('infogra-assistant-preferences')
+      const savedShopping = localStorage.getItem('infogra-shopping-context')
+      if (savedMessages) setMessages(JSON.parse(savedMessages))
+      if (savedPreferences) setPreferences(JSON.parse(savedPreferences))
+      if (savedShopping) setShoppingContext(JSON.parse(savedShopping))
+    } catch (error) {
+      console.error('Failed to restore assistant conversation:', error)
+    }
+  }, [])
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('infogra-assistant-messages', JSON.stringify(messages))
+    } catch (error) {
+      console.error('Failed to save assistant conversation:', error)
+    }
+  }, [messages])
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('infogra-assistant-preferences', JSON.stringify(preferences))
+    } catch (error) {
+      console.error('Failed to save assistant preferences:', error)
+    }
+  }, [preferences])
+
+  useEffect(() => {
+    try {
+      if (shoppingContext) {
+        localStorage.setItem('infogra-shopping-context', JSON.stringify(shoppingContext))
+      } else {
+        localStorage.removeItem('infogra-shopping-context')
+      }
+    } catch (error) {
+      console.error('Failed to save shopping context:', error)
+    }
+  }, [shoppingContext])
   
   const pathname = usePathname()
   const pageType = getPageType(pathname)
@@ -115,28 +256,33 @@ export function AIAssistantProvider({ children }: { children: ReactNode }) {
     return () => document.removeEventListener('keydown', handleKeyDown)
   }, [isOpen])
 
-  // Welcome message on first open - removed to let user initiate conversation
-  // This ensures language detection happens from user input, not default
+  // Welcome message on first open - Arabic-first per site default.
+  // Language detection only inspects user messages, so this never forces a locale.
   useEffect(() => {
     if (isOpen && messages.length === 0) {
-      // Empty welcome - let user speak first for language detection
-      setSuggestions(['Featured Products', 'Our Services', 'Build PC', 'Contact Us'])
+      setMessages([{
+        id: `welcome-${Date.now()}`,
+        role: 'assistant',
+        content: 'أهلاً بيك في INFOGRA 👋\nأنا مساعدك الذكي، أقدر أساعدك تلاقي المنتجات المناسبة لاحتياجاتك وميزانيتك من متجرنا.\nجرّب تسأل زي: "رشحلي شاشة في حدود 5000 جنيه" أو "عايز لابتوب للشغل".',
+        timestamp: Date.now(),
+      }])
+      setSuggestions(['رشحلي شاشة في حدود 5000 جنيه', 'عايز لابتوب للشغل', 'قارنلي كروت الشاشة', 'عايز تجميعة كمبيوتر'])
     }
   }, [isOpen, messages.length])
 
   // Update suggestions based on page type
   useEffect(() => {
     const pageSuggestions: Record<PageType, string[]> = {
-      home: ['Featured Products', 'Our Services', 'Build PC', 'Contact Us'],
-      store: ['Gaming Laptops', 'Graphics Cards', 'Build PC', 'Deals'],
-      product: ['Specifications', 'Compare', 'WhatsApp Inquiry', 'Related Products'],
-      services: ['Web Development', 'UI/UX Design', 'Branding', 'AI Solutions'],
-      portfolio: ['Our Process', 'Start Project', 'View Services', 'Contact Us'],
-      contact: ['Send Message', 'WhatsApp', 'Book Consultation', 'Office Location'],
-      faq: ['Contact Support', 'View Services', 'Build PC', 'Store'],
-      about: ['Our Team', 'Services', 'Portfolio', 'Contact'],
-      blog: ['Latest Posts', 'Subscribe', 'Contact Us', 'Services'],
-      other: ['Home', 'Store', 'Services', 'Contact'],
+      home: ['رشحلي شاشة في حدود 5000 جنيه', 'عايز لابتوب للشغل', 'قارنلي كروت الشاشة', 'عايز تجميعة كمبيوتر'],
+      store: ['لابتوبات جيمنج', 'كروت الشاشة', 'تجميعة كمبيوتر', 'العروض'],
+      product: ['المواصفات', 'قارن المنتج', 'استفسار واتساب', 'منتجات مشابهة'],
+      services: ['تطوير المواقع', 'تصميم واجهات', 'هوية العلامة', 'حلول الذكاء الاصطناعي'],
+      portfolio: ['طريقة العمل', 'ابدأ مشروعك', 'عرض الخدمات', 'تواصل معنا'],
+      contact: ['ارسال رسالة', 'واتساب', 'احجز استشارة', 'موقع المكتب'],
+      faq: ['تواصل مع الدعم', 'عرض الخدمات', 'تجميعة كمبيوتر', 'المتجر'],
+      about: ['فريقنا', 'الخدمات', 'الأعمال', 'تواصل معنا'],
+      blog: ['أحدث المقالات', 'اشترك', 'تواصل معنا', 'الخدمات'],
+      other: ['الرئيسية', 'المتجر', 'الخدمات', 'تواصل معنا'],
     }
     setSuggestions(pageSuggestions[pageType] || pageSuggestions.other)
   }, [pageType])
@@ -178,13 +324,120 @@ export function AIAssistantProvider({ children }: { children: ReactNode }) {
         language: detectedLang as 'en' | 'ar',
         conversationCount: preferences.conversationCount + 1,
         budget: budget || preferences.budget,
+        category: preferences.category,
+        brand: preferences.brand,
         interests: interests.length > 0 
           ? Array.from(new Set([...preferences.interests, ...interests]))
           : preferences.interests,
         viewedProducts: preferences.viewedProducts,
       }
-      
-      const result = await generateResponse(content, pageType, detectedLang, currentPrefs)
+
+      const wantsShopping = SHOPPING_KEYWORDS.test(content) || isFollowUp(content, contextHasConstraints(shoppingContext))
+      const wantsCompare = shoppingContext?.lastProductIds && shoppingContext.lastProductIds.length >= 2 &&
+        /(قارن|compare|فرق|differences|ايه الفرق|which is better|انهي افضل)/i.test(content)
+      let result: { response: string; products?: any[]; services?: any[]; navigation?: any[]; suggestions: string[] }
+
+      if (wantsCompare) {
+        const cmp = await fetch('/api/ai/shopping-tools', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'compare_products', ids: shoppingContext!.lastProductIds }),
+        })
+        if (cmp.ok) {
+          const data = await cmp.json()
+          result = {
+            response: detectedLang === 'ar'
+              ? `مقارنة مباشرة بين ${data.products.length} منتجات من النتائج اللي رجعناها — كل المواصفات من الكتالوج الفعلي:`
+              : `Direct comparison of ${data.products.length} products from your results — all specs from the live catalog:`,
+            products: (data.products || []).map((p: any) => ({
+              id: p.id, name: p.name, price: p.price, image: p.image, slug: p.id,
+              brand: p.brand, sku: p.sku, stock: p.stock, specifications: p.specifications,
+              reason: detectedLang === 'ar' ? 'من نتائج بحثك السابقة' : 'From your previous results',
+            })),
+            suggestions: detectedLang === 'ar' ? ['وريني منتجات تانية', 'هاتلي لابتوبات', 'كلمني واتساب'] : ['Show more products', 'Show me laptops', 'Contact on WhatsApp'],
+          }
+        } else {
+          result = { response: detectedLang === 'ar' ? 'مش قادر أقارن دلوقتي، جرب تاني.' : 'Cannot compare right now, please try again.', suggestions: [] }
+        }
+      } else if (wantsShopping) {
+        const shoppingResponse = await fetch('/api/ai/shopping-tools', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'search_products',
+            text: content,
+            context: contextToApi(shoppingContext),
+          }),
+        })
+        if (shoppingResponse.ok) {
+          const shopping = await shoppingResponse.json()
+          const interpreted = shopping.interpreted || {}
+          const nextContext = interpretedToContext(interpreted, shoppingContext)
+          if (shopping.products?.length) {
+            nextContext.lastProductIds = shopping.products.map((p: any) => p.id)
+          }
+          setShoppingContext(nextContext)
+          setPreferences((previous) => ({
+            ...previous,
+            category: interpreted.category || previous.category,
+            brand: interpreted.brand || previous.brand,
+            budget: interpreted.budget ? [0, interpreted.budget] : previous.budget,
+          }))
+
+          const budgetTxt = interpreted.budget ? ` EGP ${Number(interpreted.budget).toLocaleString()}` : ''
+          const catTxt = interpreted.category ? ` ${interpreted.category}` : ''
+          if (shopping.builderIntent) {
+            const btxt = interpreted.budget ? ` ${detectedLang === 'ar' ? `بحدود EGP ${Number(interpreted.budget).toLocaleString()}` : `around EGP ${Number(interpreted.budget).toLocaleString()}`}` : ''
+            result = {
+              response: detectedLang === 'ar'
+                ? `فكرة حلوة! مفيش جهاز كامل جاهز${btxt} في الكتالوج الحالي، لكن تقدر تجمع PC مخصص من قطع حقيقية في المتجر — افتح PC Builder وهيقترح عليك التجميعة المناسبة:`
+                : `Great idea! There's no prebuilt PC${btxt} in the current catalog, but you can assemble a custom one from real components — open the PC Builder and it'll suggest the right build:`,
+              products: [],
+              navigation: [{ label: detectedLang === 'ar' ? 'افتح PC Builder 💻' : 'Open PC Builder 💻', href: '/store/pc-builder' }],
+              suggestions: detectedLang === 'ar' ? ['وريني كروت الشاشة', 'وريني معالجات', 'وريني رامات'] : ['Show graphics cards', 'Show processors', 'Show RAM'],
+            }
+          } else if (shopping.products?.length) {
+            const specBits = [
+              interpreted.specs?.refreshRate ? `${interpreted.specs.refreshRate}Hz` : '',
+              interpreted.specs?.ramGB ? `${interpreted.specs.ramGB}GB RAM` : '',
+              interpreted.specs?.screenSize ? `${interpreted.specs.screenSize}"` : '',
+            ].filter(Boolean).join(', ')
+            result = {
+              response: detectedLang === 'ar'
+                ? `لقيت ${shopping.products.length} منتج متاح${catTxt ? ` في ${catTxt}` : ''}${budgetTxt ? ` بميزانية لحد${budgetTxt}` : ''}${specBits ? ` مع ${specBits}` : ''}. دي أقوى المطابقات من الكتالوج الفعلي:`
+                : `Found ${shopping.products.length} available product(s)${catTxt ? ` in ${catTxt}` : ''}${budgetTxt ? ` within${budgetTxt}` : ''}${specBits ? ` matching ${specBits}` : ''}. Here are the strongest matches from the live catalog:`,
+              products: shopping.products,
+              suggestions: [
+                ...(shopping.products.slice(0, 2).map((p: any) => p.name).filter(Boolean)),
+                detectedLang === 'ar' ? 'قارنهم' : 'Compare them',
+                detectedLang === 'ar' ? 'وريني بدائل' : 'Show alternatives',
+              ].slice(0, 4),
+            }
+          } else if (shopping.alternatives?.length) {
+            result = {
+              response: detectedLang === 'ar'
+                ? `مفيش منتجات متاحة جوه الميزانية دي بالظبط. دي أقرب البدائل — كلها فوق الميزانية بشوية ومش متاحة بالأرقام اللي طلبتها:`
+                : `No products currently in stock match that exact budget. These are the closest alternatives — all slightly above your budget:`,
+              products: shopping.alternatives,
+              suggestions: detectedLang === 'ar' ? ['زوّد الميزانية', 'شيل شرط من الشروط', 'وريني كل المنتجات'] : ['Increase budget', 'Remove a constraint', 'Show all products'],
+            }
+          } else {
+            result = {
+              response: detectedLang === 'ar'
+                ? 'ملقيناش منتج متاح بالمواصفات والميزانية دي حالياً. جرب تزود الميزانية، تشيل شرط معين، أو تقولي عايز إيه بديل.'
+                : 'No available product currently matches those specs and budget. Try raising the budget, removing a constraint, or ask for alternatives.',
+              products: [],
+              suggestions: detectedLang === 'ar'
+                ? ['زوّد الميزانية', 'شيل الشروط', 'اعرض كل الشاشات', 'كلمني واتساب']
+                : ['Raise the budget', 'Clear constraints', 'Show all monitors', 'WhatsApp us'],
+            }
+          }
+        } else {
+          result = await generateResponse(content, pageType, detectedLang, currentPrefs)
+        }
+      } else {
+        result = await generateResponse(content, pageType, detectedLang, currentPrefs)
+      }
 
       const assistantMessage: Message = {
         id: `assistant-${Date.now()}`,
@@ -216,7 +469,7 @@ export function AIAssistantProvider({ children }: { children: ReactNode }) {
     } finally {
       setIsTyping(false)
     }
-  }, [pageType, preferences])
+  }, [pageType, preferences, shoppingContext])
 
   const trackProductView = useCallback((productId: string) => {
     setPreferences(prev => ({
@@ -228,7 +481,12 @@ export function AIAssistantProvider({ children }: { children: ReactNode }) {
   const clearChat = useCallback(() => {
     setMessages([])
     setPreferences(defaultPreferences)
+    setShoppingContext(null)
     setSuggestions(['Featured Products', 'Our Services', 'Build PC', 'Contact Us'])
+  }, [])
+
+  const clearShoppingContext = useCallback(() => {
+    setShoppingContext(null)
   }, [])
 
   return (
@@ -240,6 +498,8 @@ export function AIAssistantProvider({ children }: { children: ReactNode }) {
         messages,
         suggestions,
         preferences,
+        shoppingContext,
+        clearShoppingContext,
         sendMessage,
         clearChat,
         trackProductView,

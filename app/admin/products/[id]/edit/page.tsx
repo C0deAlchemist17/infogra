@@ -20,6 +20,10 @@ export default function EditProductPage() {
   const [saving, setSaving] = useState(false)
   const [images, setImages] = useState<string[]>([])
   const [changes, setChanges] = useState<any[]>([])
+  const [specificationsJson, setSpecificationsJson] = useState('{}')
+  const [sourcesJson, setSourcesJson] = useState('{}')
+  const [documentationJson, setDocumentationJson] = useState('[]')
+  const [featuresText, setFeaturesText] = useState('')
   const [formData, setFormData] = useState({
     name: '',
     sku: '',
@@ -68,6 +72,14 @@ export default function EditProductPage() {
             status: product.status || 'active',
           })
           setImages(product.images || [])
+          setSpecificationsJson(JSON.stringify(product.specifications || {}, null, 2))
+          setSourcesJson(JSON.stringify(product.specificationSources || {}, null, 2))
+          setDocumentationJson(JSON.stringify(product.documentation || [], null, 2))
+          setFeaturesText(Array.isArray(product.features) ? product.features.join('\n') : '')
+          setSpecificationsJson(JSON.stringify(product.specifications || {}, null, 2))
+          setSourcesJson(JSON.stringify(product.specificationSources || {}, null, 2))
+          setDocumentationJson(JSON.stringify(product.documentation || [], null, 2))
+          setFeaturesText(Array.isArray(product.features) ? product.features.join('\n') : '')
         } else {
           // Fallback to old method if single-product endpoint fails
           const fallbackResponse = await fetch(`/api/products?storage=true`)
@@ -124,6 +136,18 @@ export default function EditProductPage() {
     }
 
     try {
+      let specifications: Record<string, unknown> = {}
+      let specificationSources: Record<string, unknown> = {}
+      let documentation: unknown[] = []
+      try {
+        specifications = JSON.parse(specificationsJson)
+        specificationSources = JSON.parse(sourcesJson)
+        documentation = JSON.parse(documentationJson)
+      } catch {
+        alert('Specifications, sources, and documentation must be valid JSON.')
+        setSaving(false)
+        return
+      }
       const response = await fetch('/api/admin/products', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
@@ -138,6 +162,10 @@ export default function EditProductPage() {
           stock: parseInt(formData.stock) || 0,
           minStock: parseInt(formData.minStock) || 0,
           maxStock: parseInt(formData.maxStock) || 0,
+          specifications,
+          specificationSources,
+          documentation,
+          features: featuresText.split('\n').map((feature) => feature.trim()).filter(Boolean),
           changes: trackedChanges,
         }),
       })
@@ -297,6 +325,53 @@ export default function EditProductPage() {
                   className="bg-white/10 border-white/20 text-white min-h-[120px]"
                 />
               </div>
+            </CardContent>
+          </Card>
+
+          <Card className="glass border border-white/10 mb-6">
+            <CardHeader>
+              <CardTitle className="text-white">Technical Information</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div>
+                <Label className="text-white/80 mb-2 block">Key Features (one per line)</Label>
+                <Textarea
+                  value={featuresText}
+                  onChange={(event) => setFeaturesText(event.target.value)}
+                  className="bg-white/10 border-white/20 text-white min-h-[100px]"
+                  placeholder="Verified feature..."
+                />
+              </div>
+              <div>
+                <Label className="text-white/80 mb-2 block">Specifications (JSON object)</Label>
+                <Textarea
+                  value={specificationsJson}
+                  onChange={(event) => setSpecificationsJson(event.target.value)}
+                  className="bg-white/10 border-white/20 text-white min-h-[180px] font-mono text-sm"
+                  placeholder={'{"ProcessorModel":"...","RAMCapacity":"16 GB"}'}
+                />
+              </div>
+              <div>
+                <Label className="text-white/80 mb-2 block">Specification Sources (JSON object)</Label>
+                <Textarea
+                  value={sourcesJson}
+                  onChange={(event) => setSourcesJson(event.target.value)}
+                  className="bg-white/10 border-white/20 text-white min-h-[140px] font-mono text-sm"
+                  placeholder={'{"ProcessorModel":{"title":"Official datasheet","url":"https://...","verified":true}}'}
+                />
+              </div>
+              <div>
+                <Label className="text-white/80 mb-2 block">Documentation (JSON array)</Label>
+                <Textarea
+                  value={documentationJson}
+                  onChange={(event) => setDocumentationJson(event.target.value)}
+                  className="bg-white/10 border-white/20 text-white min-h-[120px] font-mono text-sm"
+                  placeholder={'[{"title":"Manufacturer datasheet","url":"https://..."}]'}
+                />
+              </div>
+              <p className="text-xs text-amber-300/80">
+                Do not enter unverified information. Source URLs and verification status are preserved on the product page.
+              </p>
             </CardContent>
           </Card>
 

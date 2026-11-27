@@ -4,7 +4,7 @@ export type TranslationKey =
   // Site
   | 'site.name' | 'site.tagline'
   // Nav
-  | 'nav.home' | 'nav.store' | 'nav.services' | 'nav.work' | 'nav.about' | 'nav.blog' | 'nav.contact' | 'nav.search' | 'nav.menu'
+  | 'nav.home' | 'nav.store' | 'nav.services' | 'nav.work' | 'nav.about' | 'nav.blog' | 'nav.contact' | 'nav.search' | 'nav.menu' | 'nav.buildpc' | 'nav.app'
   // Services dropdown
   | 'services.web' | 'services.mobile' | 'services.uiux' | 'services.branding' | 'services.ai' | 'services.cloud'
   // CTA buttons
@@ -74,7 +74,7 @@ export type TranslationKey =
   | 'contact.selectService' | 'contact.namePlaceholder' | 'contact.emailPlaceholder' | 'contact.phonePlaceholder'
   | 'contact.companyPlaceholder' | 'contact.messagePlaceholder' | 'contact.sending' | 'contact.thankYou'
   | 'contact.thankYouDesc' | 'contact.subjectService'
-  | 'contact.hours' | 'contact.monFri' | 'contact.sat' | 'contact.sun' | 'contact.closed'
+  | 'contact.hours' | 'contact.monFri' | 'contact.sat' | 'contact.sun' | 'contact.closed' | 'contact.mobile' | 'contact.satThu' | 'contact.friday'
   | 'contact.quickHelp' | 'contact.quickHelpDesc'
   // CTA section (bottom)
   | 'ctaSection.badge' | 'ctaSection.title' | 'ctaSection.subtitle' | 'ctaSection.freeConsult'
@@ -115,7 +115,7 @@ export const translations: Record<Locale, TranslationMap> = {
     'site.name': 'INFOGRA',
     'site.tagline': 'Digital Experience Architects',
     'nav.home': 'Home', 'nav.store': 'Store', 'nav.services': 'Services', 'nav.work': 'Work',
-    'nav.about': 'About', 'nav.blog': 'Blog', 'nav.contact': 'Contact', 'nav.search': 'Search', 'nav.menu': 'Menu',
+    'nav.about': 'About', 'nav.blog': 'Blog', 'nav.contact': 'Contact', 'nav.search': 'Search', 'nav.menu': 'Menu', 'nav.buildpc': 'Build Your PC', 'nav.app': 'App',
     'services.web': 'Web Development', 'services.mobile': 'Mobile Apps', 'services.uiux': 'UI/UX Design',
     'services.branding': 'Complete brand identity and visual strategy', 'services.ai': 'AI Solutions', 'services.cloud': 'Cloud Services',
     'cta.getStarted': 'Get Started', 'cta.startProject': 'Start Your Project', 'cta.viewWork': 'View Our Work',
@@ -258,8 +258,9 @@ export const translations: Record<Locale, TranslationMap> = {
     'contact.sending': 'Sending...',
     'contact.thankYou': 'Thank You!',
     'contact.thankYouDesc': "Your message has been sent successfully. We'll get back to you within 24 hours.",
-    'contact.hours': 'Business Hours', 'contact.monFri': 'Monday - Friday', 'contact.sat': 'Saturday',
-    'contact.sun': 'Sunday', 'contact.closed': 'Closed',
+    'contact.hours': 'Working Hours', 'contact.monFri': 'Monday - Friday', 'contact.sat': 'Saturday',
+    'contact.sun': 'Sunday', 'contact.closed': 'Closed', 'contact.mobile': 'Mobile',
+    'contact.satThu': 'Saturday - Thursday', 'contact.friday': 'Friday',
     'contact.quickHelp': 'Need Quick Help?', 'contact.quickHelpDesc': 'Chat with us directly for immediate assistance.',
     'ctaSection.badge': "Let's Talk",
     'ctaSection.title': 'Ready to Transform Your Digital Presence?',
@@ -343,7 +344,7 @@ export const translations: Record<Locale, TranslationMap> = {
   ar: {
     'site.name': 'إنفوجرا', 'site.tagline': 'مهندسي التجارب الرقمية',
     'nav.home': 'الرئيسية', 'nav.store': 'المتجر', 'nav.services': 'الخدمات', 'nav.work': 'أعمالنا',
-    'nav.about': 'عن الشركة', 'nav.blog': 'المدونة', 'nav.contact': 'تواصل معنا', 'nav.search': 'بحث', 'nav.menu': 'القائمة',
+    'nav.about': 'عن الشركة', 'nav.blog': 'المدونة', 'nav.contact': 'تواصل معنا', 'nav.search': 'بحث', 'nav.menu': 'القائمة', 'nav.buildpc': 'جمّع جهازك', 'nav.app': 'التطبيق',
     'services.web': 'تطوير المواقع', 'services.mobile': 'تطبيقات الجوال', 'services.uiux': 'تصميم UI/UX',
     'services.branding': 'هوية تجارية متكاملة واستراتيجية بصرية', 'services.ai': 'حلول الذكاء الاصطناعي', 'services.cloud': 'الخدمات السحابية',
     'cta.getStarted': 'ابدأ مشروعك', 'cta.startProject': 'ابدأ مشروعك', 'cta.viewWork': 'شاهد أعمالنا',
@@ -481,8 +482,9 @@ export const translations: Record<Locale, TranslationMap> = {
     'contact.sending': 'جارٍ الإرسال...',
     'contact.thankYou': 'شكراً لك!',
     'contact.thankYouDesc': 'تم إرسال رسالتك بنجاح. سنتواصل معك خلال 24 ساعة.',
-    'contact.hours': 'ساعات العمل', 'contact.monFri': 'الإثنين - الجمعة', 'contact.sat': 'السبت',
-    'contact.sun': 'الأحد', 'contact.closed': 'مغلق',
+    'contact.hours': 'مواعيد العمل', 'contact.monFri': 'الإثنين - الجمعة', 'contact.sat': 'السبت',
+    'contact.sun': 'الأحد', 'contact.closed': 'مغلق', 'contact.mobile': 'موبايل',
+    'contact.satThu': 'السبت - الخميس', 'contact.friday': 'الجمعة',
     'contact.quickHelp': 'هل تحتاج مساعدة سريعة؟', 'contact.quickHelpDesc': 'تحدث معنا مباشرة للحصول على مساعدة فورية.',
     'ctaSection.badge': 'لنتحدث',
     'ctaSection.title': 'مستعد لتحويل حضورك الرقمي؟',

@@ -32,7 +32,7 @@ export class JSONStorageManager {
   private storagePath: string
   private productsFile: string
 
-  constructor(storagePath: string = 'I:/Systems/infogra/data/storage') {
+  constructor(storagePath: string = path.join(process.cwd(), 'data', 'storage')) {
     this.storagePath = storagePath
     this.productsFile = path.join(storagePath, 'products.json')
 

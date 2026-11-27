@@ -263,7 +263,7 @@ export default function BlogPage() {
       </section>
 
       {/* CTA Section */}
-      <section className="py-40 bg-background-secondary/50">
+      <section className="py-20 bg-background-secondary/50 md:py-40">
         <div className="container mx-auto px-8">
           <motion.div
             initial={{ opacity: 0, y: 40 }}
@@ -272,7 +272,7 @@ export default function BlogPage() {
             transition={{ duration: 1.5, ease: [0.25, 0.1, 0.25, 1], delay: 0.3 }}
           >
             <Card className="bg-gradient-primary border-none text-white overflow-hidden shadow-glow">
-              <CardContent className="p-16 relative">
+              <CardContent className="relative p-6 sm:p-8 md:p-16">
                 <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2" />
                 <div className="absolute bottom-0 left-0 w-48 h-48 bg-white/10 rounded-full translate-y-1/2 -translate-x-1/2" />
                 

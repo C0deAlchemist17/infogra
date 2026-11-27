@@ -424,7 +424,7 @@ export default function PCBuilderPage() {
       {/* Main Content */}
       <section className="py-8">
         <div className="container mx-auto px-8">
-          <div className="grid lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* Left: Component Selection */}
             <div className="lg:col-span-2 space-y-6">
               {/* Build Summary - Visual */}
@@ -435,12 +435,12 @@ export default function PCBuilderPage() {
               >
                 <Card className="glass border-border-subtle">
                   <CardContent className="p-6">
-                    <div className="flex items-center justify-between mb-6">
+                    <div className="flex flex-col gap-3 mb-6 sm:flex-row sm:items-center sm:justify-between">
                       <h2 className="text-h3 font-bold text-text-primary flex items-center gap-3">
                         <Package className="w-6 h-6 text-accent-primary" />
                         {t(locale, 'pcbuilder.yourBuild')}
                       </h2>
-                      <div className="flex gap-2">
+                      <div className="flex flex-wrap gap-2">
                         <Button variant="outline" size="sm" onClick={handleClearBuild} className="px-4">
                           <RotateCcw className={`w-4 h-4 ${isRTL ? 'ml-2' : 'mr-2'}`} />
                           {t(locale, 'pcbuilder.clear')}

@@ -33,10 +33,10 @@ const Statistics = () => {
   const { locale } = useLanguage()
 
   const stats = [
-    { icon: TrendingUp, value: 150, suffix: '+', label: t(locale, 'stats.delivered'), description: 'Across multiple industries' },
-    { icon: Users, value: 80, suffix: '+', label: t(locale, 'hero.stats.clients'), description: 'Global partnerships' },
-    { icon: Award, value: 25, suffix: '+', label: t(locale, 'hero.stats.awards'), description: 'Industry recognition' },
-    { icon: Target, value: 98, suffix: '%', label: t(locale, 'stats.satisfaction'), description: 'Exceeding expectations' },
+    { icon: TrendingUp, value: 6756, suffix: '+', label: 'Products Available', description: 'In our catalog' },
+    { icon: Users, value: 1, suffix: '+', label: 'WhatsApp Orders', description: 'Active communication' },
+    { icon: Award, value: 100, suffix: '%', label: 'Commitment', description: 'To quality service' },
+    { icon: Target, value: 24, suffix: '/', label: 'Support', description: 'Hours response time' },
   ]
 
   return (
@@ -58,11 +58,11 @@ const Statistics = () => {
               <div className="w-20 h-20 bg-accent-primary/10 rounded-2xl flex items-center justify-center mb-8 group-hover:scale-110 transition-transform duration-700">
                 <stat.icon className="w-10 h-10 text-accent-primary" />
               </div>
-              <div className="text-display font-bold gradient-text mb-6">
+              <div className="text-3xl md:text-4xl font-bold gradient-text mb-4">
                 <AnimatedCounter value={stat.value} suffix={stat.suffix} duration={3} />
               </div>
-              <div className="text-h4 font-semibold text-text-primary mb-3">{stat.label}</div>
-              <div className="text-small text-text-tertiary leading-relaxed">{stat.description}</div>
+              <div className="text-h3 font-semibold text-text-primary mb-2">{stat.label}</div>
+              <div className="text-body-sm text-text-tertiary leading-relaxed">{stat.description}</div>
             </motion.div>
           ))}
         </div>

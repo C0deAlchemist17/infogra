@@ -7,79 +7,112 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Code, Smartphone, Palette, Megaphone, Brain, Cloud, Cpu, BarChart, ArrowRight, Sparkles, CheckCircle, ChevronRight, Zap, Globe } from 'lucide-react'
 import Link from 'next/link'
+import { useLanguage } from '@/providers/LanguageProvider'
 
 const services = [
   {
     icon: Code,
+    id: 'web-development',
     title: 'Web Development',
+    titleAr: 'تطوير المواقع',
     description: 'Custom web applications built with Next.js, React, and modern technologies. Scalable, performant, and SEO-optimized.',
+    descriptionAr: 'تطبيقات ويب مخصصة مبنية بتقنيات حديثة زي Next.js و React. قابلة للتوسع وعالية الأداء ومُحسّنة لمحركات البحث.',
     features: ['Next.js & React', 'E-commerce Platforms', 'API Integration', 'Performance Optimization'],
+    featuresAr: ['Next.js و React', 'منصات التجارة الإلكترونية', 'تكامل APIs', 'تحسين الأداء'],
     gradient: 'from-blue-500 to-cyan-500',
     stats: { projects: '150+', satisfaction: '98%' }
   },
   {
     icon: Smartphone,
+    id: 'mobile-apps',
     title: 'Mobile Apps',
+    titleAr: 'تطبيقات الموبايل',
     description: 'Native and cross-platform mobile applications for iOS and Android with seamless user experiences.',
+    descriptionAr: 'تطبيقات موبايل أصلية ومتعددة المنصات لنظامي iOS و Android بتجربة استخدام سلسة.',
     features: ['iOS & Android', 'React Native', 'Push Notifications', 'Offline Support'],
+    featuresAr: ['iOS و Android', 'React Native', 'الإشعارات الفورية', 'الدعم دون اتصال'],
     gradient: 'from-purple-500 to-pink-500',
     stats: { projects: '80+', satisfaction: '96%' }
   },
   {
     icon: Palette,
+    id: 'ui-ux',
     title: 'UI/UX Design',
+    titleAr: 'تصميم UI/UX',
     description: 'User-centered design that combines aesthetics with functionality to create intuitive digital experiences.',
+    descriptionAr: 'تصميم يركز على المستخدم يجمع بين الجماليات والوظائفية لتجارب رقمية بديهية.',
     features: ['User Research', 'Wireframing', 'Prototyping', 'Design Systems'],
+    featuresAr: ['أبحاث المستخدم', 'الهيكلة', 'النماذج الأولية', 'أنظمة التصميم'],
     gradient: 'from-pink-500 to-rose-500',
     stats: { projects: '200+', satisfaction: '99%' }
   },
   {
     icon: Megaphone,
+    id: 'marketing',
     title: 'Digital Marketing',
+    titleAr: 'التسويق الرقمي',
     description: 'Data-driven digital marketing strategies to grow your online presence and drive conversions.',
+    descriptionAr: 'استراتيجيات تسويق رقمي مبنية على البيانات لنمو حضورك أونلاين وزيادة التحويلات.',
     features: ['SEO', 'Social Media', 'Content Strategy', 'Analytics'],
+    featuresAr: ['تحسين محركات البحث', 'وسائل التواصل', 'استراتيجية المحتوى', 'التحليلات'],
     gradient: 'from-orange-500 to-amber-500',
     stats: { projects: '100+', satisfaction: '95%' }
   },
   {
     icon: Brain,
+    id: 'ai',
     title: 'AI Solutions',
+    titleAr: 'حلول الذكاء الاصطناعي',
     description: 'Intelligent automation and AI-powered features to enhance your digital products and workflows.',
+    descriptionAr: 'أتمتة ذكية وميزات مدعومة بالذكاء الاصطناعي لتطوير منتجاتك وسير عملك الرقمي.',
     features: ['Chatbots', 'ML Integration', 'Process Automation', 'Data Analytics'],
+    featuresAr: ['روبوتات الدردشة', 'تكامل تعلم الآلة', 'أتمتة العمليات', 'تحليل البيانات'],
     gradient: 'from-green-500 to-emerald-500',
     stats: { projects: '50+', satisfaction: '97%' }
   },
   {
     icon: Cloud,
+    id: 'cloud',
     title: 'Cloud Services',
+    titleAr: 'الخدمات السحابية',
     description: 'Scalable cloud infrastructure, deployment, and DevOps solutions for enterprise-grade applications.',
+    descriptionAr: 'بنية تحتية سحابية قابلة للتوسع، نشر وحلول DevOps لتطبيقات بمستوى المؤسسات.',
     features: ['AWS & Azure', 'CI/CD Pipelines', 'Container Orchestration', 'Monitoring'],
+    featuresAr: ['AWS و Azure', 'خطوط CI/CD', 'تنسيق الحاويات', 'المراقبة'],
     gradient: 'from-indigo-500 to-violet-500',
     stats: { projects: '75+', satisfaction: '98%' }
   },
   {
     icon: Globe,
+    id: 'branding',
     title: 'Brand Strategy',
+    titleAr: 'استراتيجية العلامة التجارية',
     description: 'Complete brand identity solutions including logos, visual guidelines, and brand strategy.',
+    descriptionAr: 'حلول هوية بصرية متكاملة تشمل الشعارات والدلائل البصرية واستراتيجية العلامة.',
     features: ['Logo Design', 'Brand Guidelines', 'Visual Identity', 'Brand Strategy'],
+    featuresAr: ['تصميم الشعار', 'دليل العلامة', 'الهوية البصرية', 'استراتيجية العلامة'],
     gradient: 'from-teal-500 to-cyan-500',
     stats: { projects: '120+', satisfaction: '99%' }
   },
   {
     icon: Zap,
+    id: 'consulting',
     title: 'Consulting',
+    titleAr: 'الاستشارات',
     description: 'Strategic technology consulting to guide your digital transformation journey.',
+    descriptionAr: 'استشارات تقنية استراتيجية لتوجيه رحلة التحول الرقمي الخاصة بك.',
     features: ['Tech Audits', 'Architecture Review', 'Digital Strategy', 'Team Training'],
+    featuresAr: ['مراجعات تقنية', 'مراجعة البنية', 'الاستراتيجية الرقمية', 'تدريب الفرق'],
     gradient: 'from-yellow-500 to-orange-500',
     stats: { projects: '60+', satisfaction: '96%' }
   },
 ]
 
 const processSteps = [
-  { step: '01', title: 'Discovery', description: 'We analyze your needs, goals, and target audience to create a strategic roadmap.' },
-  { step: '02', title: 'Design', description: 'Our designers craft beautiful, intuitive interfaces that delight users.' },
-  { step: '03', title: 'Develop', description: 'Engineers build robust, scalable solutions using cutting-edge technologies.' },
-  { step: '04', title: 'Deploy', description: 'We launch, monitor, and optimize to ensure peak performance.' },
+  { step: '01', title: 'Discovery', titleAr: 'الاكتشاف', description: 'We analyze your needs, goals, and target audience to create a strategic roadmap.', descriptionAr: 'نحلل احتياجاتك وأهدافك وجمهورك المستهدف لوضع خارطة طريق استراتيجية.' },
+  { step: '02', title: 'Design', titleAr: 'التصميم', description: 'Our designers craft beautiful, intuitive interfaces that delight users.', descriptionAr: 'مصممونا يصممون واجهات جميلة وبديهية تسعد المستخدمين.' },
+  { step: '03', title: 'Develop', titleAr: 'التطوير', description: 'Engineers build robust, scalable solutions using cutting-edge technologies.', descriptionAr: 'مهندسونا يبنون حلول قوية وقابلة للتوسع بأحدث التقنيات.' },
+  { step: '04', title: 'Deploy', titleAr: 'الإطلاق', description: 'We launch, monitor, and optimize to ensure peak performance.', descriptionAr: 'نطلق المشروع ونراقبه ونحسّنه لضمان أفضل أداء.' },
 ]
 
 export default function ServicesPage() {
@@ -89,6 +122,8 @@ export default function ServicesPage() {
   const { elementRef: ctaRef, hasBeenVisible: ctaVisible } = useScrollTrigger({ threshold: 0.1, triggerOnce: true })
   
   const { addHoverEffect, removeHoverEffect } = useCustomCursor()
+  const { locale, isRTL } = useLanguage()
+  const ar = locale === 'ar'
 
   return (
     <div className="min-h-screen bg-background-primary">
@@ -110,7 +145,7 @@ export default function ServicesPage() {
               className="inline-flex items-center gap-2 px-6 py-3 rounded-full glass border border-border-subtle mb-8"
             >
               <Sparkles className="w-5 h-5 text-accent-highlight" />
-              <span className="text-small text-text-secondary">What We Do</span>
+              <span className="text-small text-text-secondary">{ar ? 'خدماتنا' : 'What We Do'}</span>
             </motion.div>
 
             <motion.h1
@@ -119,9 +154,9 @@ export default function ServicesPage() {
               transition={{ delay: 0.5, duration: 1.5, ease: [0.25, 0.1, 0.25, 1] }}
               className="text-display-xs md:text-display lg:text-display-xl font-bold text-text-primary mb-8 leading-tight"
             >
-              <span className="gradient-text">Premium Digital</span>
+              <span className="gradient-text">{ar ? 'خدمات رقمية' : 'Premium Digital'}</span>
               <br />
-              <span className="text-text-primary">Services</span>
+              <span className="text-text-primary">{ar ? 'باحترافية' : 'Services'}</span>
             </motion.h1>
 
             <motion.p
@@ -130,7 +165,7 @@ export default function ServicesPage() {
               transition={{ delay: 0.8, duration: 1.5 }}
               className="text-body-lg md:text-h4 lg:text-h3 text-text-secondary mb-12 max-w-3xl mx-auto leading-relaxed"
             >
-              End-to-end digital solutions crafted with precision, creativity, and cutting-edge technology.
+              {ar ? 'حلول رقمية متكاملة بدقة وإبداع وأحدث التقنيات.' : 'End-to-end digital solutions crafted with precision, creativity, and cutting-edge technology.'}
             </motion.p>
 
             <motion.div
@@ -141,13 +176,13 @@ export default function ServicesPage() {
             >
               <Link href="/contact">
                 <Button size="xl" variant="premium" className="group">
-                  Start Your Project
-                  <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
+                  {ar ? 'ابدأ مشروعك' : 'Start Your Project'}
+                  {isRTL ? <ArrowRight className="w-5 h-5 ms-2 -scale-x-100 group-hover:-translate-x-1 transition-transform" /> : <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />}
                 </Button>
               </Link>
               <Link href="/portfolio">
                 <Button size="xl" variant="outline" className="group glass border-border-subtle">
-                  View Our Work
+                  {ar ? 'شاهد أعمالنا' : 'View Our Work'}
                 </Button>
               </Link>
             </motion.div>
@@ -161,7 +196,8 @@ export default function ServicesPage() {
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
             {services.map((service, index) => (
               <motion.div
-                key={service.title}
+                key={service.id}
+                id={service.id}
                 initial={{ opacity: 0, y: 40 }}
                 animate={servicesVisible ? { opacity: 1, y: 0 } : {}}
                 transition={{ delay: index * 0.1, duration: 0.8, ease: 'easeOut' }}
@@ -175,15 +211,15 @@ export default function ServicesPage() {
                     </div>
                     
                     <h3 className="text-h4 font-bold text-text-primary mb-3 group-hover:text-accent-primary transition-colors">
-                      {service.title}
+                      {ar ? service.titleAr : service.title}
                     </h3>
                     
                     <p className="text-body text-text-secondary mb-6 leading-relaxed">
-                      {service.description}
+                      {ar ? service.descriptionAr : service.description}
                     </p>
 
                     <ul className="space-y-2 mb-6">
-                      {service.features.map((feature) => (
+                      {(ar ? service.featuresAr : service.features).map((feature) => (
                         <li key={feature} className="flex items-center gap-2 text-small text-text-tertiary">
                           <CheckCircle className="w-4 h-4 text-accent-primary" />
                           {feature}
@@ -195,11 +231,11 @@ export default function ServicesPage() {
                       <div className="flex gap-4">
                         <div className="text-center">
                           <div className="text-small font-bold text-accent-primary">{service.stats.projects}</div>
-                          <div className="text-caption text-text-tertiary">Projects</div>
+                          <div className="text-caption text-text-tertiary">{ar ? 'مشاريع' : 'Projects'}</div>
                         </div>
                         <div className="text-center">
                           <div className="text-small font-bold text-accent-success">{service.stats.satisfaction}</div>
-                          <div className="text-caption text-text-tertiary">Satisfaction</div>
+                          <div className="text-caption text-text-tertiary">{ar ? 'رضا العملاء' : 'Satisfaction'}</div>
                         </div>
                       </div>
                       <ChevronRight className="w-5 h-5 text-text-tertiary group-hover:text-accent-primary group-hover:translate-x-1 transition-all" />
@@ -221,9 +257,9 @@ export default function ServicesPage() {
             transition={{ duration: 1.5 }}
             className="text-center mb-16"
           >
-            <h2 className="text-h2 font-bold text-text-primary mb-6">Our Process</h2>
+            <h2 className="text-h2 font-bold text-text-primary mb-6">{ar ? 'منهجيتنا' : 'Our Process'}</h2>
             <p className="text-body-lg text-text-secondary max-w-2xl mx-auto">
-              A proven methodology that delivers exceptional results every time
+              {ar ? 'منهجية مجرّبة تحقق نتائج استثنائية في كل مرة' : 'A proven methodology that delivers exceptional results every time'}
             </p>
           </motion.div>
 
@@ -239,8 +275,8 @@ export default function ServicesPage() {
                 <div className="w-20 h-20 bg-gradient-primary rounded-2xl flex items-center justify-center mx-auto mb-6">
                   <span className="text-h3 font-bold text-white">{step.step}</span>
                 </div>
-                <h3 className="text-h4 font-bold text-text-primary mb-3">{step.title}</h3>
-                <p className="text-body text-text-secondary">{step.description}</p>
+                <h3 className="text-h4 font-bold text-text-primary mb-3">{ar ? step.titleAr : step.title}</h3>
+                <p className="text-body text-text-secondary">{ar ? step.descriptionAr : step.description}</p>
               </motion.div>
             ))}
           </div>
@@ -248,7 +284,7 @@ export default function ServicesPage() {
       </section>
 
       {/* CTA Section */}
-      <section ref={ctaRef} className="py-32">
+      <section ref={ctaRef} className="py-20 md:py-32">
         <div className="container mx-auto px-8">
           <motion.div
             initial={{ opacity: 0, y: 40 }}
@@ -256,25 +292,25 @@ export default function ServicesPage() {
             transition={{ duration: 1.5 }}
           >
             <Card className="bg-gradient-primary border-none text-white overflow-hidden">
-              <CardContent className="p-16 relative">
+              <CardContent className="relative p-6 sm:p-8 md:p-16">
                 <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2" />
                 <div className="absolute bottom-0 left-0 w-48 h-48 bg-white/10 rounded-full translate-y-1/2 -translate-x-1/2" />
                 
                 <div className="relative z-10 text-center max-w-3xl mx-auto">
-                  <h2 className="text-h2 font-bold mb-6">Ready to Start Your Project?</h2>
+                  <h2 className="text-h2 font-bold mb-6">{ar ? 'جاهز تبدأ مشروعك؟' : 'Ready to Start Your Project?'}</h2>
                   <p className="text-body-lg mb-10 opacity-90 leading-relaxed">
                     Let&apos;s create something amazing together. Get in touch and let&apos;s discuss how we can help bring your vision to life.
                   </p>
                   <div className="flex flex-col sm:flex-row gap-6 justify-center">
                     <Link href="/contact">
                       <Button size="xl" className="bg-white text-accent-primary hover:bg-background-tertiary">
-                        Get in Touch
-                        <ArrowRight className="w-5 h-5 ml-2" />
+                        {ar ? 'تواصل معنا' : 'Get in Touch'}
+                        {isRTL ? <ArrowRight className="w-5 h-5 ms-2 -scale-x-100" /> : <ArrowRight className="w-5 h-5 ml-2" />}
                       </Button>
                     </Link>
                     <Link href="/store/pc-builder">
                       <Button size="xl" variant="outline" className="border-2 border-white text-white hover:bg-white hover:text-accent-primary">
-                        Build Your PC
+                        {ar ? 'ركّب جهازك' : 'Build Your PC'}
                       </Button>
                     </Link>
                   </div>

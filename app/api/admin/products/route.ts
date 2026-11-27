@@ -1,9 +1,32 @@
 import { NextResponse } from 'next/server'
 import { JSONStorageManager } from '@/lib/importers/json-storage-manager'
+import { isAdminRequest, unauthorizedResponse } from '@/lib/auth/admin-auth'
 
 export async function POST(request: Request) {
+  if (!isAdminRequest(request)) return unauthorizedResponse()
   try {
     const body = await request.json()
+    const allowedFields = new Set([
+      'name','sku','barcode','category','brand','description','price','originalPrice','purchasePrice','wholesalePrice',
+      'discountPrice','stock','minStock','maxStock','unit','warranty','warrantyType','status','images','features',
+      'specifications','specificationSources','documentation','slug','condition','mpn','ean','upc','model'
+    ])
+    const unknownFields = Object.keys(body).filter((key) => !allowedFields.has(key))
+    if (unknownFields.length) {
+      return NextResponse.json({ error: `Unknown fields: ${unknownFields.join(', ')}` }, { status: 400 })
+    }
+    if (body.price !== undefined && (!Number.isFinite(Number(body.price)) || Number(body.price) < 0)) {
+      return NextResponse.json({ error: 'Invalid price' }, { status: 400 })
+    }
+    if (body.stock !== undefined && (!Number.isInteger(Number(body.stock)) || Number(body.stock) < 0)) {
+      return NextResponse.json({ error: 'Invalid stock' }, { status: 400 })
+    }
+    if (body.images !== undefined && !Array.isArray(body.images)) {
+      return NextResponse.json({ error: 'Images must be an array' }, { status: 400 })
+    }
+    if (body.features !== undefined && !Array.isArray(body.features)) {
+      return NextResponse.json({ error: 'Features must be an array' }, { status: 400 })
+    }
     const storage = new JSONStorageManager()
 
     const newProduct = {
@@ -23,9 +46,41 @@ export async function POST(request: Request) {
 }
 
 export async function PUT(request: Request) {
+  if (!isAdminRequest(request)) return unauthorizedResponse()
   try {
     const body = await request.json()
     const { id, ...updates } = body
+    if (!id) return NextResponse.json({ error: 'Product ID required' }, { status: 400 })
+    const allowedFields = new Set([
+      'name','sku','barcode','category','brand','description','price','originalPrice','purchasePrice','wholesalePrice',
+      'discountPrice','stock','minStock','maxStock','unit','warranty','warrantyType','status','images','features',
+      'specifications','specificationSources','documentation','slug','condition','mpn','ean','upc','model','changes'
+    ])
+    const unknownFields = Object.keys(updates).filter((key) => !allowedFields.has(key))
+    if (unknownFields.length) {
+      return NextResponse.json({ error: `Unknown fields: ${unknownFields.join(', ')}` }, { status: 400 })
+    }
+    if (updates.price !== undefined && (!Number.isFinite(Number(updates.price)) || Number(updates.price) < 0)) {
+      return NextResponse.json({ error: 'Invalid price' }, { status: 400 })
+    }
+    if (updates.stock !== undefined && (!Number.isInteger(Number(updates.stock)) || Number(updates.stock) < 0)) {
+      return NextResponse.json({ error: 'Invalid stock' }, { status: 400 })
+    }
+    if (updates.images !== undefined && !Array.isArray(updates.images)) {
+      return NextResponse.json({ error: 'Images must be an array' }, { status: 400 })
+    }
+    if (updates.features !== undefined && !Array.isArray(updates.features)) {
+      return NextResponse.json({ error: 'Features must be an array' }, { status: 400 })
+    }
+    if (updates.specifications !== undefined && (typeof updates.specifications !== 'object' || Array.isArray(updates.specifications))) {
+      return NextResponse.json({ error: 'Specifications must be a JSON object' }, { status: 400 })
+    }
+    if (updates.specificationSources !== undefined && (typeof updates.specificationSources !== 'object' || Array.isArray(updates.specificationSources))) {
+      return NextResponse.json({ error: 'Specification sources must be a JSON object' }, { status: 400 })
+    }
+    if (updates.documentation !== undefined && !Array.isArray(updates.documentation)) {
+      return NextResponse.json({ error: 'Documentation must be a JSON array' }, { status: 400 })
+    }
     const storage = new JSONStorageManager()
 
     const updatedProduct = {
@@ -44,6 +99,7 @@ export async function PUT(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  if (!isAdminRequest(request)) return unauthorizedResponse()
   try {
     const { searchParams } = new URL(request.url)
     const id = searchParams.get('id')
@@ -73,6 +129,7 @@ export async function DELETE(request: Request) {
 }
 
 export async function PATCH(request: Request) {
+  if (!isAdminRequest(request)) return unauthorizedResponse()
   try {
     const body = await request.json()
     const { id, action } = body

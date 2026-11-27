@@ -4,9 +4,10 @@ import { memo } from 'react'
 import { motion } from 'framer-motion'
 import { useScrollTrigger } from '@/hooks/useScrollTrigger'
 import { Button } from '@/components/ui/button'
-import { Sparkles } from 'lucide-react'
+import { Sparkles, ShoppingBag } from 'lucide-react'
 import { useLanguage } from '@/providers/LanguageProvider'
 import { t } from '@/lib/translations'
+import Link from 'next/link'
 
 const StorePreview = memo(function StorePreview() {
   const { elementRef, hasBeenVisible } = useScrollTrigger({ threshold: 0.1, triggerOnce: true })
@@ -27,11 +28,11 @@ const StorePreview = memo(function StorePreview() {
             transition={{ duration: 0.8, delay: 0.2, ease: [0.25, 0.1, 0.25, 1] }}
             className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white/20 backdrop-blur-xl border-2 border-white/30 mb-6"
           >
-            <Sparkles className="w-4 h-4 text-white animate-pulse" />
+            <ShoppingBag className="w-4 h-4 text-white" />
             <span className="text-body font-bold text-white tracking-wider uppercase">
-              Coming Soon
+              Open Now
             </span>
-            <Sparkles className="w-4 h-4 text-white animate-pulse" />
+            <ShoppingBag className="w-4 h-4 text-white" />
           </motion.div>
           <motion.h2
             initial={{ y: 20, opacity: 0 }}
@@ -55,20 +56,11 @@ const StorePreview = memo(function StorePreview() {
             transition={{ duration: 0.8, delay: 0.5, ease: [0.25, 0.1, 0.25, 1] }}
             className="flex flex-col sm:flex-row gap-4 justify-center items-center"
           >
-            <Button
-              size="lg"
-              variant="outline"
-              className="border-2 border-white text-white hover:bg-white hover:text-accent-primary transition-all duration-300"
-              onClick={() => window.location.href = '/'}
-            >
-              Back to Home
+            <Button asChild size="lg" variant="outline" className="border-2 border-white text-white hover:bg-white hover:text-accent-primary transition-all duration-300">
+              <Link href="/">{locale === 'ar' ? 'الرئيسية' : 'Back to Home'}</Link>
             </Button>
-            <Button
-              size="lg"
-              className="bg-white text-accent-primary hover:bg-background-tertiary transition-all duration-300"
-              onClick={() => window.location.href = '/contact'}
-            >
-              Contact Us
+            <Button asChild size="lg" className="bg-white text-accent-primary hover:bg-background-tertiary transition-all duration-300">
+              <Link href="/contact">{locale === 'ar' ? 'تواصل معنا' : 'Contact Us'}</Link>
             </Button>
           </motion.div>
         </motion.div>

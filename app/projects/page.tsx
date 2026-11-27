@@ -254,7 +254,7 @@ const Projects = () => {
               transition={{ delay: 1, duration: 1.2, ease: [0.25, 0.1, 0.25, 1] }}
               className="flex justify-center mb-20"
             >
-              <div className="inline-flex glass rounded-full p-1 border border-border-subtle" role="tablist" aria-label="Project filters">
+              <div className="inline-flex max-w-full flex-wrap justify-center glass rounded-full p-1 border border-border-subtle" role="tablist" aria-label={isRTL ? 'تصفية المشاريع' : 'Project filters'}>
                 {filters.map((filter) => (
                   <button
                     key={filter.id}
@@ -360,10 +360,12 @@ const Projects = () => {
               transition={{ delay: 1.2, duration: 1.2, ease: [0.25, 0.1, 0.25, 1] }}
               className="text-center"
             >
-              <Button size="xl" variant="premium" className="group" onMouseEnter={addHoverEffect} onMouseLeave={removeHoverEffect}>
-                {t(locale, 'projects.cta')}
-                <ArrowRight className={`w-5 h-5 ${isRTL ? 'ml-2 rotate-180' : 'mr-2'} group-hover:translate-x-1 transition-transform`} />
-              </Button>
+              <Link href="/contact">
+                <Button size="xl" variant="premium" className="group" onMouseEnter={addHoverEffect} onMouseLeave={removeHoverEffect}>
+                  {t(locale, 'projects.cta')}
+                  <ArrowRight className={`w-5 h-5 ${isRTL ? 'ml-2 rotate-180' : 'mr-2'} group-hover:translate-x-1 transition-transform`} />
+                </Button>
+              </Link>
             </motion.div>
           </div>
         </section>

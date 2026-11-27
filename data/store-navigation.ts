@@ -311,7 +311,7 @@ export const storeFooter = {
     { name: 'Contact Us', nameAr: 'تواصل معنا', href: '/contact' },
   ],
   about: [
-    { name: 'About Us', nameAr: 'عن الحمد ستور', href: '/about' },
+    { name: 'About Us', nameAr: 'من نحن', href: '/about' },
     { name: 'Privacy Policy', nameAr: 'سياسة الخصوصية', href: '/privacy-policy' },
     { name: 'Terms of Service', nameAr: 'شروط الخدمة', href: '/terms' },
   ],

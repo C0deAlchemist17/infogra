@@ -8,6 +8,8 @@ export interface NavItem {
 export const mainNavigation: NavItem[] = [
   { name: 'Home', href: '/' },
   { name: 'Store', href: '/store' },
+  { name: 'Build PC', href: '/build-your-pc' },
+  { name: 'App', href: '/app' },
   {
     name: 'Services',
     href: '/services',
@@ -58,6 +60,6 @@ export const siteConfig = {
   url: typeof process !== 'undefined' && process.env?.NEXT_PUBLIC_SITE_URL ? process.env.NEXT_PUBLIC_SITE_URL : 'https://infogra.tech',
   email: 'infograofficial1@gmail.com',
   phone: '+20 106 186 6211',
+  mobile: '+201557016170',
   whatsapp: '201061866211',
-  address: 'Alexandria, Egypt',
 }

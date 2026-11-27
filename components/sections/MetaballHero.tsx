@@ -9,6 +9,7 @@ import { ArrowDown, Play, ArrowRight } from 'lucide-react'
 import { useLanguage } from '@/providers/LanguageProvider'
 import { t } from '@/lib/translations'
 import dynamic from 'next/dynamic'
+import Link from 'next/link'
 
 const MetaballShaderBackground = dynamic(() => import('@/components/three/MetaballShaderBackground'), {
   ssr: false,
@@ -62,13 +63,17 @@ const MetaballHero = memo(function MetaballHero() {
           animate={hasBeenVisible ? { opacity: 1, y: 0 } : {}}
           transition={{ delay: 1.5, duration: 1.5, ease: [0.16, 1, 0.3, 1] }}
           className="flex flex-col sm:flex-row gap-10 justify-center items-center mb-32">
-          <Button size="lg" variant="premium" className="group text-body-lg px-10 py-5">
-            {t(locale, 'cta.startProject')}
-            <ArrowRight className={`w-6 h-6 ${isRTL ? 'mr-4 rotate-180' : 'ml-4'} group-hover:translate-x-1.5 transition-transform duration-300`} />
+          <Button asChild size="lg" variant="premium" className="group text-body-lg px-10 py-5">
+            <Link href="/contact">
+              {t(locale, 'cta.startProject')}
+              <ArrowRight className={`w-6 h-6 ${isRTL ? 'mr-4 rotate-180' : 'ml-4'} group-hover:translate-x-1.5 transition-transform duration-300`} />
+            </Link>
           </Button>
-          <Button size="lg" variant="outline" className="group text-body-lg px-10 py-5">
-            <Play className={`w-6 h-6 ${isRTL ? 'ml-4' : 'mr-4'} group-hover:scale-110 transition-transform duration-300`} />
-            {t(locale, 'cta.viewWork')}
+          <Button asChild size="lg" variant="outline" className="group text-body-lg px-10 py-5">
+            <Link href="/projects">
+              <Play className={`w-6 h-6 ${isRTL ? 'ml-4' : 'mr-4'} group-hover:scale-110 transition-transform duration-300`} />
+              {t(locale, 'cta.viewWork')}
+            </Link>
           </Button>
         </motion.div>
 

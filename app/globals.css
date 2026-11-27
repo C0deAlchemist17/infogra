@@ -2,6 +2,95 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --infogra-heading-xl: 2.25rem;
+  --infogra-heading-lg: 1.75rem;
+  --infogra-heading-md: 1.375rem;
+  --infogra-body: 1rem;
+  --infogra-small: 0.875rem;
+  --infogra-caption: 0.75rem;
+  --infogra-heading-line: 1.35;
+  --infogra-body-line: 1.75;
+  --infogra-section-space: 2rem;
+  --infogra-card-padding: 1rem;
+  --infogra-control-height: 44px;
+  --infogra-content-gap: 0.75rem;
+}
+
+[dir="rtl"] {
+  --infogra-ltr-font: var(--font-inter);
+  --infogra-arabic-font: var(--font-arabic);
+}
+
+html,
+body,
+button,
+input,
+textarea,
+select {
+  font-family: var(--font-arabic), var(--font-inter), system-ui, sans-serif;
+}
+
+[dir="rtl"] h1,
+[dir="rtl"] h2,
+[dir="rtl"] h3,
+[dir="rtl"] h4,
+[dir="rtl"] h5,
+[dir="rtl"] h6 {
+  line-height: var(--infogra-heading-line);
+  text-wrap: balance;
+}
+
+[dir="rtl"] p,
+[dir="rtl"] dd,
+[dir="rtl"] td,
+[dir="rtl"] th,
+[dir="rtl"] li,
+[dir="rtl"] label {
+  line-height: var(--infogra-body-line);
+  text-align: start;
+}
+
+[dir="rtl"] button,
+[dir="rtl"] a,
+[dir="rtl"] input,
+[dir="rtl"] select,
+[dir="rtl"] textarea {
+  text-align: start;
+}
+
+[dir="rtl"] table {
+  direction: rtl;
+}
+
+[dir="rtl"] input,
+[dir="rtl"] textarea,
+[dir="rtl"] select {
+  padding-inline-start: 0.75rem;
+  padding-inline-end: 0.75rem;
+}
+
+[dir="rtl"] .card-premium,
+[dir="rtl"] [class*="rounded-lg"] {
+  padding-inline-start: var(--infogra-card-padding);
+  padding-inline-end: var(--infogra-card-padding);
+}
+
+@media (max-width: 1023px) {
+  body {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+}
+
 @layer base {
   :root {
     --background: 222 47% 11%;
@@ -854,4 +943,14 @@ img, video {
 ::-moz-selection {
   background: rgba(59, 130, 246, 0.3);
   color: #ffffff;
+}
+
+/* Hide scrollbar utility */
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }

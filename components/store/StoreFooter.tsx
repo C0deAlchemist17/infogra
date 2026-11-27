@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { storeFooter } from '@/data/store-navigation'
 import { siteConfig } from '@/lib/navigation'
-import { Phone, Mail, MapPin, MessageCircle } from 'lucide-react'
+import { Phone, Mail, MessageCircle } from 'lucide-react'
 
 export default function StoreFooter() {
   return (
@@ -26,10 +26,10 @@ export default function StoreFooter() {
                 <Mail className="w-5 h-5" />
                 <span>{siteConfig.email}</span>
               </a>
-              <div className="flex items-center gap-3 text-text-secondary">
-                <MapPin className="w-5 h-5" />
-                <span>{siteConfig.address}</span>
-              </div>
+              <a href="tel:+201557016170" className="flex items-center gap-3 text-text-secondary hover:text-accent-primary transition-colors">
+                <Phone className="w-5 h-5" />
+                <span>+20 155 701 6170</span>
+              </a>
               <a href={`https://wa.me/${siteConfig.whatsapp}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-accent-success hover:text-accent-success/80 transition-colors">
                 <MessageCircle className="w-5 h-5" />
                 <span>Chat on WhatsApp</span>

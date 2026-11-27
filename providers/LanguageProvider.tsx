@@ -15,16 +15,14 @@ interface LanguageContextType {
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined)
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>('en')
+  const [locale, setLocaleState] = useState<Locale>('ar')
 
   // Initialize from localStorage
   useEffect(() => {
     if (typeof window === 'undefined') return
     try {
       const stored = localStorage.getItem('infogra-locale') as Locale | null
-      if (stored === 'ar' || stored === 'en') {
-        setLocaleState(stored)
-      }
+      setLocaleState(stored === 'ar' || stored === 'en' ? stored : 'ar')
     } catch {}
   }, [])
 

@@ -4,7 +4,7 @@ import { motion } from 'framer-motion'
 import { useState } from 'react'
 import { useScrollTrigger } from '@/hooks/useScrollTrigger'
 import { useCustomCursor } from '@/hooks/useCustomCursor'
-import { Mail, Phone, MapPin, Send, MessageSquare, Clock, CheckCircle, ArrowRight } from 'lucide-react'
+import { Mail, Phone, Send, MessageSquare, Clock, CheckCircle, ArrowRight } from 'lucide-react'
 import dynamic from 'next/dynamic'
 
 const SectionBackground = dynamic(() => import('@/components/three/SectionBackground'), {
@@ -62,10 +62,10 @@ const StudioContact = () => {
       color: 'from-green-500 to-emerald-500'
     },
     {
-      icon: MapPin,
-      title: 'Location',
-      value: 'Alexandria, Egypt',
-      link: '#',
+      icon: Phone,
+      title: t(locale, 'contact.mobile'),
+      value: '+20 155 701 6170',
+      link: 'tel:+201557016170',
       color: 'from-purple-500 to-pink-500'
     }
   ]
@@ -157,7 +157,7 @@ const StudioContact = () => {
             initial={{ opacity: 0, x: -60 }}
             animate={hasBeenVisible ? { opacity: 1, x: 0 } : {}}
             transition={{ delay: 0.2, duration: 1.5, ease: [0.25, 0.1, 0.25, 1] }}
-            className="lg:col-span-2"
+            className="min-w-0 lg:col-span-2"
           >
             <Card className="glass-strong border-border-subtle">
               <CardContent className="p-12">
@@ -312,7 +312,7 @@ const StudioContact = () => {
             initial={{ opacity: 0, x: 60 }}
             animate={hasBeenVisible ? { opacity: 1, x: 0 } : {}}
             transition={{ delay: 0.4, duration: 1.5, ease: [0.25, 0.1, 0.25, 1] }}
-            className="space-y-8"
+            className="min-w-0 space-y-8"
           >
             <div>
               <h3 className="text-display font-bold text-text-primary mb-6">{t(locale, 'contact.info')}</h3>
@@ -333,11 +333,11 @@ const StudioContact = () => {
                   <div className={`w-16 h-16 bg-gradient-to-br ${info.color} rounded-xl flex items-center justify-center flex-shrink-0`}>
                     <info.icon className="w-8 h-8 text-white" />
                   </div>
-                  <div className="flex-1">
+                  <div className="min-w-0 flex-1">
                     <h3 className="text-body font-semibold text-text-primary mb-2">{info.title}</h3>
                     <a
                       href={info.link}
-                      className="text-body-lg text-text-secondary hover:text-accent-primary transition-colors"
+                      className="text-body-lg text-text-secondary hover:text-accent-primary transition-colors [overflow-wrap:anywhere]"
                     >
                       {info.value}
                     </a>
@@ -360,15 +360,11 @@ const StudioContact = () => {
                   </div>
                   <div className="space-y-4 text-body-lg text-text-secondary">
                     <div className="flex justify-between">
-                      <span>{t(locale, 'contact.monFri')}</span>
-                      <span>9:00 AM - 6:00 PM</span>
+                      <span>{t(locale, 'contact.satThu')}</span>
+                      <span>24/7</span>
                     </div>
                     <div className="flex justify-between">
-                      <span>{t(locale, 'contact.sat')}</span>
-                      <span>10:00 AM - 4:00 PM</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span>{t(locale, 'contact.sun')}</span>
+                      <span>{t(locale, 'contact.friday')}</span>
                       <span>{t(locale, 'contact.closed')}</span>
                     </div>
                   </div>

@@ -46,6 +46,7 @@ export default function SettingsPage() {
     json: ProductImportEngine.getDefaultMapping('json'),
     xml: ProductImportEngine.getDefaultMapping('xml')
   })
+  const [exportFormat, setExportFormat] = useState<'csv' | 'json' | 'xml'>('csv')
 
   const handleSave = () => {
     setIsSaving(true)
@@ -278,11 +279,14 @@ export default function SettingsPage() {
             <div className="mb-4">
               <label className="text-small font-medium text-text-primary mb-2 block">Format</label>
               <div className="flex gap-2">
-                {['csv', 'json', 'xml'].map((fmt) => (
+                {(['csv', 'json', 'xml'] as const).map((fmt) => (
                   <button
                     key={fmt}
+                    type="button"
+                    onClick={() => setExportFormat(fmt)}
+                    aria-pressed={exportFormat === fmt}
                     className={`px-4 py-2 rounded-lg transition-colors ${
-                      true // Default to CSV for now
+                      exportFormat === fmt
                         ? 'bg-accent-primary text-white'
                         : 'bg-background-tertiary text-text-secondary'
                     }`}
@@ -294,7 +298,7 @@ export default function SettingsPage() {
             </div>
 
             <div className="space-y-3 max-h-96 overflow-y-auto">
-              {Object.entries(fieldMapping.csv).map(([target, source]) => (
+              {Object.entries(fieldMapping[exportFormat]).map(([target, source]) => (
                 <div key={target} className="flex items-center gap-4">
                   <div className="flex-1">
                     <label className="text-small text-text-tertiary block mb-1">Target Field</label>
@@ -311,7 +315,7 @@ export default function SettingsPage() {
                       value={source}
                       onChange={(e) => setFieldMapping({
                         ...fieldMapping,
-                        csv: { ...fieldMapping.csv, [target]: e.target.value as string }
+                        [exportFormat]: { ...fieldMapping[exportFormat], [target]: e.target.value as string }
                       })}
                       className="glass border-border-subtle text-small"
                     />

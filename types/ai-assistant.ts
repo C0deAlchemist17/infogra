@@ -16,6 +16,13 @@ export interface ProductSuggestion {
   image?: string
   slug: string
   reason: string
+  brand?: string
+  sku?: string
+  stock?: number
+  specifications?: Record<string, any>
+  description?: string
+  overBudget?: boolean
+  url?: string
 }
 
 export interface ServiceSuggestion {
@@ -56,6 +63,8 @@ export type PageType =
 export interface UserPreferences {
   language?: 'en' | 'ar'
   budget?: [number, number]
+  category?: string
+  brand?: string
   interests: string[]
   viewedProducts: string[]
   conversationCount: number

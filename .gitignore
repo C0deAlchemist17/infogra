@@ -42,3 +42,14 @@ nul
 build-log.txt
 
 .vercel
+.andromity/
+
+# Local agent/tooling artifacts
+.continue/
+.vscode/samurai-agent/
+temp_errors.txt
+
+# Catalog backup snapshots (kept on disk, not in git)
+data/storage/products.backup*.json
+data/storage/products-backup-*.json
+data/storage/products.json.bak-*

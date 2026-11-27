@@ -120,7 +120,7 @@ const SearchBar = () => {
       } else if (e.key === 'Enter' && selectedIndex >= 0) {
         const result = allResults[selectedIndex]
         if (result.type === 'product') {
-          router.push(`/store/product/${result.data.slug}`)
+          router.push(`/store/product/${result.data.id}`)
         } else if (result.type === 'category') {
           router.push(`/store?category=${result.data.slug}`)
         } else if (result.type === 'brand') {

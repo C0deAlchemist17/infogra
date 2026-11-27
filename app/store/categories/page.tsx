@@ -9,6 +9,8 @@ import { Badge } from '@/components/ui/badge'
 import { ArrowRight, Grid3x3, Filter, Sparkles, TrendingUp, Zap, Award, Shield } from 'lucide-react'
 import { categories } from '@/data/products'
 import { useRouter } from 'next/navigation'
+import { useLanguage } from '@/providers/LanguageProvider'
+import { useEffect, useState } from 'react'
 import dynamic from 'next/dynamic'
 
 const ThreeScene = dynamic(() => import('@/components/three/ThreeScene'), {
@@ -24,13 +26,36 @@ const Categories = () => {
   
   const { addHoverEffect, removeHoverEffect } = useCustomCursor()
   const router = useRouter()
+  const { locale } = useLanguage()
+  const ar = locale === 'ar'
+  const [realCounts, setRealCounts] = useState<Record<string, number>>({})
+  const [totalProducts, setTotalProducts] = useState(0)
+  const [brandCount, setBrandCount] = useState(0)
+
+  useEffect(() => {
+    fetch('/api/store/products?limit=1')
+      .then((r) => r.json())
+      .then((data) => {
+        const counts: Record<string, number> = {}
+        let total = 0
+        for (const c of data.facets?.categories || []) {
+          counts[c.category] = c.count
+          total += c.count
+        }
+        setRealCounts(counts)
+        setTotalProducts(data.pagination?.total || total)
+        setBrandCount((data.facets?.brands || []).length)
+      })
+      .catch(() => {})
+  }, [])
 
   const handleCategoryClick = (categoryId: string) => {
     router.push(`/store?category=${categoryId}`)
   }
 
-  const featuredCategories = categories.slice(0, 12)
-  const allCategories = categories
+  const visibleCategories = categories.filter((c) => (realCounts[c.slug] ?? 0) > 0 || Object.keys(realCounts).length === 0)
+  const featuredCategories = visibleCategories.slice(0, 12)
+  const allCategories = visibleCategories
 
   return (
     <div className="min-h-screen bg-background-primary">
@@ -64,7 +89,7 @@ const Categories = () => {
               transition={{ duration: 2, delay: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
               className="text-display-xs md:text-display lg:text-display-xl font-bold text-text-primary mb-12"
             >
-              <span className="gradient-text">Product Categories</span>
+              <span className="gradient-text">{ar ? 'فئات المنتجات' : 'Product Categories'}</span>
             </motion.h1>
             <motion.p 
               initial={{ y: 40, opacity: 0 }}
@@ -72,7 +97,7 @@ const Categories = () => {
               transition={{ duration: 2, delay: 1, ease: [0.25, 0.1, 0.25, 1] }}
               className="text-body-lg md:text-h4 lg:text-h3 text-text-secondary max-w-3xl mx-auto leading-relaxed"
             >
-              Explore our wide range of premium technology products across various categories
+              {ar ? 'تصفح تشكيلتنا الواسعة من منتجات التكنولوجيا الممتازة عبر فئات متنوعة' : 'Explore our wide range of premium technology products across various categories'}
             </motion.p>
           </motion.div>
 
@@ -84,10 +109,10 @@ const Categories = () => {
             className="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-5xl mx-auto"
           >
             {[
-              { icon: Grid3x3, label: 'Categories', value: '30+' },
-              { icon: Award, label: 'Brands', value: '50+' },
-              { icon: TrendingUp, label: 'Products', value: '500+' },
-              { icon: Zap, label: 'Deals', value: 'Daily' }
+              { icon: Grid3x3, label: ar ? 'الفئات' : 'Categories', value: String(Object.keys(realCounts).length || '17') },
+              { icon: Award, label: ar ? 'العلامات' : 'Brands', value: String(brandCount || '—') },
+              { icon: TrendingUp, label: ar ? 'المنتجات' : 'Products', value: totalProducts ? totalProducts.toLocaleString() : '6,700+' },
+              { icon: Zap, label: ar ? 'العروض' : 'Deals', value: ar ? 'يومي' : 'Daily' }
             ].map((stat, index) => (
               <motion.div
                 key={stat.label}
@@ -116,9 +141,9 @@ const Categories = () => {
             transition={{ duration: 0.8, ease: 'easeOut' }}
             className="text-center mb-16"
           >
-            <h2 className="text-h2 font-bold text-text-primary mb-6">Featured Categories</h2>
+            <h2 className="text-h2 font-bold text-text-primary mb-6">{ar ? 'الفئات المميزة' : 'Featured Categories'}</h2>
             <p className="text-body-lg text-text-secondary max-w-3xl mx-auto">
-              Most popular categories chosen by our customers
+              {ar ? 'الفئات الأكثر شعبية لدى عملائنا' : 'Most popular categories chosen by our customers'}
             </p>
           </motion.div>
 
@@ -141,17 +166,17 @@ const Categories = () => {
                         {category.icon}
                       </div>
                       <Badge variant="outline" className="text-small glass border-border-subtle">
-                        {category.productCount} products
+                        {(realCounts[category.slug] ?? category.productCount).toLocaleString()} {ar ? 'منتج' : 'products'}
                       </Badge>
                     </div>
                     <h3 className="text-h4 font-semibold text-text-primary mb-3 group-hover:text-accent-primary transition-colors">
-                      {category.name}
+                      {ar && (category as any).nameAr ? (category as any).nameAr : category.name}
                     </h3>
                     <p className="text-body text-text-tertiary mb-6 leading-relaxed line-clamp-2">
                       {category.subcategories.slice(0, 3).join(', ')}
                     </p>
                     <div className="flex items-center text-small text-accent-primary group-hover:translate-x-2 transition-transform">
-                      <span>Browse Products</span>
+                      <span>{ar ? 'تصفح المنتجات' : 'Browse Products'}</span>
                       <ArrowRight className="w-4 h-4 ml-2" />
                     </div>
                   </CardContent>
@@ -171,7 +196,7 @@ const Categories = () => {
             animate={hasBeenVisible ? { opacity: 1 } : {}}
             transition={{ duration: 1.5, ease: [0.25, 0.1, 0.25, 1] }}
           >
-            <h2 className="text-h2 font-bold text-text-primary mb-12 text-center">All Categories</h2>
+            <h2 className="text-h2 font-bold text-text-primary mb-12 text-center">{ar ? 'جميع الفئات' : 'All Categories'}</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
               {allCategories.map((category, index) => (
                 <motion.div
@@ -191,17 +216,17 @@ const Categories = () => {
                           {category.icon}
                         </div>
                         <Badge variant="outline" className="text-small glass border-border-subtle">
-                          {category.productCount}
+                          {(realCounts[category.slug] ?? category.productCount).toLocaleString()}
                         </Badge>
                       </div>
                       <h3 className="text-h4 font-semibold text-text-primary mb-3 group-hover:text-accent-primary transition-colors">
-                        {category.name}
+                        {ar && (category as any).nameAr ? (category as any).nameAr : category.name}
                       </h3>
                       <p className="text-small text-text-tertiary mb-4 leading-relaxed line-clamp-2">
                         {category.subcategories.slice(0, 2).join(', ')}
                       </p>
                       <div className="flex items-center text-caption text-accent-primary group-hover:translate-x-2 transition-transform">
-                        <span>View Products</span>
+                        <span>{ar ? 'عرض المنتجات' : 'View Products'}</span>
                         <ArrowRight className="w-3 h-3 ml-2" />
                       </div>
                     </CardContent>
@@ -214,7 +239,7 @@ const Categories = () => {
       </section>
 
       {/* CTA Section */}
-      <section className="py-40 bg-background-secondary/50">
+      <section className="py-20 bg-background-secondary/50 md:py-40">
         <div className="container mx-auto px-8">
           <motion.div
             initial={{ opacity: 0, y: 40 }}
@@ -223,14 +248,14 @@ const Categories = () => {
             transition={{ duration: 1.5, ease: [0.25, 0.1, 0.25, 1], delay: 0.3 }}
           >
             <Card className="bg-gradient-primary border-none text-white overflow-hidden shadow-glow">
-              <CardContent className="p-16 relative">
+              <CardContent className="relative p-6 sm:p-8 md:p-16">
                 <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2" />
                 <div className="absolute bottom-0 left-0 w-48 h-48 bg-white/10 rounded-full translate-y-1/2 -translate-x-1/2" />
                 
                 <div className="relative z-10 text-center max-w-3xl mx-auto">
-                  <h2 className="text-h2-sm md:text-h2 lg:text-h1 font-bold mb-8">Can&apos;t Find What You&apos;re Looking For?</h2>
+                  <h2 className="text-h2-sm md:text-h2 lg:text-h1 font-bold mb-8">{ar ? 'لم تجد ما تبحث عنه؟' : "Can't Find What You're Looking For?"}</h2>
                   <p className="text-body-lg md:text-h4 lg:text-h3 mb-12 opacity-90 leading-relaxed">
-                    Contact our team and we&apos;ll help you find the perfect product for your needs
+                    {ar ? 'تواصل مع فريقنا وسنساعدك في إيجاد المنتج المناسب لاحتياجاتك' : "Contact our team and we'll help you find the perfect product for your needs"}
                   </p>
                   <div className="flex flex-col sm:flex-row gap-6 justify-center">
                     <Button
@@ -241,7 +266,7 @@ const Categories = () => {
                       onMouseLeave={removeHoverEffect}
                       onClick={() => router.push('/#contact')}
                     >
-                      Contact Us
+                      {ar ? 'تواصل معنا' : 'Contact Us'}
                       <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
                     </Button>
                     <Button
@@ -251,7 +276,7 @@ const Categories = () => {
                       onMouseLeave={removeHoverEffect}
                       onClick={() => router.push('/store')}
                     >
-                      Browse All Products
+                      {ar ? 'تصفح جميع المنتجات' : 'Browse All Products'}
                     </Button>
                   </div>
                 </div>

@@ -83,6 +83,42 @@ export default function KimoImportPage() {
     brand: true
   })
 
+  const downloadReport = (format: 'csv' | 'excel') => {
+    if (!report) return
+    const rows: string[][] = [
+      ['Section', 'Metric', 'Value'],
+      ['Kimo', 'Products Discovered', String(report.kimoData.productsDiscovered)],
+      ['Kimo', 'Pages Scanned', String(report.kimoData.pagesScanned)],
+      ['Kimo', 'Categories Found', String(report.kimoData.categoriesFound)],
+      ['Kimo', 'Errors', String(report.kimoData.errors)],
+      ['Mapping', 'Products Mapped', String(report.mappingData.productsMapped)],
+      ['Mapping', 'Categories Mapped', String(report.mappingData.categoriesMapped)],
+      ['Mapping', 'Brands Mapped', String(report.mappingData.brandsMapped)],
+      ['Mapping', 'Warnings', String(report.mappingData.warnings)],
+      ['Import', 'Products Imported', String(report.importData.productsImported)],
+      ['Import', 'Products Updated', String(report.importData.productsUpdated)],
+      ['Import', 'Products Skipped', String(report.importData.productsSkipped)],
+      ['Import', 'Products Failed', String(report.importData.productsFailed)],
+      ['Import', 'Categories Added', String(report.importData.categoriesAdded)],
+      ['Import', 'Brands Added', String(report.importData.brandsAdded)],
+      ['Import', 'Duration (ms)', String(report.duration)],
+      [],
+      ['Errors'],
+      ...report.errors.map((e) => [e.product, e.message]),
+      [],
+      ['Warnings'],
+      ...report.warnings.map((w) => [w]),
+    ]
+    const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\r\n')
+    const blob = new Blob([format === 'excel' ? `<html><body><table>${rows.map((r) => `<tr>${r.map((c) => `<td>${String(c).replace(/</g, '&lt;')}</td>`).join('')}</tr>`).join('')}</table></body></html>` : csv], { type: format === 'excel' ? 'application/vnd.ms-excel' : 'text/csv' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `kimo-import-report.${format === 'excel' ? 'xls' : 'csv'}`
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+
   const handleImport = async () => {
     setIsImporting(true)
     setProgress(null)
@@ -553,11 +589,11 @@ export default function KimoImportPage() {
 
             {/* Export Options */}
             <div className="flex gap-3">
-              <button className="px-4 py-2 bg-[#0a0a1a] border border-gray-800 rounded-lg text-sm hover:border-gray-700 transition-colors flex items-center gap-2">
+              <button type="button" onClick={() => downloadReport('csv')} disabled={!report} className="px-4 py-2 bg-[#0a0a1a] border border-gray-800 rounded-lg text-sm hover:border-gray-700 transition-colors flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed">
                 <ExportIcon className="w-4 h-4" />
                 Export CSV
               </button>
-              <button className="px-4 py-2 bg-[#0a0a1a] border border-gray-800 rounded-lg text-sm hover:border-gray-700 transition-colors flex items-center gap-2">
+              <button type="button" onClick={() => downloadReport('excel')} disabled={!report} className="px-4 py-2 bg-[#0a0a1a] border border-gray-800 rounded-lg text-sm hover:border-gray-700 transition-colors flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed">
                 <FileText className="w-4 h-4" />
                 Export Excel
               </button>

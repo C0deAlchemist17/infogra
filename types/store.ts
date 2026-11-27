@@ -43,6 +43,7 @@ export interface Product {
 export interface Category {
   id: string
   name: string
+  nameAr?: string
   slug: string
   icon: string
   subcategories: string[]

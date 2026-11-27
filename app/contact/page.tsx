@@ -9,9 +9,10 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import AnimatedText from '@/components/ui/AnimatedText'
 import MagneticButton from '@/components/ui/MagneticButton'
-import { Mail, Phone, MapPin, Send, ArrowRight, CheckCircle, Clock } from 'lucide-react'
+import { Mail, Phone, Send, ArrowRight, CheckCircle, Clock } from 'lucide-react'
 import { useLanguage } from '@/providers/LanguageProvider'
 import { t } from '@/lib/translations'
+import { siteConfig } from '@/lib/navigation'
 
 export default function Contact() {
   const { addHoverEffect, removeHoverEffect } = useCustomCursor()
@@ -23,6 +24,7 @@ export default function Contact() {
   })
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isSubmitted, setIsSubmitted] = useState(false)
+  const [submitError, setSubmitError] = useState('')
 
   const { elementRef: heroRef, hasBeenVisible: heroVisible } = useScrollTrigger({
     threshold: 0.1,
@@ -37,18 +39,22 @@ export default function Contact() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setIsSubmitting(true)
-    
-    // Simulate form submission
-    await new Promise(resolve => setTimeout(resolve, 2000))
-    
-    setIsSubmitting(false)
-    setIsSubmitted(true)
-    
-    // Reset form after 3 seconds
-    setTimeout(() => {
-      setIsSubmitted(false)
+    setSubmitError('')
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      })
+      const data = await response.json()
+      if (!response.ok) throw new Error(data.error || 'Failed to submit')
+      setIsSubmitted(true)
       setFormData({ name: '', email: '', subject: '', message: '' })
-    }, 3000)
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : 'Failed to submit')
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -74,10 +80,10 @@ export default function Contact() {
       link: 'tel:+201061866211'
     },
     {
-      icon: MapPin,
-      title: t(locale, 'contact.location'),
-      value: locale === 'ar' ? 'الإسكندرية، مصر' : 'Alexandria, Egypt',
-      link: '#'
+      icon: Phone,
+      title: t(locale, 'contact.mobile'),
+      value: '+20 155 701 6170',
+      link: 'tel:+201557016170'
     }
   ]
 
@@ -110,6 +116,7 @@ export default function Contact() {
           <AnimatedText
             text={t(locale, 'contact.title')}
             className="text-4xl md:text-6xl lg:text-7xl font-bold text-text-primary mb-8 leading-tight"
+            headingLevel={1}
             type="words"
             animation="slideUp"
             stagger={0.1}
@@ -153,6 +160,11 @@ export default function Contact() {
                     </motion.div>
                   ) : (
                     <form onSubmit={handleSubmit} className="space-y-6">
+                      {submitError && (
+                        <p role="alert" className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+                          {submitError}
+                        </p>
+                      )}
                       <div className="grid md:grid-cols-2 gap-6">
                         <div>
                           <label htmlFor="name" className="block text-sm font-medium text-text-secondary mb-2">
@@ -263,16 +275,16 @@ export default function Contact() {
                     initial={{ opacity: 0, y: 20 }}
                     animate={formVisible ? { opacity: 1, y: 0 } : {}}
                     transition={{ delay: 0.6 + index * 0.1, duration: 0.8 }}
-                    className="block group"
+                    className="block min-w-0 group"
                   >
                     <Card className="glass border-border-subtle hover:border-accent-primary/50 transition-all duration-300 hover:-translate-y-1">
-                      <CardContent className="p-6 flex items-center gap-4">
+                      <CardContent className="p-6 flex min-w-0 items-center gap-4">
                         <div className="w-12 h-12 bg-accent-primary/10 rounded-xl flex items-center justify-center group-hover:bg-accent-primary/20 transition-colors">
                           <info.icon className="w-6 h-6 text-accent-primary" />
                         </div>
-                        <div>
+                        <div className="min-w-0">
                           <div className="text-sm text-text-secondary mb-1">{info.title}</div>
-                          <div className="text-text-primary font-medium group-hover:text-accent-primary transition-colors">
+                          <div className="text-text-primary font-medium group-hover:text-accent-primary transition-colors [overflow-wrap:anywhere]">
                             {info.value}
                           </div>
                         </div>
@@ -295,17 +307,13 @@ export default function Contact() {
                       <Clock className="w-6 h-6 text-accent-primary" />
                       <h3 className="text-xl font-bold text-text-primary">{t(locale, 'contact.hours')}</h3>
                     </div>
-                    <div className="grid md:grid-cols-3 gap-4 text-text-secondary">
+                    <div className="grid md:grid-cols-2 gap-4 text-text-secondary">
                       <div className="flex flex-col">
-                        <span className="font-medium text-text-primary mb-1">{t(locale, 'contact.monFri')}</span>
-                        <span>9:00 AM - 6:00 PM</span>
+                        <span className="font-medium text-text-primary mb-1">{t(locale, 'contact.satThu')}</span>
+                        <span>24/7</span>
                       </div>
                       <div className="flex flex-col">
-                        <span className="font-medium text-text-primary mb-1">{t(locale, 'contact.sat')}</span>
-                        <span>10:00 AM - 4:00 PM</span>
-                      </div>
-                      <div className="flex flex-col">
-                        <span className="font-medium text-text-primary mb-1">{t(locale, 'contact.sun')}</span>
+                        <span className="font-medium text-text-primary mb-1">{t(locale, 'contact.friday')}</span>
                         <span>{t(locale, 'contact.closed')}</span>
                       </div>
                     </div>
@@ -335,6 +343,10 @@ export default function Contact() {
             <MagneticButton
               size="xl"
               className="bg-accent-primary text-white hover:bg-accent-secondary hover:shadow-glow"
+              onClick={() => {
+                const text = locale === 'ar' ? 'مرحباً INFOGRA! أود حجز مكالمة لمناقشة مشروعي.' : 'Hello INFOGRA! I would like to schedule a call to discuss my project.'
+                window.open(`https://wa.me/${siteConfig.whatsapp}?text=${encodeURIComponent(text)}`, '_blank')
+              }}
             >
               Schedule a Call
               <ArrowRight className="w-5 h-5 ml-2" />

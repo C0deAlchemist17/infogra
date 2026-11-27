@@ -4,7 +4,7 @@ import { motion } from 'framer-motion'
 import { useScrollTrigger } from '@/hooks/useScrollTrigger'
 import { useCustomCursor } from '@/hooks/useCustomCursor'
 import { Button } from '@/components/ui/button'
-import { ArrowRight, MessageCircle, Phone, Mail, MapPin, Zap, Globe } from 'lucide-react'
+import { ArrowRight, MessageCircle, Phone, Mail, Zap, Globe } from 'lucide-react'
 import Link from 'next/link'
 import { useLanguage } from '@/providers/LanguageProvider'
 import { t } from '@/lib/translations'
@@ -17,7 +17,7 @@ const ContactCTA = () => {
   const contactMethods = [
     { icon: Phone, label: 'Call Us', value: '+20 106 186 6211', color: 'from-blue-500 to-cyan-500' },
     { icon: Mail, label: 'Email Us', value: 'infograofficial1@gmail.com', color: 'from-purple-500 to-pink-500' },
-    { icon: MapPin, label: 'Visit Us', value: 'Alexandria, Egypt', color: 'from-green-500 to-emerald-500' }
+    { icon: Phone, label: locale === 'ar' ? 'موبايل' : 'Mobile', value: '+20 155 701 6170', color: 'from-green-500 to-emerald-500' }
   ]
 
   return (

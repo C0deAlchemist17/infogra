@@ -1,11 +1,10 @@
 'use client'
 
-import { useState, useMemo, Suspense } from 'react'
+import { useEffect, useState, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
-import { Search, ArrowRight } from 'lucide-react'
+import { Search, ArrowRight, X } from 'lucide-react'
 import { Input } from '@/components/ui/input'
-import { products } from '@/data/products'
 
 const staticPages = [
   { title: 'About Us', href: '/about', description: 'Learn about INFOGRA and our mission' },
@@ -22,25 +21,41 @@ function SearchContent() {
   const searchParams = useSearchParams()
   const initialQuery = searchParams.get('q') || ''
   const [query, setQuery] = useState(initialQuery)
+  const [products, setProducts] = useState<any[]>([])
+  const [loading, setLoading] = useState(false)
 
-  const results = useMemo(() => {
-    if (!query.trim()) return { pages: [], products: [] }
-    const q = query.toLowerCase()
-
-    const pages = staticPages.filter(
-      (p) => p.title.toLowerCase().includes(q) || p.description.toLowerCase().includes(q)
-    )
-
-    const productResults = products.filter(
-      (p) =>
-        p.name.toLowerCase().includes(q) ||
-        p.brand.toLowerCase().includes(q) ||
-        p.category.toLowerCase().includes(q) ||
-        p.description.toLowerCase().includes(q)
-    )
-
-    return { pages, products: productResults }
+  useEffect(() => {
+    const trimmed = query.trim()
+    if (!trimmed) {
+      setProducts([])
+      setLoading(false)
+      return
+    }
+    const controller = new AbortController()
+    const timer = window.setTimeout(async () => {
+      setLoading(true)
+      try {
+        const response = await fetch(`/api/store/products?search=${encodeURIComponent(trimmed)}&limit=24&page=1`, { signal: controller.signal })
+        if (!response.ok) throw new Error('Search failed')
+        const data = await response.json()
+        setProducts(data.products || [])
+      } catch (error) {
+        if ((error as Error).name !== 'AbortError') setProducts([])
+      } finally {
+        if (!controller.signal.aborted) setLoading(false)
+      }
+    }, 220)
+    return () => {
+      window.clearTimeout(timer)
+      controller.abort()
+    }
   }, [query])
+
+  const q = query.toLowerCase()
+  const pages = staticPages.filter(
+    (page) => page.title.toLowerCase().includes(q) || page.description.toLowerCase().includes(q)
+  )
+  const results = { pages, products }
 
   const hasResults = results.pages.length > 0 || results.products.length > 0
 
@@ -54,18 +69,43 @@ function SearchContent() {
             <Input
               type="search"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => {
+                const nextQuery = e.target.value
+                setQuery(nextQuery)
+                const nextUrl = new URL(window.location.href)
+                if (nextQuery.trim()) nextUrl.searchParams.set('q', nextQuery)
+                else nextUrl.searchParams.delete('q')
+                window.history.replaceState({}, '', `${nextUrl.pathname}${nextUrl.search}`)
+              }}
               placeholder="Search pages, products, services..."
               className="pl-12 h-14 text-body"
               autoFocus
             />
+            {query && (
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery('')
+                  const nextUrl = new URL(window.location.href)
+                  nextUrl.searchParams.delete('q')
+                  window.history.replaceState({}, '', `${nextUrl.pathname}`)
+                }}
+                className="absolute inset-inline-end-4 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-lg text-gray-400"
+                aria-label="Clear search"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            )}
           </div>
         </div>
       </section>
 
       <section className="py-8 px-6 md:px-8">
         <div className="container mx-auto max-w-3xl">
-          {query.trim() && !hasResults && (
+          {loading && query.trim() && (
+            <p role="status" className="text-body text-text-secondary text-center py-12">جاري البحث...</p>
+          )}
+          {query.trim() && !loading && !hasResults && (
             <p className="text-body text-text-secondary text-center py-12">
               No results found for &quot;{query}&quot;
             </p>

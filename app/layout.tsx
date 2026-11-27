@@ -10,23 +10,29 @@ import GlobalErrorBoundary from '@/components/providers/GlobalErrorBoundary'
 import { LanguageProvider } from '@/providers/LanguageProvider'
 import LoadingScreen from '@/components/loading/LoadingScreen'
 import { siteConfig } from '@/lib/navigation'
+import { CartProvider } from '@/lib/store/cart-context'
+import { WishlistProvider } from '@/lib/store/wishlist-context'
 
-const AssistantWidget = dynamic(() => import('@/components/ai/AssistantWidget'))
+const AssistantWidget = dynamic(() => import('@/components/ai/AssistantWidget'), {
+  ssr: false,
+  loading: () => null,
+})
 
 const GlobalThreeScene = dynamic(() => import('@/components/three/BackgroundWrapper'), {
   ssr: false,
+  loading: () => null,
 })
 
 const inter = Inter({
   subsets: ['latin'],
   variable: '--font-inter',
-  display: 'swap',
+  display: 'optional',
 })
 
 const notoSansArabic = Noto_Sans_Arabic({
   subsets: ['arabic'],
   variable: '--font-arabic',
-  display: 'swap',
+  display: 'optional',
 })
 
 export const metadata: Metadata = {
@@ -70,10 +76,9 @@ const jsonLd = {
   url: siteConfig.url,
   logo: `${siteConfig.url}/assets/img/MY LOGO 002.png`,
   description: 'Digital Experience Architects - Premium Web Design & Development',
-  address: { '@type': 'PostalAddress', addressLocality: 'Alexandria', addressCountry: 'EG' },
   contactPoint: {
     '@type': 'ContactPoint',
-    telephone: siteConfig.phone,
+    telephone: siteConfig.mobile,
     email: siteConfig.email,
     contactType: 'customer service',
   },
@@ -81,32 +86,39 @@ const jsonLd = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="scroll-smooth" suppressHydrationWarning>
-      <body className={`${inter.variable} ${notoSansArabic.variable} font-sans antialiased bg-[#0a0a1a] text-white relative`} style={{ minHeight: '100vh', fontFamily: 'var(--font-arabic), var(--font-inter), system-ui, sans-serif' }}>
+    <html lang="ar" dir="rtl" className="scroll-smooth" suppressHydrationWarning>
+      <body className={`${inter.variable} ${notoSansArabic.variable} font-sans antialiased bg-[#0a0a1a] text-white relative`} style={{ minHeight: '100vh', direction: 'rtl', fontFamily: 'var(--font-arabic), var(--font-inter), system-ui, sans-serif' }}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
         {/* Loading Screen disabled - causing grey flashing issue */}
         {/* <LoadingScreen /> */}
 
-        {/* Global 3D Background - Optimized for performance */}
-        <div className="fixed inset-0 pointer-events-none" style={{ zIndex: 0 }}>
+        {/* Global 3D Background - Disabled for ultra-fast loading */}
+        {/* <div className="fixed inset-0 pointer-events-none" style={{ zIndex: 0 }}>
           <Suspense fallback={null}>
             <GlobalThreeScene />
           </Suspense>
-        </div>
+        </div> */}
         
         <div className="min-h-screen flex flex-col relative z-10">
           <LanguageProvider>
-            <StudioHeader />
-            <main className="flex-grow">
-              <GlobalErrorBoundary>
-                <AppProviders>
-                  {children}
-                  <AssistantWidget />
-                </AppProviders>
-              </GlobalErrorBoundary>
-            </main>
-            <StudioFooter />
+            <CartProvider>
+              <WishlistProvider>
+                <StudioHeader />
+                <main className="flex-grow">
+                  <GlobalErrorBoundary>
+                    <AppProviders>
+                      {children}
+                      {/* AssistantWidget - Loaded on demand for performance */}
+                      <Suspense fallback={null}>
+                        <AssistantWidget />
+                      </Suspense>
+                    </AppProviders>
+                  </GlobalErrorBoundary>
+                </main>
+                <StudioFooter />
+              </WishlistProvider>
+            </CartProvider>
           </LanguageProvider>
         </div>
       </body>

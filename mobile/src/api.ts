@@ -1,0 +1,135 @@
+// Central API client — same backend as the website. One source of truth for
+// products, prices, availability, AI assistant and PC Builder compatibility.
+import { Platform } from 'react-native'
+
+// In dev, point to your local Next.js server; in production builds use the live site.
+const DEV_BASE = Platform.OS === 'android' ? 'http://10.0.2.2:3000' : 'http://localhost:3000'
+const PROD_BASE = 'https://www.infogra.tech'
+export const API_BASE = __DEV__ ? DEV_BASE : PROD_BASE
+
+export interface Product {
+  id: string
+  sku?: string
+  name: string
+  slug?: string
+  category?: string
+  subcategory?: string
+  price: number
+  originalPrice?: number
+  brand?: string
+  images?: string[]
+  specifications?: Record<string, any>
+  description?: string
+  features?: string[]
+  stock?: number
+  condition?: string
+  warranty?: string
+  accessoryType?: string
+  isNew?: boolean
+  isFeatured?: boolean
+  isBestSeller?: boolean
+}
+
+export interface ProductListResponse {
+  products: Product[]
+  pagination: { page: number; limit: number; total: number; totalPages: number }
+  facets?: {
+    categories: { category: string; count: number }[]
+    brands: { brand: string; count: number }[]
+    conditions: { condition: string; count: number }[]
+    accessoryTypes: { value: string; count: number }[]
+  }
+}
+
+async function get<T>(path: string): Promise<T> {
+  const res = await fetch(`${API_BASE}${path}`, { headers: { Accept: 'application/json' } })
+  if (!res.ok) throw new Error(`API ${res.status}: ${path}`)
+  return res.json() as Promise<T>
+}
+
+export interface ProductQuery {
+  search?: string
+  category?: string
+  brand?: string
+  condition?: string
+  minPrice?: number
+  maxPrice?: number
+  inStock?: boolean
+  accessoryType?: string
+  sort?: string
+  page?: number
+  limit?: number
+}
+
+export function fetchProducts(q: ProductQuery = {}): Promise<ProductListResponse> {
+  const params = new URLSearchParams()
+  if (q.search) params.set('search', q.search)
+  if (q.category && q.category !== 'all') params.set('category', q.category)
+  if (q.brand && q.brand !== 'all') params.set('brand', q.brand)
+  if (q.condition && q.condition !== 'all') params.set('condition', q.condition)
+  if (q.minPrice) params.set('minPrice', String(q.minPrice))
+  if (q.maxPrice) params.set('maxPrice', String(q.maxPrice))
+  if (q.inStock) params.set('inStock', 'true')
+  if (q.accessoryType) params.set('accessoryType', q.accessoryType)
+  if (q.sort) params.set('sort', q.sort)
+  params.set('page', String(q.page || 1))
+  params.set('limit', String(q.limit || 24))
+  return get<ProductListResponse>(`/api/store/products?${params.toString()}`)
+}
+
+export function fetchProduct(id: string): Promise<{ product: Product }> {
+  return get<{ product: Product }>(`/api/products?id=${encodeURIComponent(id)}&storage=true`)
+}
+
+export interface PcBuilderItem {
+  id: string
+  name: string
+  price: number
+  stock: number
+  image: string | null
+  specs: string[]
+  compat?: 'pass' | 'fail' | 'unverified' | 'unknown'
+  reason?: string
+}
+
+export function fetchPcComponents(slot: string, opts: { search?: string; build?: string; page?: number } = {}) {
+  const params = new URLSearchParams({ slot, limit: '24' })
+  if (opts.search) params.set('search', opts.search)
+  if (opts.build) params.set('build', opts.build)
+  if (opts.page) params.set('page', String(opts.page))
+  return get<{ slot: string; label: string; products: PcBuilderItem[]; pagination: { page: number; limit: number; total: number; totalPages: number }; filters?: { brands: string[] } }>(`/api/pc-builder?${params}`)
+}
+
+export interface CompatCheck {
+  id: string
+  status: 'pass' | 'fail' | 'unverified'
+  messageEn?: string
+  messageAr?: string
+  products?: string[]
+}
+
+export function validatePcBuild(build: Record<string, string>) {
+  return fetch(`${API_BASE}/api/pc-builder`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({ build }),
+  }).then((r) => r.json())
+}
+
+export function askAssistant(body: Record<string, any>) {
+  return fetch(`${API_BASE}/api/ai/shopping-tools`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify(body),
+  }).then((r) => r.json())
+}
+
+export function formatPrice(n?: number) {
+  if (n === undefined || n === null) return '—'
+  return `${Number(n).toLocaleString('en-US')} ${'EGP'}`
+}
+
+export const WHATSAPP_NUMBER = '201061866211'
+export function whatsappLink(message: string) {
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`
+}

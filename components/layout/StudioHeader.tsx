@@ -5,12 +5,15 @@ import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useCustomCursor } from '@/hooks/useCustomCursor'
-import { Menu, X, Phone, ArrowRight, ChevronDown, Search, Globe, ShoppingBag } from 'lucide-react'
+import { Menu, X, Phone, ArrowRight, ChevronDown, Search, Globe, ShoppingBag, Heart } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { mainNavigation, siteConfig } from '@/lib/navigation'
 import { useLanguage } from '@/providers/LanguageProvider'
 import { t } from '@/lib/translations'
 import { cn } from '@/lib/utils'
+import { useCart } from '@/lib/store/cart-context'
+import { useWishlist } from '@/lib/store/wishlist-context'
+import MobileNavigation from '@/components/layout/MobileNavigation'
 
 const StudioHeader = () => {
   const [isScrolled, setIsScrolled] = useState(false)
@@ -20,6 +23,8 @@ const StudioHeader = () => {
   const router = useRouter()
   const { cursorRef, addHoverEffect, removeHoverEffect } = useCustomCursor()
   const { locale, toggleLocale, isRTL } = useLanguage()
+  const { totalItems } = useCart()
+  const { totalItems: wishlistCount } = useWishlist()
 
   const navLabel = (name: string): string => {
     const key: Record<string, string> = {
@@ -31,6 +36,8 @@ const StudioHeader = () => {
       'Blog': 'nav.blog',
       'Contact': 'nav.contact',
       'Search': 'nav.search',
+      'Build PC': 'nav.buildpc',
+      'App': 'nav.app',
       'Web Development': 'services.web',
       'Mobile Apps': 'services.mobile',
       'UI/UX Design': 'services.uiux',
@@ -86,6 +93,7 @@ const StudioHeader = () => {
 
   return (
     <>
+      <MobileNavigation />
       <AnimatePresence>
         {isMobileMenuOpen && (
           <motion.div
@@ -100,44 +108,46 @@ const StudioHeader = () => {
               animate={{ x: 0 }}
               exit={{ x: isRTL ? '-100%' : '100%' }}
               transition={{ type: 'spring', damping: 30, stiffness: 200 }}
-              className={`absolute top-0 h-full w-full max-w-sm glass-strong shadow-2xl p-4 border-border-medium ${isRTL ? 'left-0 border-r' : 'right-0 border-l'}`}
+              className={`absolute top-0 h-full w-full max-w-sm glass-strong shadow-2xl border-border-medium ${isRTL ? 'left-0 border-r' : 'right-0 border-l'}`}
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="flex justify-between items-center mb-6">
-                <h2 className="text-display font-bold text-text-primary">{locale === 'ar' ? 'القائمة' : 'Menu'}</h2>
-                <button onClick={() => setIsMobileMenuOpen(false)} className="p-2 rounded-lg hover:bg-background-tertiary" aria-label="Close menu">
-                  <X className="w-6 h-6 text-text-primary" />
-                </button>
-              </div>
-              <nav className="space-y-2" aria-label="Mobile navigation">
-                {mainNavigation.map((item) =>
-                  item.href.startsWith('#') ? (
-                    <button key={item.name} onClick={() => { handleHashNav(item.href); setIsMobileMenuOpen(false) }}
-                      className={`block w-full px-4 py-3 rounded-lg text-body-lg text-text-secondary hover:bg-background-tertiary hover:text-text-primary ${isRTL ? 'text-right' : 'text-left'}`}>
-                      {navLabel(item.name)}
-                    </button>
-                  ) : (
-                    <Link key={item.name} href={item.href}
-                      className={cn(`block w-full px-4 py-3 rounded-lg transition-all ${isRTL ? 'text-right' : 'text-left'}`,
-                        isActive(item.href) ? 'bg-accent-primary text-white' : 'text-text-secondary hover:bg-background-tertiary hover:text-text-primary')}>
-                      {navLabel(item.name)}
-                    </Link>
-                  )
-                )}
-                <Link href="/search" className={`block w-full px-4 py-3 rounded-lg text-body-lg text-text-secondary hover:bg-background-tertiary hover:text-text-primary ${isRTL ? 'text-right' : 'text-left'}`}>{navLabel('Search')}</Link>
-              </nav>
-              <div className="mt-6 pt-4 border-t border-border-subtle space-y-3">
-                {/* Language Toggle in Mobile Menu */}
-                <button
-                  onClick={() => { toggleLocale(); setIsMobileMenuOpen(false) }}
-                  className="flex items-center gap-2 w-full px-4 py-3 rounded-lg text-body-lg text-text-secondary hover:bg-background-tertiary hover:text-text-primary transition-all"
-                >
-                  <Globe className="w-6 h-6" />
-                  <span>{locale === 'ar' ? 'English' : 'العربية'}</span>
-                </button>
-                <Button asChild size="default" className="w-full">
-                  <Link href="/contact">{locale === 'ar' ? 'ابدأ مشروعك' : 'Start Your Project'} <ArrowRight className={`w-5 h-5 ${isRTL ? 'mr-2 rotate-180' : 'ml-2'}`} /></Link>
-                </Button>
+              <div className="flex flex-col h-full">
+                <div className="flex justify-between items-center p-4 border-b border-border-subtle flex-shrink-0">
+                  <h2 className="text-display font-bold text-text-primary">{locale === 'ar' ? 'القائمة' : 'Menu'}</h2>
+                  <button onClick={() => setIsMobileMenuOpen(false)} className="p-2 rounded-lg hover:bg-background-tertiary" aria-label="Close menu">
+                    <X className="w-6 h-6 text-text-primary" />
+                  </button>
+                </div>
+                <nav className="flex-1 overflow-y-auto p-4 space-y-2" aria-label="Mobile navigation">
+                  {mainNavigation.map((item) =>
+                    item.href.startsWith('#') ? (
+                      <button key={item.name} onClick={() => { handleHashNav(item.href); setIsMobileMenuOpen(false) }}
+                        className={`block w-full px-4 py-3 rounded-lg text-body-lg text-text-secondary hover:bg-background-tertiary hover:text-text-primary ${isRTL ? 'text-right' : 'text-left'}`}>
+                        {navLabel(item.name)}
+                      </button>
+                    ) : (
+                      <Link key={item.name} href={item.href}
+                        className={cn(`block w-full px-4 py-3 rounded-lg transition-all ${isRTL ? 'text-right' : 'text-left'}`,
+                          isActive(item.href) ? 'bg-accent-primary text-white' : 'text-text-secondary hover:bg-background-tertiary hover:text-text-primary')}>
+                        {navLabel(item.name)}
+                      </Link>
+                    )
+                  )}
+                  <Link href="/search" className={`block w-full px-4 py-3 rounded-lg text-body-lg text-text-secondary hover:bg-background-tertiary hover:text-text-primary ${isRTL ? 'text-right' : 'text-left'}`}>{navLabel('Search')}</Link>
+                </nav>
+                <div className="p-4 border-t border-border-subtle space-y-3 flex-shrink-0">
+                  {/* Language Toggle in Mobile Menu */}
+                  <button
+                    onClick={() => { toggleLocale(); setIsMobileMenuOpen(false) }}
+                    className="flex items-center gap-2 w-full px-4 py-3 rounded-lg text-body-lg text-text-secondary hover:bg-background-tertiary hover:text-text-primary transition-all"
+                  >
+                    <Globe className="w-6 h-6" />
+                    <span>{locale === 'ar' ? 'English' : 'العربية'}</span>
+                  </button>
+                  <Button asChild size="default" className="w-full">
+                    <Link href="/contact">{locale === 'ar' ? 'ابدأ مشروعك' : 'Start Your Project'} <ArrowRight className={`w-5 h-5 ${isRTL ? 'mr-2 rotate-180' : 'ml-2'}`} /></Link>
+                  </Button>
+                </div>
               </div>
             </motion.div>
           </motion.div>
@@ -168,7 +178,7 @@ const StudioHeader = () => {
       </AnimatePresence>
 
       <motion.header
-        className={cn('fixed top-0 left-0 right-0 z-30 transition-all duration-400', isScrolled ? 'glass py-4' : 'bg-transparent py-6')}
+        className={cn('fixed top-0 left-0 right-0 z-30 hidden lg:block transition-all duration-400', isScrolled ? 'glass py-4' : 'bg-transparent py-6')}
         initial={{ y: -100 }} animate={{ y: 0 }} transition={{ type: 'spring', damping: 30, stiffness: 200 }}
         role="banner"
       >
@@ -196,6 +206,22 @@ const StudioHeader = () => {
                   )}
                 </div>
               ))}
+              <Link href="/store/wishlist" className="relative px-4 py-2" onMouseEnter={addHoverEffect} onMouseLeave={removeHoverEffect}>
+                <Heart className="w-5 h-5 text-text-secondary hover:text-text-primary" />
+                {wishlistCount > 0 && (
+                  <span className="absolute -top-1 -right-1 bg-accent-primary text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
+                    {wishlistCount}
+                  </span>
+                )}
+              </Link>
+              <Link href="/store/cart" className="relative px-4 py-2" onMouseEnter={addHoverEffect} onMouseLeave={removeHoverEffect}>
+                <ShoppingBag className="w-5 h-5 text-text-secondary hover:text-text-primary" />
+                {totalItems > 0 && (
+                  <span className="absolute -top-1 -right-1 bg-accent-primary text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
+                    {totalItems}
+                  </span>
+                )}
+              </Link>
             </nav>
 
             <div className="hidden lg:flex items-center gap-2">

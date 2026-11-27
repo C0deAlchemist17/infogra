@@ -10,6 +10,7 @@ interface AnimatedTextProps {
   stagger?: number
   type?: 'words' | 'chars' | 'lines'
   animation?: 'fadeIn' | 'slideUp' | 'slideIn' | 'glitch'
+  headingLevel?: 1 | 2 | 3 | 4 | 5 | 6
 }
 
 const AnimatedText = ({ 
@@ -18,7 +19,8 @@ const AnimatedText = ({
   delay = 0, 
   stagger = 0.05,
   type = 'words',
-  animation = 'fadeIn'
+  animation = 'fadeIn',
+  headingLevel
 }: AnimatedTextProps) => {
   const ref = useRef(null)
   const isInView = useInView(ref, { once: true, margin: '-100px' })
@@ -86,7 +88,7 @@ const AnimatedText = ({
   }
 
   return (
-    <div ref={ref} className={`overflow-hidden ${className}`}>
+    <div ref={ref} className={`overflow-hidden ${className}`} role={headingLevel ? 'heading' : undefined} aria-level={headingLevel}>
       <motion.div
         variants={containerVariants}
         initial="hidden"

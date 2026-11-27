@@ -91,7 +91,7 @@ const StudioHero = memo(function StudioHero() {
         <motion.h1 initial={{ opacity: 0, y: 50 }}
           animate={hasBeenVisible ? { opacity: 1, y: 0 } : {}}
           transition={{ delay: 0.8, duration: 2, ease: [0.25, 0.1, 0.25, 1] }}
-          className="text-display-lg md:text-display lg:text-display-xl font-bold text-white mb-8 leading-tight">
+          className="text-h1 md:text-display font-bold text-white mb-6 leading-tight">
           <span className="gradient-text">{t(locale, 'hero.title.line1')}</span><br />
           <span className="text-white">{t(locale, 'hero.title.line2')}</span>
         </motion.h1>
@@ -99,7 +99,7 @@ const StudioHero = memo(function StudioHero() {
         <motion.p initial={{ opacity: 0, y: 40 }}
           animate={hasBeenVisible ? { opacity: 1, y: 0 } : {}}
           transition={{ delay: 1.2, duration: 2, ease: [0.25, 0.1, 0.25, 1] }}
-          className="text-body md:text-body-lg lg:text-h2 text-gray-300 mb-12 max-w-4xl mx-auto leading-relaxed">
+          className="text-body md:text-body-lg text-gray-300 mb-10 max-w-4xl mx-auto leading-relaxed">
           {t(locale, 'hero.subtitle')}
         </motion.p>
 
@@ -107,12 +107,12 @@ const StudioHero = memo(function StudioHero() {
           animate={hasBeenVisible ? { opacity: 1, y: 0 } : {}}
           transition={{ delay: 1.6, duration: 2, ease: [0.25, 0.1, 0.25, 1] }}
           className="flex flex-col sm:flex-row gap-8 justify-center items-center mb-16">
-          <Button size="lg" variant="premium" className="group text-body-lg px-10 py-5">
+          <Button size="lg" variant="premium" className="group text-base md:text-lg px-8 py-4">
             {t(locale, 'cta.startProject')}
-            <ArrowRight className={`w-6 h-6 ${isRTL ? 'mr-4 rotate-180' : 'ml-4'} group-hover:translate-x-1.5 transition-transform duration-300`} />
+            <ArrowRight className={`w-5 h-5 ${isRTL ? 'mr-4 rotate-180' : 'ml-4'} group-hover:translate-x-1.5 transition-transform duration-300`} />
           </Button>
-          <Button size="lg" variant="outline" className="group text-body-lg px-10 py-5">
-            <Play className={`w-6 h-6 ${isRTL ? 'ml-4' : 'mr-4'} group-hover:scale-110 transition-transform duration-300`} />
+          <Button size="lg" variant="outline" className="group text-base md:text-lg px-8 py-4">
+            <Play className={`w-5 h-5 ${isRTL ? 'ml-4' : 'mr-4'} group-hover:scale-110 transition-transform duration-300`} />
             {t(locale, 'cta.viewWork')}
           </Button>
         </motion.div>

@@ -6,7 +6,7 @@ import { categories as staticCategories, brands as staticBrands } from '@/data/p
 export async function GET(request: NextRequest) {
   try {
     const searchParams = request.nextUrl.searchParams
-    const storageManager = new JSONStorageManager('I:/Systems/infogra/data/storage')
+    const storageManager = new JSONStorageManager()
     
     // Check if we should use JSON storage or fall back to static data
     const useStorage = searchParams.get('storage') === 'true'

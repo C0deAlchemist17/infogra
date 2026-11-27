@@ -1,5 +1,6 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { useCustomCursor } from '@/hooks/useCustomCursor'
@@ -62,6 +63,7 @@ interface ProductCardProps {
 }
 
 const ProductCard = ({ product, index, onProductClick }: ProductCardProps) => {
+  const router = useRouter()
   const { addHoverEffect, removeHoverEffect } = useCustomCursor()
 
   const handleCardClick = () => {
@@ -69,7 +71,7 @@ const ProductCard = ({ product, index, onProductClick }: ProductCardProps) => {
       onProductClick(product)
     } else {
       // Default behavior - navigate to product detail
-      window.location.href = `/store/product/${product.slug}`
+      router.push(`/store/product/${product.id}`)
     }
   }
 
@@ -144,41 +146,6 @@ Thank you!`
             )}
           </motion.div>
 
-          {/* Quick Actions - Enhanced with tooltips */}
-          <motion.div
-            className="absolute top-2 right-2 flex flex-col gap-1 z-10"
-            initial={{ opacity: 0, x: 20 }}
-            whileHover={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.3 }}
-          >
-            <motion.button
-              className="w-14 h-14 bg-white/10 backdrop-blur-sm rounded-lg flex items-center justify-center hover:bg-accent-primary/30 hover:border-accent-primary/50 transition-all duration-300 border border-white/20 group relative"
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.95 }}
-              title="Add to wishlist"
-            >
-              <Heart className="w-6 h-6 text-white group-hover:scale-110 transition-transform" />
-              <span className="absolute right-full mr-2 px-2 py-1 bg-black/80 text-white text-caption-sm rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">Wishlist</span>
-            </motion.button>
-            <motion.button
-              className="w-14 h-14 bg-white/10 backdrop-blur-sm rounded-lg flex items-center justify-center hover:bg-accent-primary/30 hover:border-accent-primary/50 transition-all duration-300 border border-white/20 group relative"
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.95 }}
-              title="Share product"
-            >
-              <Share2 className="w-6 h-6 text-white group-hover:scale-110 transition-transform" />
-              <span className="absolute right-full mr-2 px-2 py-1 bg-black/80 text-white text-caption-sm rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">Share</span>
-            </motion.button>
-            <motion.button
-              className="w-14 h-14 bg-white/10 backdrop-blur-sm rounded-lg flex items-center justify-center hover:bg-accent-primary/30 hover:border-accent-primary/50 transition-all duration-300 border border-white/20 group relative"
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.95 }}
-              title="Quick view"
-            >
-              <Eye className="w-6 h-6 text-white group-hover:scale-110 transition-transform" />
-              <span className="absolute right-full mr-2 px-2 py-1 bg-black/80 text-white text-caption-sm rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">Quick View</span>
-            </motion.button>
-          </motion.div>
 
           {/* Stock Badge */}
           <div className="absolute bottom-2 left-2 z-10">

@@ -33,7 +33,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   }))
 
   const productPages = products.map((product) => ({
-    url: `${baseUrl}/store/product/${product.slug}`,
+    url: `${baseUrl}/store/product/${product.id}`,
     lastModified: new Date(),
     changeFrequency: 'weekly' as const,
     priority: 0.7,
