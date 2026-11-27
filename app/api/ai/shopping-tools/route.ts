@@ -58,6 +58,7 @@ interface ShoppingIntent {
 }
 
 const CATEGORY_TERMS: Array<[string, string[]]> = [
+  ['spare-parts', ['spare part', 'قطع غيار', 'internal keyboard', 'laptop keyboard', 'keyboard for laptop', 'laptop battery', 'laptop fan', 'laptop housing', 'hinges', 'hinge', 'touchpad', 'digitizer', 'palmrest', 'laptop flat', 'bezel', 'lcd cable', 'power board', 'dc jack', 'webcam for', 'fingerprint for', 'card reader for', 'optical drive', 'dvd rw', 'internal speaker', 'replacement part']],
   ['monitors', ['monitor', 'شاشه', 'شاشة', 'مونيتور', 'display', 'screen']],
   ['laptops', ['laptop', 'لاب توب', 'لابوتوب', 'notebook', 'لابتوب']],
   ['graphics-cards', ['كارت شاشه', 'كرت شاشه', 'gpu', 'graphic', 'جرافيك', 'رقية', 'رقيه', 'كارت جرافيك', 'vga', 'rtx', 'gtx', 'rx ']],

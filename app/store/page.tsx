@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import Link from 'next/link'
-import { Check, ChevronLeft, ChevronRight, Filter, Heart, Package, Search, X } from 'lucide-react'
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Filter, Heart, Package, Search, X } from 'lucide-react'
 import { useWishlist } from '@/lib/store/wishlist-context'
 import { useLanguage } from '@/providers/LanguageProvider'
 
@@ -29,6 +29,7 @@ const CATEGORY_LABELS: Record<string, string> = {
   phones: 'Phones & Tablets',
   'security-systems': 'Security & Surveillance',
   'home-appliances': 'Home Appliances',
+  'spare-parts': 'Spare Parts',
 }
 
 const CATEGORY_LABELS_AR: Record<string, string> = {
@@ -53,6 +54,7 @@ const CATEGORY_LABELS_AR: Record<string, string> = {
   phones: 'موبايلات وتابلت',
   'security-systems': 'أنظمة المراقبة والأمان',
   'home-appliances': 'أجهزة منزلية',
+  'spare-parts': 'قطع غيار',
 }
 
 const CONDITION_LABELS_AR: Record<string, string> = {
@@ -90,6 +92,7 @@ function Store() {
   const [brandSearch, setBrandSearch] = useState('')
   const [showAllBrands, setShowAllBrands] = useState(false)
   const [expandedSpecGroups, setExpandedSpecGroups] = useState<Record<string, boolean>>({})
+  const [categoriesOpen, setCategoriesOpen] = useState(false)
   const requestRef = useRef<AbortController | null>(null)
   const { locale } = useLanguage()
   const { isInWishlist, addItem: addToWishlist, removeItem: removeFromWishlist } = useWishlist()
@@ -470,32 +473,45 @@ function Store() {
                 className="w-full ps-10 pe-4 py-2.5 bg-white/5 border border-white/10 rounded-lg text-sm text-white placeholder:text-gray-500 focus:outline-none focus:border-[#1d54b8]" />
             </div>
           </div>
-          <div className="h-12 flex items-center gap-5 overflow-x-auto">
-            <button onClick={() => { setSelectedCategories([]); setSelectedCategory('all'); setCurrentPage(1) }} className={`text-sm whitespace-nowrap ${selectedCategories.length === 0 ? 'text-[#4b86df] font-medium' : 'text-gray-400 hover:text-white'}`}>{ar ? 'جميع المنتجات' : 'All'}</button>
-            <Link href="/store/speakers" className="text-sm whitespace-nowrap text-gray-400 hover:text-white">
-              {locale === 'ar' ? 'مكبرات الصوت' : 'Speakers'}
-            </Link>
-            <Link href="/store/used" className="text-sm whitespace-nowrap text-gray-400 hover:text-white">
-              {locale === 'ar' ? 'المنتجات المستعملة' : 'Used Products'}
-            </Link>
-            <Link href="/store/security-systems" className="text-sm whitespace-nowrap text-gray-400 hover:text-white">
-              {locale === 'ar' ? 'أنظمة المراقبة' : 'Security & Surveillance'}
-            </Link>
-            {categoryOptions.map((item: any) => (
-              <button key={item.category} onClick={() => {
-                setCurrentPage(1)
-                if (selectedCategories.length === 1 && selectedCategories[0] === item.category) {
-                  setSelectedCategories([])
-                  setSelectedCategory('all')
-                } else {
-                  setSelectedCategories([item.category])
-                  setSelectedCategory(item.category)
-                }
-              }}
-                className={`text-sm whitespace-nowrap ${selectedCategories.includes(item.category) ? 'text-[#4b86df] font-medium' : 'text-gray-400 hover:text-white'}`}>
-                {catLabel(item.category)} <span className="text-xs opacity-60">({item.count})</span>
-              </button>
-            ))}
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 py-1">
+            <button
+              type="button"
+              onClick={() => setCategoriesOpen((previous) => !previous)}
+              className="lg:hidden inline-flex items-center gap-1.5 text-sm font-medium text-[#4b86df]"
+              aria-expanded={categoriesOpen}
+            >
+              {ar ? 'الفئات' : 'Categories'}
+              <ChevronDown className={`w-4 h-4 transition-transform ${categoriesOpen ? 'rotate-180' : ''}`} />
+            </button>
+            <div className={`contents ${categoriesOpen ? '' : 'hidden lg:contents'}`}>
+              <button onClick={() => { setSelectedCategories([]); setSelectedCategory('all'); setCurrentPage(1) }} className={`text-sm whitespace-nowrap ${selectedCategories.length === 0 ? 'text-[#4b86df] font-medium' : 'text-gray-400 hover:text-white'}`}>{ar ? 'جميع المنتجات' : 'All'}</button>
+              <Link href="/store/speakers" className="text-sm whitespace-nowrap text-gray-400 hover:text-white">
+                {locale === 'ar' ? 'مكبرات الصوت' : 'Speakers'}
+              </Link>
+              <Link href="/store/used" className="text-sm whitespace-nowrap text-gray-400 hover:text-white">
+                {locale === 'ar' ? 'المنتجات المستعملة' : 'Used Products'}
+              </Link>
+              <Link href="/store/security-systems" className="text-sm whitespace-nowrap text-gray-400 hover:text-white">
+                {locale === 'ar' ? 'أنظمة المراقبة' : 'Security & Surveillance'}
+              </Link>
+              {categoryOptions
+                .filter((item: any) => item.category !== 'speakers' && item.category !== 'security-systems')
+                .map((item: any) => (
+                <button key={item.category} onClick={() => {
+                  setCurrentPage(1)
+                  if (selectedCategories.length === 1 && selectedCategories[0] === item.category) {
+                    setSelectedCategories([])
+                    setSelectedCategory('all')
+                  } else {
+                    setSelectedCategories([item.category])
+                    setSelectedCategory(item.category)
+                  }
+                }}
+                  className={`text-sm whitespace-nowrap ${selectedCategories.includes(item.category) ? 'text-[#4b86df] font-medium' : 'text-gray-400 hover:text-white'}`}>
+                  {catLabel(item.category)} <span className="text-xs opacity-60">({item.count})</span>
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </div>

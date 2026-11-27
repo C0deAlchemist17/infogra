@@ -687,17 +687,8 @@ const MetaballShaderBackground = ({ className = '' }: MetaballShaderBackgroundPr
     
     // Event listeners
     window.addEventListener('mousemove', onPointerMove, { passive: true })
-    window.addEventListener('touchstart', (e: TouchEvent) => {
-      e.preventDefault()
-      onPointerMove(e)
-    }, { passive: false })
-    window.addEventListener('touchmove', (e: TouchEvent) => {
-      e.preventDefault()
-      onPointerMove(e)
-    }, { passive: false })
-    window.addEventListener('touchend', (e: TouchEvent) => {
-      e.preventDefault()
-    }, { passive: false })
+    window.addEventListener('touchstart', onPointerMove, { passive: true })
+    window.addEventListener('touchmove', onPointerMove, { passive: true })
     window.addEventListener('resize', () => {
       const width = window.innerWidth
       const height = window.innerHeight
@@ -767,6 +758,8 @@ const MetaballShaderBackground = ({ className = '' }: MetaballShaderBackgroundPr
     }
     
     window.removeEventListener('mousemove', onPointerMove)
+    window.removeEventListener('touchstart', onPointerMove)
+    window.removeEventListener('touchmove', onPointerMove)
   }, [onPointerMove])
   
   useEffect(() => {

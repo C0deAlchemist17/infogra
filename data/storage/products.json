@@ -57465,7 +57465,7 @@
       "sku": "samsung-ts-h663-internal-dvd-rw-tray",
       "name": "Samsung TS-H663 Internal DVD R/W (Tray)",
       "slug": "accessories/samsung-ts-h663-internal-dvd-rw-tray",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 357,
       "originalPrice": 357,
@@ -66892,7 +66892,7 @@
       "sku": "hp-hp-15-au-laptop-flat",
       "name": "HP 15-AU Laptop Flat",
       "slug": "accessories/hp-15-au-laptop-flat",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 280.5,
       "originalPrice": 280.5,
@@ -66924,7 +66924,7 @@
       "accessoryType": "Other Accessories",
       "previousCategory": "laptops",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 275,
       "originalPriceBeforeUplift": 275,
@@ -67169,7 +67169,7 @@
       "sku": "acer-5100-laptop-internal-keyboard",
       "name": "Acer 5100 Laptop Internal Keyboard",
       "slug": "accessories/acer-5100-laptop-internal-keyboard",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 255,
       "originalPrice": 255,
@@ -67200,7 +67200,7 @@
       },
       "accessoryType": "Keyboards",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 250,
       "originalPriceBeforeUplift": 250,
@@ -67353,7 +67353,7 @@
       "sku": "lenovo-ideapad-310-15isk-laptop-housing-abh",
       "name": "Lenovo IdeaPad 310-15ISK Laptop Housing (ABH)",
       "slug": "accessories/lenovo-ideapad-310-15isk-laptop-housing-abh",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 918,
       "originalPrice": 918,
@@ -67385,7 +67385,7 @@
       "accessoryType": "Other Accessories",
       "previousCategory": "laptops",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 900,
       "originalPriceBeforeUplift": 900,
@@ -67585,7 +67585,7 @@
       "sku": "lenovo-ideapad-320-15ikb-laptop-internal-keyboard",
       "name": "Lenovo IdeaPad 320-15IKB Laptop Internal Keyboard",
       "slug": "accessories/lenovo-ideapad-320-15ikb-laptop-internal-keyboard",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 586.5,
       "originalPrice": 586.5,
@@ -67616,7 +67616,7 @@
       },
       "accessoryType": "Keyboards",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 575,
       "originalPriceBeforeUplift": 575,
@@ -67631,7 +67631,7 @@
       "sku": "dell-inspiron-5000-5565-5567-laptop-internal-keyboard",
       "name": "Dell Inspiron 5000-5565-5567 Laptop Internal Keyboard",
       "slug": "accessories/dell-inspiron-5000-5565-5567-laptop-internal-keyboard",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 561,
       "originalPrice": 561,
@@ -67662,7 +67662,7 @@
       },
       "accessoryType": "Keyboards",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 550,
       "originalPriceBeforeUplift": 550,
@@ -67677,7 +67677,7 @@
       "sku": "hp-hp-15-hs04-hs03-laptop-battery",
       "name": "HP 15-HS04 - HS03 Laptop Battery",
       "slug": "accessories/hp-15-hs04-hs03-laptop-battery",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 865.98,
       "originalPrice": 865.98,
@@ -67708,7 +67708,7 @@
       },
       "accessoryType": "Other Accessories",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 849,
       "originalPriceBeforeUplift": 849,
@@ -67723,7 +67723,7 @@
       "sku": "lenovo-g500-g510-g505-g700-g710-laptop-internal-keyboard",
       "name": "Lenovo G500-G510-G505-G700-G710 Laptop Internal Keyboard",
       "slug": "accessories/lenovo-g500-g510-g505-g700-g710-laptop-internal-keyboard",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 382.5,
       "originalPrice": 382.5,
@@ -67754,7 +67754,7 @@
       },
       "accessoryType": "Keyboards",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 375,
       "originalPriceBeforeUplift": 375,
@@ -67999,7 +67999,7 @@
       "sku": "samsung-rv511-rv509-rv580-r428-r438-np300-laptop-battery",
       "name": "Samsung RV511-RV509-RV580-R428-R438-NP300 Laptop Battery",
       "slug": "accessories/samsung-rv511-rv509-rv580-r428-r438-np300-laptop-battery",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 763.98,
       "originalPrice": 763.98,
@@ -68030,7 +68030,7 @@
       },
       "accessoryType": "Other Accessories",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 749,
       "originalPriceBeforeUplift": 749,
@@ -68045,7 +68045,7 @@
       "sku": "hp-15-ac-hp-15-ac-laptop-flat",
       "name": "HP 15 AC Laptop Flat",
       "slug": "accessories/hp-15-ac-laptop-flat",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 153,
       "originalPrice": 153,
@@ -68077,7 +68077,7 @@
       "accessoryType": "Other Accessories",
       "previousCategory": "laptops",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 150,
       "originalPriceBeforeUplift": 150,
@@ -68231,7 +68231,7 @@
       "sku": "dell-inspiron-15-3542-5558-5559-laptop-internal-keyboard",
       "name": "Dell Inspiron 15 3542-5558-5559 Laptop Internal Keyboard",
       "slug": "accessories/dell-inspiron-15-3542-5558-5559-laptop-internal-keyboard",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 355.98,
       "originalPrice": 355.98,
@@ -68262,7 +68262,7 @@
       },
       "accessoryType": "Keyboards",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 349,
       "originalPriceBeforeUplift": 349,
@@ -68277,7 +68277,7 @@
       "sku": "dell-inspiron-3521-laptop-internal-keyboard",
       "name": "Dell Inspiron 3521 Laptop Internal Keyboard",
       "slug": "accessories/dell-inspiron-3521-laptop-internal-keyboard",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 357,
       "originalPrice": 357,
@@ -68308,7 +68308,7 @@
       },
       "accessoryType": "Keyboards",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 350,
       "originalPriceBeforeUplift": 350,
@@ -68323,7 +68323,7 @@
       "sku": "dell-inspiron-n5110-laptop-internal-keyboard",
       "name": "Dell Inspiron N5110 Laptop Internal Keyboard",
       "slug": "accessories/dell-inspiron-n5110-laptop-internal-keyboard",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 357,
       "originalPrice": 357,
@@ -68354,7 +68354,7 @@
       },
       "accessoryType": "Keyboards",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 350,
       "originalPriceBeforeUplift": 350,
@@ -68415,7 +68415,7 @@
       "sku": "hp-hp-probook-720-g1-820-g1-laptop-internal-fan",
       "name": "HP ProBook 720 G1 820 G1 Laptop Internal Fan",
       "slug": "accessories/hp-probook-720-g1-820-g1-laptop-internal-fan",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 226.44,
       "originalPrice": 226.44,
@@ -68446,7 +68446,7 @@
       },
       "accessoryType": "Cooling Accessories",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 222,
       "originalPriceBeforeUplift": 222,
@@ -68461,7 +68461,7 @@
       "sku": "hp-hp-g62-cq62-laptop-housing-c-with-touchpad-used",
       "name": "HP G62-CQ62 Laptop Housing (C) With Touchpad (Used)",
       "slug": "accessories/hp-g62-cq62-laptop-housing-c-with-touchpad-used",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 253.98,
       "originalPrice": 253.98,
@@ -68493,7 +68493,7 @@
       "condition": "used",
       "previousCategory": "laptops",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 249,
       "originalPriceBeforeUplift": 249,
@@ -68509,7 +68509,7 @@
       "sku": "dell-inspiron-n5050-laptop-housing-cd-without-touchpad-used",
       "name": "Dell Inspiron N5050 Laptop Housing (CD) Without Touchpad (Used)",
       "slug": "accessories/dell-inspiron-n5050-laptop-housing-cd-without-touchpad-used",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 226.44,
       "originalPrice": 226.44,
@@ -68540,7 +68540,7 @@
       "accessoryType": "Other Accessories",
       "condition": "used",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 222,
       "originalPriceBeforeUplift": 222,
@@ -68557,7 +68557,7 @@
       "sku": "dell-n4020-n4030-laptop-housing-ab-used",
       "name": "Dell N4020-N4030 Laptop Housing (AB) (Used)",
       "slug": "accessories/dell-n4020-n4030-laptop-housing-ab-used",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 253.98,
       "originalPrice": 253.98,
@@ -68589,7 +68589,7 @@
       "condition": "used",
       "previousCategory": "laptops",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 249,
       "originalPriceBeforeUplift": 249,
@@ -68927,7 +68927,7 @@
       "sku": "lenovo-yoga-g510-14isk-laptop-housing-ab-with-touch-monitor",
       "name": "Lenovo yoga G510-14ISK Laptop Housing (AB) With Touch Monitor",
       "slug": "accessories/lenovo-yoga-g510-14isk-laptop-housing-ab-with-touch-monitor",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 6630,
       "originalPrice": 6630,
@@ -68958,7 +68958,7 @@
       },
       "accessoryType": "Other Accessories",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 6500,
       "originalPriceBeforeUplift": 6500,
@@ -70560,7 +70560,7 @@
       "sku": "protective-sticker-for-laptop-keyboard-15-17",
       "name": "Protective Sticker For Laptop Keyboard 15-17",
       "slug": "accessories/protective-sticker-for-laptop-keyboard-15-17",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 25.5,
       "originalPrice": 25.5,
@@ -70591,7 +70591,7 @@
       },
       "accessoryType": "Keyboards",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 25,
       "originalPriceBeforeUplift": 25,
@@ -71895,7 +71895,7 @@
       "sku": "hp-6930-hp-6930-laptop-internal-speaker-original-used",
       "name": "HP 6930 Laptop Internal Speaker Original Used",
       "slug": "speakers/hp-6930-laptop-internal-speaker-original-used",
-      "category": "speakers",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 76.5,
       "originalPrice": 76.5,
@@ -71925,7 +71925,7 @@
       },
       "accessoryType": "Speakers",
       "categories": [
-        "speakers"
+        "spare-parts"
       ],
       "condition": "used",
       "priceBeforeUplift": 75,
@@ -72079,7 +72079,7 @@
       "sku": "fujitsu-amilo-xa3530-laptop-internal-keyboard",
       "name": "Fujitsu Amilo XA3530 Laptop Internal Keyboard",
       "slug": "accessories/fujitsu-amilo-xa3530-laptop-internal-keyboard",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 127.5,
       "originalPrice": 127.5,
@@ -72110,7 +72110,7 @@
       },
       "accessoryType": "Keyboards",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 125,
       "originalPriceBeforeUplift": 125,
@@ -72125,7 +72125,7 @@
       "sku": "toshiba-satellite-u500-laptop-hinges",
       "name": "Toshiba Satellite U500 Laptop Hinges",
       "slug": "accessories/toshiba-satellite-u500-laptop-hinges",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 127.5,
       "originalPrice": 127.5,
@@ -72157,7 +72157,7 @@
       "accessoryType": "Other Accessories",
       "previousCategory": "laptops",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 125,
       "originalPriceBeforeUplift": 125,
@@ -72173,7 +72173,7 @@
       "sku": "hp-hp-compaq-6735b-laptop-hinges",
       "name": "HP Compaq 6735B Laptop Hinges",
       "slug": "accessories/hp-compaq-6735b-laptop-hinges",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 127.5,
       "originalPrice": 127.5,
@@ -72205,7 +72205,7 @@
       "accessoryType": "Other Accessories",
       "previousCategory": "laptops",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 125,
       "originalPriceBeforeUplift": 125,
@@ -72313,7 +72313,7 @@
       "sku": "hp-hp-probook-6555b-laptop-hinges",
       "name": "HP ProBook 6555B Laptop Hinges",
       "slug": "accessories/hp-probook-6555b-laptop-hinges",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 127.5,
       "originalPrice": 127.5,
@@ -72345,7 +72345,7 @@
       "accessoryType": "Other Accessories",
       "previousCategory": "laptops",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 125,
       "originalPriceBeforeUplift": 125,
@@ -72361,7 +72361,7 @@
       "sku": "lenovo-g500-laptop-hinges",
       "name": "Lenovo G500 Laptop Hinges",
       "slug": "accessories/lenovo-g500-laptop-hinges",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 127.5,
       "originalPrice": 127.5,
@@ -72393,7 +72393,7 @@
       "accessoryType": "Other Accessories",
       "previousCategory": "laptops",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 125,
       "originalPriceBeforeUplift": 125,
@@ -72409,7 +72409,7 @@
       "sku": "toshiba-satellite-c650-laptop-hinges",
       "name": "Toshiba Satellite C650 Laptop Hinges",
       "slug": "accessories/toshiba-satellite-c650-laptop-hinges",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 127.5,
       "originalPrice": 127.5,
@@ -72441,7 +72441,7 @@
       "accessoryType": "Other Accessories",
       "previousCategory": "laptops",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 125,
       "originalPriceBeforeUplift": 125,
@@ -72457,7 +72457,7 @@
       "sku": "hp-hp-compaq-presario-cq62-laptop-hinges",
       "name": "HP Compaq Presario CQ62 Laptop Hinges",
       "slug": "accessories/hp-compaq-presario-cq62-laptop-hinges",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 127.5,
       "originalPrice": 127.5,
@@ -72489,7 +72489,7 @@
       "accessoryType": "Other Accessories",
       "previousCategory": "laptops",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 125,
       "originalPriceBeforeUplift": 125,
@@ -72505,7 +72505,7 @@
       "sku": "acer-extensa-4620-4520-3420-4720-laptop-hinges",
       "name": "Acer Extensa 4620-4520-3420-4720 Laptop Hinges",
       "slug": "accessories/acer-extensa-4620-4520-3420-4720-laptop-hinges",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 127.5,
       "originalPrice": 127.5,
@@ -72537,7 +72537,7 @@
       "accessoryType": "Other Accessories",
       "previousCategory": "laptops",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 125,
       "originalPriceBeforeUplift": 125,
@@ -72553,7 +72553,7 @@
       "sku": "hp-hp-probook-4510s-laptop-hinges",
       "name": "HP ProBook 4510S Laptop Hinges",
       "slug": "accessories/hp-probook-4510s-laptop-hinges",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 127.5,
       "originalPrice": 127.5,
@@ -72585,7 +72585,7 @@
       "accessoryType": "Other Accessories",
       "previousCategory": "laptops",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 125,
       "originalPriceBeforeUplift": 125,
@@ -72601,7 +72601,7 @@
       "sku": "toshiba-satellite-l305-laptop-hinges",
       "name": "Toshiba Satellite L305 Laptop Hinges",
       "slug": "accessories/toshiba-satellite-l305-laptop-hinges",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 127.5,
       "originalPrice": 127.5,
@@ -72633,7 +72633,7 @@
       "accessoryType": "Other Accessories",
       "previousCategory": "laptops",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 125,
       "originalPriceBeforeUplift": 125,
@@ -72649,7 +72649,7 @@
       "sku": "hp-hp-pavilion-dv6000-laptop-hinges",
       "name": "HP Pavilion DV6000 Laptop Hinges",
       "slug": "accessories/hp-pavilion-dv6000-laptop-hinges",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 127.5,
       "originalPrice": 127.5,
@@ -72681,7 +72681,7 @@
       "accessoryType": "Other Accessories",
       "previousCategory": "laptops",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 125,
       "originalPriceBeforeUplift": 125,
@@ -72697,7 +72697,7 @@
       "sku": "toshiba-satellite-a300-laptop-hinges",
       "name": "Toshiba Satellite A300 Laptop Hinges",
       "slug": "accessories/toshiba-satellite-a300-laptop-hinges",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 255,
       "originalPrice": 255,
@@ -72729,7 +72729,7 @@
       "accessoryType": "Other Accessories",
       "previousCategory": "laptops",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 250,
       "originalPriceBeforeUplift": 250,
@@ -72745,7 +72745,7 @@
       "sku": "sony-vaio-nw-laptop-internal-keyboard",
       "name": "Sony Vaio NW Laptop Internal Keyboard",
       "slug": "accessories/sony-vaio-nw-laptop-internal-keyboard",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 127.5,
       "originalPrice": 127.5,
@@ -72776,7 +72776,7 @@
       },
       "accessoryType": "Keyboards",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 125,
       "originalPriceBeforeUplift": 125,
@@ -72791,7 +72791,7 @@
       "sku": "dell-studio-14z-1440-15z-1570-laptop-internal-keyboard",
       "name": "Dell Studio 14z 1440 15z 1570 Laptop Internal Keyboard",
       "slug": "accessories/dell-studio-14z-1440-15z-1570-laptop-internal-keyboard",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 137.7,
       "originalPrice": 137.7,
@@ -72822,7 +72822,7 @@
       },
       "accessoryType": "Keyboards",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 135,
       "originalPriceBeforeUplift": 135,
@@ -72837,7 +72837,7 @@
       "sku": "acer-travelmate-2200-laptop-internal-keyboard",
       "name": "Acer Travelmate 2200 Laptop Internal Keyboard",
       "slug": "accessories/acer-travelmate-2200-laptop-internal-keyboard",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 153,
       "originalPrice": 153,
@@ -72868,7 +72868,7 @@
       },
       "accessoryType": "Keyboards",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 150,
       "originalPriceBeforeUplift": 150,
@@ -72883,7 +72883,7 @@
       "sku": "lenovo-ideapad-z460-laptop-internal-keyboard",
       "name": "Lenovo IdeaPad Z460 Laptop Internal Keyboard",
       "slug": "accessories/lenovo-ideapad-z460-laptop-internal-keyboard",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 153,
       "originalPrice": 153,
@@ -72914,7 +72914,7 @@
       },
       "accessoryType": "Keyboards",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 150,
       "originalPriceBeforeUplift": 150,
@@ -72929,7 +72929,7 @@
       "sku": "acer-aspire-5755-laptop-internal-fan",
       "name": "Acer Aspire 5755 Laptop Internal Fan",
       "slug": "accessories/acer-aspire-5755-laptop-internal-fan",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 153,
       "originalPrice": 153,
@@ -72960,7 +72960,7 @@
       },
       "accessoryType": "Cooling Accessories",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 150,
       "originalPriceBeforeUplift": 150,
@@ -72975,7 +72975,7 @@
       "sku": "hp-hp-pavilion-g6-3000-laptop-flat",
       "name": "HP Pavilion G6-3000 Laptop Flat",
       "slug": "accessories/hp-pavilion-g6-3000-laptop-flat",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 153,
       "originalPrice": 153,
@@ -73007,7 +73007,7 @@
       "accessoryType": "Other Accessories",
       "previousCategory": "laptops",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 150,
       "originalPriceBeforeUplift": 150,
@@ -73023,7 +73023,7 @@
       "sku": "hp-hp-notebook-210-g1-laptop-flat",
       "name": "HP Notebook 210 G1 Laptop Flat",
       "slug": "accessories/hp-notebook-210-g1-laptop-flat",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 153,
       "originalPrice": 153,
@@ -73055,7 +73055,7 @@
       "accessoryType": "Other Accessories",
       "previousCategory": "laptops",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 150,
       "originalPriceBeforeUplift": 150,
@@ -73071,7 +73071,7 @@
       "sku": "hp-hp-mini-110-laptop-flat",
       "name": "HP Mini 110 Laptop Flat",
       "slug": "accessories/hp-mini-110-laptop-flat",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 153,
       "originalPrice": 153,
@@ -73103,7 +73103,7 @@
       "accessoryType": "Other Accessories",
       "previousCategory": "laptops",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 150,
       "originalPriceBeforeUplift": 150,
@@ -73119,7 +73119,7 @@
       "sku": "hp-4710-hp-4710-laptop-flat",
       "name": "HP 4710 Laptop Flat",
       "slug": "accessories/hp-4710-laptop-flat",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 153,
       "originalPrice": 153,
@@ -73151,7 +73151,7 @@
       "accessoryType": "Other Accessories",
       "previousCategory": "laptops",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 150,
       "originalPriceBeforeUplift": 150,
@@ -73213,7 +73213,7 @@
       "sku": "dell-d820-d830-d531-laptop-battery",
       "name": "Dell D820-D830-D531 Laptop Battery",
       "slug": "accessories/dell-d820-d830-d531-laptop-battery",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 306,
       "originalPrice": 306,
@@ -73244,7 +73244,7 @@
       },
       "accessoryType": "Other Accessories",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 300,
       "originalPriceBeforeUplift": 300,
@@ -73259,7 +73259,7 @@
       "sku": "acer-aspire-3810-4810-5810-laptop-battery",
       "name": "Acer Aspire 3810-4810-5810 Laptop Battery",
       "slug": "accessories/acer-aspire-3810-4810-5810-laptop-battery",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 459,
       "originalPrice": 459,
@@ -73290,7 +73290,7 @@
       },
       "accessoryType": "Other Accessories",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 450,
       "originalPriceBeforeUplift": 450,
@@ -73305,7 +73305,7 @@
       "sku": "dell-n3010-n3110-n4010-n4050-n4110-n5110-n5010-n5030-n5040-3420-3520-m5110-m5010-m4110-laptop-battery",
       "name": "Dell N3010-N3110-N4010-N4050-N4110-N5110-N5010-N5030-N5040-3420-3520-M5110-M5010-M4110 Laptop Battery",
       "slug": "accessories/dell-n3010-n3110-n4010-n4050-n4110-n5110-n5010-n5030-n5040-3420-3520-m5110-m5010-m4110-laptop-battery",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 763.98,
       "originalPrice": 763.98,
@@ -73336,7 +73336,7 @@
       },
       "accessoryType": "Other Accessories",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 749,
       "originalPriceBeforeUplift": 749,
@@ -73351,7 +73351,7 @@
       "sku": "hp-hp-15-oa04-laptop-battery",
       "name": "HP 15-OA04 Laptop Battery",
       "slug": "accessories/hp-15-oa04-laptop-battery",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 865.98,
       "originalPrice": 865.98,
@@ -73382,7 +73382,7 @@
       },
       "accessoryType": "Other Accessories",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 849,
       "originalPriceBeforeUplift": 849,
@@ -73397,7 +73397,7 @@
       "sku": "toshiba-satellite-c850-c850d-c855-c870-l850-l855-l870-pa5024-pa5026-pa5025-laptop-battery",
       "name": "Toshiba Satellite C850 C850D C855 C870 L850 L855 L870 - PA5024 PA5026 PA5025 Laptop Battery",
       "slug": "accessories/toshiba-satellite-c850-c850d-c855-c870-l850-l855-l870-pa5024-pa5026-pa5025-laptop-battery",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 763.98,
       "originalPrice": 763.98,
@@ -73428,7 +73428,7 @@
       },
       "accessoryType": "Other Accessories",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 749,
       "originalPriceBeforeUplift": 749,
@@ -73443,7 +73443,7 @@
       "sku": "hp-hp-g62-g6-cq42-laptop-battery",
       "name": "HP G62-G6-CQ42 Laptop Battery",
       "slug": "accessories/hp-g62-g6-cq42-laptop-battery",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 763.98,
       "originalPrice": 763.98,
@@ -73474,7 +73474,7 @@
       },
       "accessoryType": "Other Accessories",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 749,
       "originalPriceBeforeUplift": 749,
@@ -73489,7 +73489,7 @@
       "sku": "hp-hp-jc04-240-g6-250-g6-255-g6-laptop-battery",
       "name": "HP JC04-240 G6-250 G6-255 G6 Laptop Battery",
       "slug": "accessories/hp-jc04-240-g6-250-g6-255-g6-laptop-battery",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 763.98,
       "originalPrice": 763.98,
@@ -73520,7 +73520,7 @@
       },
       "accessoryType": "Other Accessories",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 749,
       "originalPriceBeforeUplift": 749,
@@ -73535,7 +73535,7 @@
       "sku": "toshiba-satellite-c660-l650-pa3817-pa3634-laptop-battery",
       "name": "Toshiba Satellite C660-L650-PA3817-PA3634 Laptop Battery",
       "slug": "accessories/toshiba-satellite-c660-l650-pa3817-pa3634-laptop-battery",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 763.98,
       "originalPrice": 763.98,
@@ -73566,7 +73566,7 @@
       },
       "accessoryType": "Other Accessories",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 749,
       "originalPriceBeforeUplift": 749,
@@ -73581,7 +73581,7 @@
       "sku": "dell-inspiron-3451-3551-3567-5551-5555-5558-5559-5758-5759-vostro-3458-3459-latitude-3460-laptop-battery",
       "name": "Dell Inspiron 3451 3551 3567 5551 5555 5558 5559 5758 5759 Vostro 3458 3459 Latitude 3460 Laptop Battery",
       "slug": "accessories/dell-inspiron-3451-3551-3567-5551-5555-5558-5559-5758-5759-vostro-3458-3459-latitude-3460-laptop-battery",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 865.98,
       "originalPrice": 865.98,
@@ -73612,7 +73612,7 @@
       },
       "accessoryType": "Other Accessories",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 849,
       "originalPriceBeforeUplift": 849,
@@ -73627,7 +73627,7 @@
       "sku": "dell-latitude-e6420-e6430-e6440-e6540-e5420-e5430-e5520-e5530-e6530-inspiron-4420-5420-5425-7420-7520-vostro-m421r-m521r-n4420-n4720-laptop-battery",
       "name": "Dell Latitude E6420 E6430 E6440 E6540 E5420 E5430 E5520 E5530 E6530 - Inspiron 4420 5420 5425 7420 7520 - Vostro M421R M521R N4420 N4720 Laptop Battery",
       "slug": "accessories/dell-latitude-e6420-e6430-e6440-e6540-e5420-e5430-e5520-e5530-e6530-inspiron-4420-5420-5425-7420-7520-vostro-m421r-m521r-n4420-n4720-laptop-battery",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 841.5,
       "originalPrice": 841.5,
@@ -73658,7 +73658,7 @@
       },
       "accessoryType": "Other Accessories",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 825,
       "originalPriceBeforeUplift": 825,
@@ -73673,7 +73673,7 @@
       "sku": "hp-hp-probook-4540-4530s-laptop-battery",
       "name": "HP ProBook 4540-4530S Laptop Battery",
       "slug": "accessories/hp-probook-4540-4530s-laptop-battery",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 663,
       "originalPrice": 663,
@@ -73704,7 +73704,7 @@
       },
       "accessoryType": "Other Accessories",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 650,
       "originalPriceBeforeUplift": 650,
@@ -73719,7 +73719,7 @@
       "sku": "dell-5537-3521-3421-laptop-battery",
       "name": "Dell 5537-3521-3421 Laptop Battery",
       "slug": "accessories/dell-5537-3521-3421-laptop-battery",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 865.98,
       "originalPrice": 865.98,
@@ -73750,7 +73750,7 @@
       },
       "accessoryType": "Other Accessories",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 849,
       "originalPriceBeforeUplift": 849,
@@ -73765,7 +73765,7 @@
       "sku": "hp-hp-elitebook-g3-840-g3-850-laptop-battery-cs03xl-original",
       "name": "HP Elitebook G3-840 G3-850 Laptop Battery CS03XL Original",
       "slug": "accessories/hp-elitebook-g3-840-g3-850-laptop-battery-cs03xl-original",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 1528.98,
       "originalPrice": 1528.98,
@@ -73796,7 +73796,7 @@
       },
       "accessoryType": "Other Accessories",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 1499,
       "originalPriceBeforeUplift": 1499,
@@ -73811,7 +73811,7 @@
       "sku": "hp-hp-probook-640-g2-laptop-battery-ci03xl",
       "name": "HP ProBook 640-G2 Laptop Battery CI03XL",
       "slug": "accessories/hp-probook-640-g2-laptop-battery-ci03xl",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 969,
       "originalPrice": 969,
@@ -73842,7 +73842,7 @@
       },
       "accessoryType": "Other Accessories",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 950,
       "originalPriceBeforeUplift": 950,
@@ -73857,7 +73857,7 @@
       "sku": "dell-5567-5568-7579-laptop-battery-wdx0r-original",
       "name": "Dell 5567-5568-7579 Laptop Battery WDX0R Original",
       "slug": "accessories/dell-5567-5568-7579-laptop-battery-wdx0r-original",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 1530,
       "originalPrice": 1530,
@@ -73888,7 +73888,7 @@
       },
       "accessoryType": "Other Accessories",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 1500,
       "originalPriceBeforeUplift": 1500,
@@ -73903,7 +73903,7 @@
       "sku": "hp-hp-15-cd-laptop-battery-tf03xl-ht03xl-original",
       "name": "HP 15-CD Laptop Battery TF03XL - HT03XL Original",
       "slug": "accessories/hp-15-cd-laptop-battery-tf03xl-ht03xl-original",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 1632,
       "originalPrice": 1632,
@@ -73934,7 +73934,7 @@
       },
       "accessoryType": "Other Accessories",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 1600,
       "originalPriceBeforeUplift": 1600,
@@ -73949,7 +73949,7 @@
       "sku": "hp-240-hp-240-g10-245-g10-246-g10-250-g10-255-g10-256-g10-laptop-battery-ae03xl-original-used",
       "name": "HP 240 G10- 245-G10-246 G10-250 G10-255 G10-256 G10 Laptop Battery AE03XL Original USED",
       "slug": "accessories/hp-240-g10-245-g10-246-g10-250-g10-255-g10-256-g10-laptop-battery-ae03xl-original-used",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 1018.98,
       "originalPrice": 1018.98,
@@ -73980,7 +73980,7 @@
       "accessoryType": "Other Accessories",
       "condition": "used",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 999,
       "originalPriceBeforeUplift": 999,
@@ -73995,7 +73995,7 @@
       "sku": "lenovo-ideapad-320-15ikb-laptop-battery-l16c2pb2-l16m2pb1-l16l2pb2-l16l2pb1-l16s2pb1-l16c2pb1-",
       "name": "Lenovo IdeaPad 320-15IKB Laptop Battery ( L16C2PB2 - L16M2PB1 - L16L2PB2 - L16L2PB1 - L16S2PB1 - L16C2PB1 )",
       "slug": "accessories/lenovo-ideapad-320-15ikb-laptop-battery-l16c2pb2-l16m2pb1-l16l2pb2-l16l2pb1-l16s2pb1-l16c2pb1-",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 1275,
       "originalPrice": 1275,
@@ -74026,7 +74026,7 @@
       },
       "accessoryType": "Other Accessories",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 1250,
       "originalPriceBeforeUplift": 1250,
@@ -75648,7 +75648,7 @@
       "sku": "hp-hp-envy-15-j-laptop-internal-fan",
       "name": "HP Envy 15-J Laptop Internal Fan",
       "slug": "accessories/hp-envy-15-j-laptop-internal-fan",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 306,
       "originalPrice": 306,
@@ -75679,7 +75679,7 @@
       },
       "accessoryType": "Cooling Accessories",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 300,
       "originalPriceBeforeUplift": 300,
@@ -75694,7 +75694,7 @@
       "sku": "hp-hp-15-da-laptop-internal-fan",
       "name": "HP 15-DA Laptop Internal Fan",
       "slug": "accessories/hp-15-da-laptop-internal-fan",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 559.98,
       "originalPrice": 559.98,
@@ -75725,7 +75725,7 @@
       },
       "accessoryType": "Cooling Accessories",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 549,
       "originalPriceBeforeUplift": 549,
@@ -75740,7 +75740,7 @@
       "sku": "dell-latitude-5400-5410-laptop-internal-fan",
       "name": "Dell Latitude 5400 - 5410 Laptop Internal Fan",
       "slug": "accessories/dell-latitude-5400-5410-laptop-internal-fan",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 304.98,
       "originalPrice": 304.98,
@@ -75771,7 +75771,7 @@
       },
       "accessoryType": "Cooling Accessories",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 299,
       "originalPriceBeforeUplift": 299,
@@ -75786,7 +75786,7 @@
       "sku": "dell-5040-laptop-flat",
       "name": "Dell 5040 Laptop Flat",
       "slug": "accessories/dell-5040-laptop-flat",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 153,
       "originalPrice": 153,
@@ -75818,7 +75818,7 @@
       "accessoryType": "Other Accessories",
       "previousCategory": "laptops",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 150,
       "originalPriceBeforeUplift": 150,
@@ -75834,7 +75834,7 @@
       "sku": "dell-5030-laptop-flat",
       "name": "Dell 5030 Laptop Flat",
       "slug": "accessories/dell-5030-laptop-flat",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 153,
       "originalPrice": 153,
@@ -75866,7 +75866,7 @@
       "accessoryType": "Other Accessories",
       "previousCategory": "laptops",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 150,
       "originalPriceBeforeUplift": 150,
@@ -75882,7 +75882,7 @@
       "sku": "hp-g62-hp-g62-laptop-flat",
       "name": "HP G62 Laptop Flat",
       "slug": "accessories/hp-g62-laptop-flat",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 153,
       "originalPrice": 153,
@@ -75914,7 +75914,7 @@
       "accessoryType": "Other Accessories",
       "previousCategory": "laptops",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 150,
       "originalPriceBeforeUplift": 150,
@@ -75930,7 +75930,7 @@
       "sku": "dell-3542-laptop-flat",
       "name": "Dell 3542 Laptop Flat",
       "slug": "accessories/dell-3542-laptop-flat",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 153,
       "originalPrice": 153,
@@ -75962,7 +75962,7 @@
       "accessoryType": "Other Accessories",
       "previousCategory": "laptops",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 150,
       "originalPriceBeforeUplift": 150,
@@ -75978,7 +75978,7 @@
       "sku": "hp-hp-notebook-350-g1-laptop-flat",
       "name": "HP Notebook 350 G1 Laptop Flat",
       "slug": "accessories/hp-notebook-350-g1-laptop-flat",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 153,
       "originalPrice": 153,
@@ -76010,7 +76010,7 @@
       "accessoryType": "Other Accessories",
       "previousCategory": "laptops",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 150,
       "originalPriceBeforeUplift": 150,
@@ -76026,7 +76026,7 @@
       "sku": "dell-inspiron-1564-laptop-flat",
       "name": "Dell Inspiron 1564 Laptop Flat",
       "slug": "accessories/dell-inspiron-1564-laptop-flat",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 280.5,
       "originalPrice": 280.5,
@@ -76057,7 +76057,7 @@
       },
       "accessoryType": "Other Accessories",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 275,
       "originalPriceBeforeUplift": 275,
@@ -76074,7 +76074,7 @@
       "sku": "toshiba-a200-laptop-flat",
       "name": "Toshiba A200 Laptop Flat",
       "slug": "accessories/toshiba-a200-laptop-flat",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 153,
       "originalPrice": 153,
@@ -76106,7 +76106,7 @@
       "accessoryType": "Other Accessories",
       "previousCategory": "laptops",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 150,
       "originalPriceBeforeUplift": 150,
@@ -76122,7 +76122,7 @@
       "sku": "samsung-np-m60-laptop-flat",
       "name": "Samsung NP-M60 Laptop Flat",
       "slug": "accessories/samsung-np-m60-laptop-flat",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 153,
       "originalPrice": 153,
@@ -76154,7 +76154,7 @@
       "accessoryType": "Other Accessories",
       "previousCategory": "laptops",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 150,
       "originalPriceBeforeUplift": 150,
@@ -76170,7 +76170,7 @@
       "sku": "hp-hp-15-n-laptop-flat",
       "name": "HP 15-N Laptop Flat",
       "slug": "accessories/hp-15-n-laptop-flat",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 153,
       "originalPrice": 153,
@@ -76202,7 +76202,7 @@
       "accessoryType": "Other Accessories",
       "previousCategory": "laptops",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 150,
       "originalPriceBeforeUplift": 150,
@@ -76218,7 +76218,7 @@
       "sku": "lenovo-ideapad-3-15itl6-laptop-flat",
       "name": "Lenovo IdeaPad 3 15itl6 Laptop Flat",
       "slug": "accessories/lenovo-ideapad-3-15itl6-laptop-flat",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 661.98,
       "originalPrice": 661.98,
@@ -76250,7 +76250,7 @@
       "accessoryType": "Other Accessories",
       "previousCategory": "laptops",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 649,
       "originalPriceBeforeUplift": 649,
@@ -76266,7 +76266,7 @@
       "sku": "lenovo-legion-5-15imh05-15arh05-15imh05h-15arh05h-laptop-flat-used",
       "name": "Lenovo Legion 5-15IMH05 15ARH05 15IMH05H 15ARH05H Laptop Flat Used",
       "slug": "accessories/lenovo-legion-5-15imh05-15arh05-15imh05h-15arh05h-laptop-flat-used",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 433.5,
       "originalPrice": 433.5,
@@ -76298,7 +76298,7 @@
       "condition": "used",
       "previousCategory": "laptops",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 425,
       "originalPriceBeforeUplift": 425,
@@ -76314,7 +76314,7 @@
       "sku": "acer-aspire-5742-laptop-hinges",
       "name": "Acer Aspire 5742 Laptop Hinges",
       "slug": "accessories/acer-aspire-5742-laptop-hinges",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 153,
       "originalPrice": 153,
@@ -76346,7 +76346,7 @@
       "accessoryType": "Other Accessories",
       "previousCategory": "laptops",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 150,
       "originalPriceBeforeUplift": 150,
@@ -76362,7 +76362,7 @@
       "sku": "lenovo-ideapad-320-15-laptop-hinges",
       "name": "Lenovo ideaPad 320-15 Laptop Hinges",
       "slug": "accessories/lenovo-ideapad-320-15-laptop-hinges",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 204,
       "originalPrice": 204,
@@ -76394,7 +76394,7 @@
       "accessoryType": "Other Accessories",
       "previousCategory": "laptops",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 200,
       "originalPriceBeforeUplift": 200,
@@ -76410,7 +76410,7 @@
       "sku": "lenovo-ideapad-320-15-hinges-cover",
       "name": "Lenovo IdeaPad 320-15 Hinges Cover",
       "slug": "accessories/lenovo-ideapad-320-15-hinges-cover",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 406.98,
       "originalPrice": 406.98,
@@ -76442,7 +76442,7 @@
       "accessoryType": "Other Accessories",
       "previousCategory": "laptops",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 399,
       "originalPriceBeforeUplift": 399,
@@ -76457,7 +76457,7 @@
       "sku": "dell-inspiron-e6400-laptop-housing-abh",
       "name": "Dell inspiron E6400 Laptop Housing (ABH)",
       "slug": "accessories/dell-inspiron-e6400-laptop-housing-abh",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 204,
       "originalPrice": 204,
@@ -76488,7 +76488,7 @@
       },
       "accessoryType": "Other Accessories",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 200,
       "originalPriceBeforeUplift": 200,
@@ -76505,7 +76505,7 @@
       "sku": "dell-n5010-m5010-m501r-laptop-housing-d",
       "name": "Dell N5010 M5010 M501R Laptop Housing (D)",
       "slug": "accessories/dell-n5010-m5010-m501r-laptop-housing-d",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 331.5,
       "originalPrice": 331.5,
@@ -76537,7 +76537,7 @@
       "accessoryType": "Other Accessories",
       "previousCategory": "laptops",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 325,
       "originalPriceBeforeUplift": 325,
@@ -76553,7 +76553,7 @@
       "sku": "hp-hp-pavilion-dv6-6000-laptop-housing-abh",
       "name": "HP Pavilion DV6-6000 Laptop Housing (ABH)",
       "slug": "accessories/hp-pavilion-dv6-6000-laptop-housing-abh",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 535.5,
       "originalPrice": 535.5,
@@ -76585,7 +76585,7 @@
       "accessoryType": "Other Accessories",
       "previousCategory": "laptops",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 525,
       "originalPriceBeforeUplift": 525,
@@ -76601,7 +76601,7 @@
       "sku": "lenovo-b50-30-b50-45-b50-70-b50-80-b51-30-b51-80-n50-45-n50-70-laptop-housing-c-with-touchpad",
       "name": "Lenovo B50-30 B50-45 B50-70 B50-80 B51-30 B51-80 N50-45 N50-70 Laptop Housing (C) With Touchpad",
       "slug": "accessories/lenovo-b50-30-b50-45-b50-70-b50-80-b51-30-b51-80-n50-45-n50-70-laptop-housing-c-with-touchpad",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 561,
       "originalPrice": 561,
@@ -76633,7 +76633,7 @@
       "accessoryType": "Other Accessories",
       "previousCategory": "laptops",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 550,
       "originalPriceBeforeUplift": 550,
@@ -76649,7 +76649,7 @@
       "sku": "hp-hp-15-r-laptop-housing-d",
       "name": "HP 15-R Laptop Housing (D)",
       "slug": "accessories/hp-15-r-laptop-housing-d",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 610.98,
       "originalPrice": 610.98,
@@ -76681,7 +76681,7 @@
       "accessoryType": "Other Accessories",
       "previousCategory": "laptops",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 599,
       "originalPriceBeforeUplift": 599,
@@ -76697,7 +76697,7 @@
       "sku": "lenovo-ideapad-5-15iil05-15are05-15itl05-laptop-housing-cd",
       "name": "Lenovo IdeaPad 5 ( 15IIL05 - 15ARE05 - 15ITL05 ) Laptop Housing (CD)",
       "slug": "accessories/lenovo-ideapad-5-15iil05-15are05-15itl05-laptop-housing-cd",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 2958,
       "originalPrice": 2958,
@@ -76729,7 +76729,7 @@
       "accessoryType": "Other Accessories",
       "previousCategory": "laptops",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 2900,
       "originalPriceBeforeUplift": 2900,
@@ -76745,7 +76745,7 @@
       "sku": "lenovo-ideapad-310-15isk-laptop-housing-c-with-touchpad",
       "name": "Lenovo IdeaPad 310-15ISK Laptop Housing ( C ) with Touchpad",
       "slug": "accessories/lenovo-ideapad-310-15isk-laptop-housing-c-with-touchpad",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 867,
       "originalPrice": 867,
@@ -76777,7 +76777,7 @@
       "accessoryType": "Other Accessories",
       "previousCategory": "laptops",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 850,
       "originalPriceBeforeUplift": 850,
@@ -76793,7 +76793,7 @@
       "sku": "hp-hp-pavilion-15-da-laptop-housing-c",
       "name": "HP Pavilion 15-DA Laptop Housing (C)",
       "slug": "accessories/hp-pavilion-15-da-laptop-housing-c",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 457.98,
       "originalPrice": 457.98,
@@ -76825,7 +76825,7 @@
       "accessoryType": "Other Accessories",
       "previousCategory": "laptops",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 449,
       "originalPriceBeforeUplift": 449,
@@ -76841,7 +76841,7 @@
       "sku": "dell-latitude-7480-laptop-housing-abh-with-touch-monitor-140-inch",
       "name": "Dell Latitude 7480 Laptop Housing (ABH) With Touch Monitor 14.0 Inch",
       "slug": "accessories/dell-latitude-7480-laptop-housing-abh-with-touch-monitor-140-inch",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 3058.98,
       "originalPrice": 3058.98,
@@ -76872,7 +76872,7 @@
       },
       "accessoryType": "Other Accessories",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 2999,
       "originalPriceBeforeUplift": 2999,
@@ -76887,7 +76887,7 @@
       "sku": "sony-vaio-vpc-y-laptop-internal-keyboard",
       "name": "Sony Vaio VPC-Y Laptop Internal Keyboard",
       "slug": "accessories/sony-vaio-vpc-y-laptop-internal-keyboard",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 178.5,
       "originalPrice": 178.5,
@@ -76918,7 +76918,7 @@
       },
       "accessoryType": "Keyboards",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 175,
       "originalPriceBeforeUplift": 175,
@@ -76933,7 +76933,7 @@
       "sku": "hp-hp-pavilion-dm3-laptop-internal-keyboard",
       "name": "HP Pavilion DM3 Laptop Internal Keyboard",
       "slug": "accessories/hp-pavilion-dm3-laptop-internal-keyboard",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 178.5,
       "originalPrice": 178.5,
@@ -76964,7 +76964,7 @@
       },
       "accessoryType": "Keyboards",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 175,
       "originalPriceBeforeUplift": 175,
@@ -76979,7 +76979,7 @@
       "sku": "hp-dv9000-hp-dv9000-laptop-internal-keyboard-original",
       "name": "HP DV9000 Laptop Internal Keyboard Original",
       "slug": "accessories/hp-dv9000-laptop-internal-keyboard-original",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 202.98,
       "originalPrice": 202.98,
@@ -77010,7 +77010,7 @@
       },
       "accessoryType": "Keyboards",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 199,
       "originalPriceBeforeUplift": 199,
@@ -77025,7 +77025,7 @@
       "sku": "hp-hp-mini-210-1000-laptop-internal-keyboard",
       "name": "HP Mini 210-1000 Laptop Internal Keyboard",
       "slug": "accessories/hp-mini-210-1000-laptop-internal-keyboard",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 280.5,
       "originalPrice": 280.5,
@@ -77056,7 +77056,7 @@
       },
       "accessoryType": "Keyboards",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 275,
       "originalPriceBeforeUplift": 275,
@@ -77071,7 +77071,7 @@
       "sku": "hp-hp-envy-15-j-laptop-internal-keyboard",
       "name": "HP Envy 15-J Laptop Internal Keyboard",
       "slug": "accessories/hp-envy-15-j-laptop-internal-keyboard",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 306,
       "originalPrice": 306,
@@ -77102,7 +77102,7 @@
       },
       "accessoryType": "Keyboards",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 300,
       "originalPriceBeforeUplift": 300,
@@ -77117,7 +77117,7 @@
       "sku": "hp-hp-pavilion-g6-1000-655-laptop-internal-keyboard",
       "name": "HP Pavilion G6-1000-655 Laptop Internal Keyboard",
       "slug": "accessories/hp-pavilion-g6-1000-655-laptop-internal-keyboard",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 382.5,
       "originalPrice": 382.5,
@@ -77148,7 +77148,7 @@
       },
       "accessoryType": "Keyboards",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 375,
       "originalPriceBeforeUplift": 375,
@@ -77163,7 +77163,7 @@
       "sku": "hp-hp-probook-4310s-laptop-internal-keyboard",
       "name": "HP ProBook 4310S Laptop Internal Keyboard",
       "slug": "accessories/hp-probook-4310s-laptop-internal-keyboard",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 331.5,
       "originalPrice": 331.5,
@@ -77194,7 +77194,7 @@
       },
       "accessoryType": "Keyboards",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 325,
       "originalPriceBeforeUplift": 325,
@@ -77209,7 +77209,7 @@
       "sku": "toshiba-satellite-c50-l50-laptop-internal-keyboard",
       "name": "Toshiba Satellite C50-L50 Laptop Internal Keyboard",
       "slug": "accessories/toshiba-satellite-c50-l50-laptop-internal-keyboard",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 382.5,
       "originalPrice": 382.5,
@@ -77240,7 +77240,7 @@
       },
       "accessoryType": "Keyboards",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 375,
       "originalPriceBeforeUplift": 375,
@@ -77255,7 +77255,7 @@
       "sku": "toshiba-satellite-c660-c650-l755-l505-laptop-internal-keyboard",
       "name": "Toshiba Satellite C660-C650-L755-L505 Laptop Internal Keyboard",
       "slug": "accessories/toshiba-satellite-c660-c650-l755-l505-laptop-internal-keyboard",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 357,
       "originalPrice": 357,
@@ -77286,7 +77286,7 @@
       },
       "accessoryType": "Keyboards",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 350,
       "originalPriceBeforeUplift": 350,
@@ -77301,7 +77301,7 @@
       "sku": "hp-hp-notebook-15-ac-laptop-internal-keyboard",
       "name": "HP Notebook 15-AC Laptop Internal Keyboard",
       "slug": "accessories/hp-notebook-15-ac-laptop-internal-keyboard",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 382.5,
       "originalPrice": 382.5,
@@ -77332,7 +77332,7 @@
       },
       "accessoryType": "Keyboards",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 375,
       "originalPriceBeforeUplift": 375,
@@ -77347,7 +77347,7 @@
       "sku": "hp-hp-15-bs-15-au-15-aw-15-ax-15-bk-15-bw-250-g6-255-g6-256-g6-258-g6-laptop-internal-keyboard",
       "name": "HP 15-BS 15-AU 15-AW 15-AX 15-BK 15-BW 250 G6 255 G6 256 G6 258 G6 Laptop Internal Keyboard",
       "slug": "accessories/hp-15-bs-15-au-15-aw-15-ax-15-bk-15-bw-250-g6-255-g6-256-g6-258-g6-laptop-internal-keyboard",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 484.5,
       "originalPrice": 484.5,
@@ -77378,7 +77378,7 @@
       },
       "accessoryType": "Keyboards",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 475,
       "originalPriceBeforeUplift": 475,
@@ -77393,7 +77393,7 @@
       "sku": "sony-vaio-vpc-ea-laptop-internal-keyboard",
       "name": "Sony Vaio VPC-EA Laptop Internal Keyboard",
       "slug": "accessories/sony-vaio-vpc-ea-laptop-internal-keyboard",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 357,
       "originalPrice": 357,
@@ -77424,7 +77424,7 @@
       },
       "accessoryType": "Keyboards",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 350,
       "originalPriceBeforeUplift": 350,
@@ -77439,7 +77439,7 @@
       "sku": "hp-250-g3-255-g3-250-g2-255-g2-hp-250-g3-255-g3-250-g2-255-g2-15-d-15-e-15-g-15-r-15-n-15-s-15-f-15-h-15-a-laptop-internal-keyboard",
       "name": "HP 250 G3 255 G3 250 G2 255 G2 15-D 15-E 15-G 15-R 15-N 15-S 15-F 15-H 15-A Laptop Internal Keyboard",
       "slug": "accessories/hp-250-g3-255-g3-250-g2-255-g2-15-d-15-e-15-g-15-r-15-n-15-s-15-f-15-h-15-a-laptop-internal-keyboard",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 406.98,
       "originalPrice": 406.98,
@@ -77470,7 +77470,7 @@
       },
       "accessoryType": "Keyboards",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 399,
       "originalPriceBeforeUplift": 399,
@@ -77485,7 +77485,7 @@
       "sku": "hp-hp-15-da-laptop-internal-keyboard",
       "name": "HP 15-DA Laptop Internal Keyboard",
       "slug": "accessories/hp-15-da-laptop-internal-keyboard",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 484.5,
       "originalPrice": 484.5,
@@ -77516,7 +77516,7 @@
       },
       "accessoryType": "Keyboards",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 475,
       "originalPriceBeforeUplift": 475,
@@ -77531,7 +77531,7 @@
       "sku": "hp-hp-15-ab-laptop-internal-keyboard",
       "name": "HP 15-AB Laptop Internal Keyboard",
       "slug": "accessories/hp-15-ab-laptop-internal-keyboard",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 561,
       "originalPrice": 561,
@@ -77562,7 +77562,7 @@
       },
       "accessoryType": "Keyboards",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 550,
       "originalPriceBeforeUplift": 550,
@@ -77577,7 +77577,7 @@
       "sku": "toshiba-satellite-c850-l850-laptop-internal-keyboard",
       "name": "Toshiba Satellite C850-L850 Laptop Internal Keyboard",
       "slug": "accessories/toshiba-satellite-c850-l850-laptop-internal-keyboard",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 382.5,
       "originalPrice": 382.5,
@@ -77608,7 +77608,7 @@
       },
       "accessoryType": "Keyboards",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 375,
       "originalPriceBeforeUplift": 375,
@@ -77623,7 +77623,7 @@
       "sku": "dell-inspiron-n4110-n5050-5520-n4050-laptop-internal-keyboard",
       "name": "Dell Inspiron N4110-N5050-5520-N4050 Laptop Internal Keyboard",
       "slug": "accessories/dell-inspiron-n4110-n5050-5520-n4050-laptop-internal-keyboard",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 406.98,
       "originalPrice": 406.98,
@@ -77654,7 +77654,7 @@
       },
       "accessoryType": "Keyboards",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 399,
       "originalPriceBeforeUplift": 399,
@@ -77669,7 +77669,7 @@
       "sku": "lenovo-g50-70-b50-70-laptop-internal-keyboard",
       "name": "Lenovo G50-70 B50-70 Laptop Internal Keyboard",
       "slug": "accessories/lenovo-g50-70-b50-70-laptop-internal-keyboard",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 406.98,
       "originalPrice": 406.98,
@@ -77700,7 +77700,7 @@
       },
       "accessoryType": "Keyboards",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 399,
       "originalPriceBeforeUplift": 399,
@@ -77715,7 +77715,7 @@
       "sku": "lenovo-ideapad-100-15-laptop-internal-keyboard",
       "name": "Lenovo IdeaPad 100-15 Laptop Internal Keyboard",
       "slug": "accessories/lenovo-ideapad-100-15-laptop-internal-keyboard",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 406.98,
       "originalPrice": 406.98,
@@ -77746,7 +77746,7 @@
       },
       "accessoryType": "Keyboards",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 399,
       "originalPriceBeforeUplift": 399,
@@ -77761,7 +77761,7 @@
       "sku": "acer-aspire-e5-573-laptop-internal-keyboard",
       "name": "Acer Aspire E5-573 Laptop Internal Keyboard",
       "slug": "accessories/acer-aspire-e5-573-laptop-internal-keyboard",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 484.5,
       "originalPrice": 484.5,
@@ -77792,7 +77792,7 @@
       },
       "accessoryType": "Keyboards",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 475,
       "originalPriceBeforeUplift": 475,
@@ -77807,7 +77807,7 @@
       "sku": "lenovo-ideapad-320-15-laptop-internal-keyboard-original",
       "name": "Lenovo IdeaPad 320-15 Laptop Internal Keyboard Original",
       "slug": "accessories/lenovo-ideapad-320-15-laptop-internal-keyboard-original",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 765,
       "originalPrice": 765,
@@ -77838,7 +77838,7 @@
       },
       "accessoryType": "Keyboards",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 750,
       "originalPriceBeforeUplift": 750,
@@ -77853,7 +77853,7 @@
       "sku": "hp-hp-probook-640-g1-640-g2-laptop-internal-keyboard",
       "name": "HP ProBook 640 G1-640 G2 Laptop Internal Keyboard",
       "slug": "accessories/hp-probook-640-g1-640-g2-laptop-internal-keyboard",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 484.5,
       "originalPrice": 484.5,
@@ -77884,7 +77884,7 @@
       },
       "accessoryType": "Keyboards",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 475,
       "originalPriceBeforeUplift": 475,
@@ -77899,7 +77899,7 @@
       "sku": "hp-450-hp-450-g3-g4-laptop-internal-keyboard",
       "name": "HP 450 G3-G4 Laptop Internal Keyboard",
       "slug": "accessories/hp-450-g3-g4-laptop-internal-keyboard",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 612,
       "originalPrice": 612,
@@ -77930,7 +77930,7 @@
       },
       "accessoryType": "Keyboards",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 600,
       "originalPriceBeforeUplift": 600,
@@ -77945,7 +77945,7 @@
       "sku": "dell-e6520-e6540-e6530-e5520-e5530-laptop-internal-keyboard",
       "name": "Dell E6520-E6540-E6530-E5520-E5530 Laptop Internal Keyboard",
       "slug": "accessories/dell-e6520-e6540-e6530-e5520-e5530-laptop-internal-keyboard",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 765,
       "originalPrice": 765,
@@ -77976,7 +77976,7 @@
       },
       "accessoryType": "Keyboards",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 750,
       "originalPriceBeforeUplift": 750,
@@ -77991,7 +77991,7 @@
       "sku": "lenovo-ideapad-5-15itl06-laptop-internal-keyboard-original",
       "name": "Lenovo IdeaPad 5-15ITL06 Laptop Internal Keyboard Original",
       "slug": "accessories/lenovo-ideapad-5-15itl06-laptop-internal-keyboard-original",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 1632,
       "originalPrice": 1632,
@@ -78022,7 +78022,7 @@
       },
       "accessoryType": "Keyboards",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 1600,
       "originalPriceBeforeUplift": 1600,
@@ -78037,7 +78037,7 @@
       "sku": "lenovo-ideapad-flex-3-1570-laptop-internal-keyboard",
       "name": "Lenovo IdeaPad flex 3 -1570 Laptop Internal Keyboard",
       "slug": "accessories/lenovo-ideapad-flex-3-1570-laptop-internal-keyboard",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 280.5,
       "originalPrice": 280.5,
@@ -78068,7 +78068,7 @@
       },
       "accessoryType": "Keyboards",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 275,
       "originalPriceBeforeUplift": 275,
@@ -78083,7 +78083,7 @@
       "sku": "hp-hp-13-ag-13-ad-13-aq-13-ah-13-ac-13-ae-13-af-13-bf-laptop-internal-keyboard-backlight",
       "name": "HP 13-AG 13-AD 13-AQ 13-AH 13-AC 13-AE 13-AF 13-BF Laptop Internal Keyboard Backlight",
       "slug": "accessories/hp-13-ag-13-ad-13-aq-13-ah-13-ac-13-ae-13-af-13-bf-laptop-internal-keyboard-backlight",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 841.5,
       "originalPrice": 841.5,
@@ -78114,7 +78114,7 @@
       },
       "accessoryType": "Keyboards",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 825,
       "originalPriceBeforeUplift": 825,
@@ -78129,7 +78129,7 @@
       "sku": "lenovo-thinkpad-t495s-laptop-internal-keyboard",
       "name": "Lenovo ThinkPad T495s Laptop Internal Keyboard",
       "slug": "accessories/lenovo-thinkpad-t495s-laptop-internal-keyboard",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 867,
       "originalPrice": 867,
@@ -78160,7 +78160,7 @@
       },
       "accessoryType": "Keyboards",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 850,
       "originalPriceBeforeUplift": 850,
@@ -78175,7 +78175,7 @@
       "sku": "dell-vostro-3520-laptop-internal-keyboard",
       "name": "Dell Vostro 3520 Laptop Internal Keyboard",
       "slug": "accessories/dell-vostro-3520-laptop-internal-keyboard",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 865.98,
       "originalPrice": 865.98,
@@ -78206,7 +78206,7 @@
       },
       "accessoryType": "Keyboards",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 849,
       "originalPriceBeforeUplift": 849,
@@ -78221,7 +78221,7 @@
       "sku": "hp-450-hp-450-g3-g4-laptop-internal-keyboard-backlight",
       "name": "HP 450 G3-G4 Laptop Internal Keyboard Backlight",
       "slug": "accessories/hp-450-g3-g4-laptop-internal-keyboard-backlight",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 1300.5,
       "originalPrice": 1300.5,
@@ -78252,7 +78252,7 @@
       },
       "accessoryType": "Keyboards",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 1275,
       "originalPriceBeforeUplift": 1275,
@@ -78267,7 +78267,7 @@
       "sku": "hp-hp-probook-650-g1-laptop-internal-keyboard",
       "name": "HP ProBook 650 G1 Laptop Internal Keyboard",
       "slug": "accessories/hp-probook-650-g1-laptop-internal-keyboard",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 661.98,
       "originalPrice": 661.98,
@@ -78298,7 +78298,7 @@
       },
       "accessoryType": "Keyboards",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 649,
       "originalPriceBeforeUplift": 649,
@@ -78313,7 +78313,7 @@
       "sku": "hp-hp-zbook-15-g3-15-g4-laptop-internal-backlit-keyboard",
       "name": "HP ZBook 15-G3 15-G4 Laptop Internal Backlit Keyboard",
       "slug": "accessories/hp-zbook-15-g3-15-g4-laptop-internal-backlit-keyboard",
-      "category": "accessories",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 1275,
       "originalPrice": 1275,
@@ -78344,7 +78344,7 @@
       },
       "accessoryType": "Keyboards",
       "categories": [
-        "accessories"
+        "spare-parts"
       ],
       "priceBeforeUplift": 1250,
       "originalPriceBeforeUplift": 1250,
@@ -78957,7 +78957,7 @@
       "sku": "dell-3521-laptop-internal-speaker",
       "name": "Dell 3521 Laptop Internal Speaker",
       "slug": "speakers/dell-3521-laptop-internal-speaker",
-      "category": "speakers",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 280.5,
       "originalPrice": 280.5,
@@ -78988,7 +78988,7 @@
       },
       "accessoryType": "Speakers",
       "categories": [
-        "speakers"
+        "spare-parts"
       ],
       "priceBeforeUplift": 275,
       "originalPriceBeforeUplift": 275,
@@ -79003,7 +79003,7 @@
       "sku": "dell-latitude-e5480-laptop-internal-speaker",
       "name": "Dell Latitude E5480 Laptop Internal Speaker",
       "slug": "speakers/dell-latitude-e5480-laptop-internal-speaker",
-      "category": "speakers",
+      "category": "spare-parts",
       "subcategory": "",
       "price": 304.98,
       "originalPrice": 304.98,
@@ -79034,7 +79034,7 @@
       },
       "accessoryType": "Speakers",
       "categories": [
-        "speakers"
+        "spare-parts"
       ],
       "priceBeforeUplift": 299,
       "originalPriceBeforeUplift": 299,
@@ -297877,7 +297877,7 @@
       "sku": "MB76835",
       "name": "Kingston A400 240G Internal SSD M.2",
       "slug": "accessories/kingston-a400-240g-internal-ssd-m-2",
-      "category": "accessories",
+      "category": "storage",
       "subcategory": "",
       "price": 814.98,
       "originalPrice": 814.98,
@@ -297926,7 +297926,7 @@
       "sku": "MB76833",
       "name": "Kingstone A400 120G Internal SSD M.2",
       "slug": "accessories/kingstone-a400-120g-internal-ssd-m-2",
-      "category": "accessories",
+      "category": "storage",
       "subcategory": "",
       "price": 601.8,
       "originalPrice": 601.8,

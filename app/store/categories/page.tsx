@@ -53,7 +53,27 @@ const Categories = () => {
     router.push(`/store?category=${categoryId}`)
   }
 
-  const visibleCategories = categories.filter((c) => (realCounts[c.slug] ?? 0) > 0 || Object.keys(realCounts).length === 0)
+  const EXTRA_CATEGORY_META: Record<string, { name: string; nameAr: string; icon: string }> = {
+    'spare-parts': { name: 'Spare Parts', nameAr: 'قطع غيار', icon: '🔩' },
+  }
+
+  const dynamicCategories = Object.keys(realCounts)
+    .filter((slug) => !categories.some((c) => c.slug === slug))
+    .map((slug) => {
+      const meta = EXTRA_CATEGORY_META[slug]
+      const label = slug.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')
+      return {
+        id: slug,
+        name: meta?.name || label,
+        nameAr: meta?.nameAr || label,
+        slug,
+        icon: meta?.icon || '📦',
+        subcategories: [] as string[],
+        productCount: realCounts[slug],
+      }
+    })
+
+  const visibleCategories = [...categories.filter((c) => (realCounts[c.slug] ?? 0) > 0 || Object.keys(realCounts).length === 0), ...dynamicCategories]
   const featuredCategories = visibleCategories.slice(0, 12)
   const allCategories = visibleCategories
 

@@ -39,6 +39,7 @@ const storeCategories = [
   { name: 'Networking', nameAr: 'شبكات', slug: 'routers-networking' },
   { name: 'Security & Surveillance', nameAr: 'أنظمة المراقبة والأمان', slug: 'security-systems' },
   { name: 'Home Appliances', nameAr: 'أجهزة منزلية', slug: 'home-appliances' },
+  { name: 'Spare Parts', nameAr: 'قطع غيار', slug: 'spare-parts' },
   { name: 'Accessories', nameAr: 'إكسسوارات', slug: 'accessories' },
 ]
 

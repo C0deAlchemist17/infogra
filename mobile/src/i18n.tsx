@@ -75,6 +75,7 @@ export const CATEGORY_AR: Record<string, string> = {
   monitors: 'شاشات', mice: 'ماوس', 'graphics-cards': 'كروت شاشة', keyboards: 'كيبورد',
   motherboards: 'ماذربورد', ram: 'رامات', processors: 'معالجات', 'power-supplies': 'باور سبلاي',
   cases: 'كيسات', printers: 'طابعات', 'routers-networking': 'شبكات', 'home-appliances': 'أجهزة منزلية',
+  'spare-parts': 'قطع غيار',
 }
 export const CATEGORY_EN: Record<string, string> = {
   accessories: 'Accessories', headsets: 'Headsets', laptops: 'Laptops', phones: 'Phones',
@@ -82,4 +83,5 @@ export const CATEGORY_EN: Record<string, string> = {
   monitors: 'Monitors', mice: 'Mice', 'graphics-cards': 'Graphics Cards', keyboards: 'Keyboards',
   motherboards: 'Motherboards', ram: 'RAM', processors: 'Processors', 'power-supplies': 'PSU',
   cases: 'Cases', printers: 'Printers', 'routers-networking': 'Networking', 'home-appliances': 'Home Appliances',
+  'spare-parts': 'Spare Parts',
 }
