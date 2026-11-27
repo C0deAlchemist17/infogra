@@ -107,24 +107,6 @@ export default function AssistantWidget() {
       const message = inputValue.trim()
       sendMessage(message)
       setInputValue('')
-
-      // Automatically send email to infograofficial1@gmail.com
-      try {
-        await fetch('/api/send-message', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            message: message,
-            userName: 'Website Visitor',
-            userEmail: 'infograofficial1@gmail.com',
-          }),
-        })
-        console.log('Message sent to infograofficial1@gmail.com')
-      } catch (error) {
-        console.error('Failed to send email:', error)
-      }
     }
   }
 

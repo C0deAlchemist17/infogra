@@ -116,7 +116,7 @@ export async function POST(request: NextRequest) {
       console.error('[Contact] Delivery failed:', result.reason)
       return NextResponse.json(
         {
-          error: 'Our messaging service is temporarily unavailable. Please try again later or reach us on WhatsApp.',
+          error: 'خدمة الرسائل غير متاحة مؤقتاً. يرجى المحاولة لاحقاً أو التواصل معنا عبر واتساب. / Our messaging service is temporarily unavailable. Please try again later or reach us on WhatsApp.',
           code: 'delivery_unavailable',
         },
         { status: 503 }

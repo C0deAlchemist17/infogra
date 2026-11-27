@@ -108,7 +108,8 @@ const StudioContact = () => {
         setIsSubmitted(true)
         setFormData({ name: '', email: '', phone: '', company: '', message: '', service: '' })
       } else {
-        alert('Failed to send message. Please try again.')
+        const data = await response.json().catch(() => null)
+        alert(data?.error || 'Failed to send message. Please try again.')
       }
     } catch (error) {
       alert('Failed to send message. Please try again.')
