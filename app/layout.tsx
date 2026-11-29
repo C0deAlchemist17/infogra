@@ -13,6 +13,7 @@ import { siteConfig } from '@/lib/navigation'
 import { CartProvider } from '@/lib/store/cart-context'
 import { WishlistProvider } from '@/lib/store/wishlist-context'
 import ServiceWorkerRegistrar from '@/components/providers/ServiceWorkerRegistrar'
+import AppDownloadPopup from '@/components/layout/AppDownloadPopup'
 
 const AssistantWidget = dynamic(() => import('@/components/ai/AssistantWidget'), {
   ssr: false,
@@ -130,6 +131,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   </GlobalErrorBoundary>
                 </main>
                 <StudioFooter />
+                <AppDownloadPopup />
               </WishlistProvider>
             </CartProvider>
           </LanguageProvider>

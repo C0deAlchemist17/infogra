@@ -174,6 +174,47 @@ export default function AppComingSoonPage() {
         </div>
       </section>
 
+      {/* Android install steps */}
+      <section id="android-install" className="relative z-10 mx-auto max-w-3xl scroll-mt-10 px-6 pb-20">
+        <div className="rounded-3xl border border-[#4b86df]/25 bg-white/[0.03] p-8 backdrop-blur">
+          <h2 className="text-2xl font-black text-white">
+            {ar ? 'كيفية تثبيت تطبيق INFOGRA على أندرويد' : 'How to install INFOGRA on Android'}
+          </h2>
+          <ol className="mt-6 space-y-4">
+            {[
+              {
+                ar: 'اضغط زر "تحميل تطبيق أندرويد (APK)" في أعلى هذه الصفحة.',
+                en: 'Tap the "Download Android App (APK)" button at the top of this page.',
+              },
+              {
+                ar: 'افتح ملف APK المحمّل من إشعارات التنزيل أو مجلد Downloads.',
+                en: 'Open the downloaded APK from your notifications or Downloads folder.',
+              },
+              {
+                ar: 'إذا طلب الهاتف السماح، فعّل "التثبيت من مصادر غير معروفة" لهذا المتصفح/الملف.',
+                en: 'If prompted, allow "install from unknown sources" for the browser/file.',
+              },
+              {
+                ar: 'اضغط "تثبيت" — وسيظهر تطبيق INFOGRA في قائمة تطبيقاتك.',
+                en: 'Tap "Install" — INFOGRA will appear in your apps list.',
+              },
+            ].map((s, i) => (
+              <li key={i} className="flex items-start gap-4">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#1d54b8] to-[#4b86df] text-sm font-black text-white">
+                  {i + 1}
+                </span>
+                <p className="pt-1 text-sm leading-relaxed text-gray-300 md:text-base">{ar ? s.ar : s.en}</p>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-6 rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-xs leading-relaxed text-gray-400">
+            {ar
+              ? 'ملاحظة: ملف APK موقّع بمفتاح تصحيح (debug) — آمن للتثبيت، لكن قد يعرض المتجر تحذير أمان عامًا.'
+              : 'Note: the APK is debug-signed — safe to install, but the store may show a generic security warning.'}
+          </p>
+        </div>
+      </section>
+
       {/* footer */}
       <footer className="relative z-10 border-t border-white/5 py-10 text-center">
         <p className="text-sm text-gray-500">
