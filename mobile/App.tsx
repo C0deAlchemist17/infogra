@@ -4,6 +4,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
 import { StatusBar } from 'expo-status-bar'
 import { Text } from 'react-native'
+import { Feather } from '@expo/vector-icons'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { LocaleProvider, useI18n } from './src/i18n'
 import { CartProvider, useCart } from './src/cart'
@@ -15,11 +16,19 @@ import CartScreen from './src/screens/CartScreen'
 import AssistantScreen from './src/screens/AssistantScreen'
 import PcBuilderScreen from './src/screens/PcBuilderScreen'
 import MoreScreen from './src/screens/MoreScreen'
+import MaintenanceScreen from './src/screens/MaintenanceScreen'
 
 const Tab = createBottomTabNavigator()
 const Stack = createNativeStackNavigator()
 
-const TAB_ICONS: Record<string, string> = { Home: '🏠', StoreTab: '🛍️', Assistant: '🤖', BuildPC: '🖥️', More: '☰' }
+const TAB_ICONS = {
+  Home: 'home',
+  StoreTab: 'shopping-bag',
+  Maintenance: 'tool',
+  Assistant: 'message-circle',
+  BuildPC: 'cpu',
+  More: 'grid',
+} as const
 
 function Tabs() {
   const { t } = useI18n()
@@ -27,18 +36,19 @@ function Tabs() {
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
-        tabBarStyle: { backgroundColor: colors.card, borderTopColor: colors.border, height: 62, paddingBottom: 8, paddingTop: 6 },
+        tabBarStyle: { backgroundColor: colors.card, borderTopColor: colors.border, borderTopWidth: 1, height: 72, paddingBottom: 8, paddingTop: 8, elevation: 0 },
         tabBarActiveTintColor: colors.primaryLight,
-        tabBarInactiveTintColor: colors.textDim,
-        tabBarIcon: ({ focused }) => <Text style={{ fontSize: 20, opacity: focused ? 1 : 0.5 }}>{TAB_ICONS[route.name]}</Text>,
+        tabBarInactiveTintColor: colors.textMuted,
+        tabBarIcon: ({ focused, color }) => <Feather name={TAB_ICONS[route.name as keyof typeof TAB_ICONS]} size={18} color={color} style={{ opacity: focused ? 1 : 0.82 }} />,
         tabBarLabel: ({ focused }) => {
-          const labels: Record<string, string> = { Home: t('home'), StoreTab: t('store'), Assistant: t('assistant'), BuildPC: t('buildPC'), More: t('more') }
-          return <Text style={{ fontSize: 10, color: focused ? colors.primaryLight : colors.textDim, fontWeight: focused ? '800' : '400' }}>{labels[route.name] || route.name}</Text>
+          const labels: Record<string, string> = { Home: t('home'), StoreTab: t('store'), Maintenance: t('maintenance'), Assistant: t('assistant'), BuildPC: t('buildPC'), More: t('more') }
+          return <Text numberOfLines={1} style={{ fontSize: 9, color: focused ? colors.primaryLight : colors.textMuted, fontWeight: focused ? '700' : '500', maxWidth: 64 }}>{labels[route.name] || route.name}</Text>
         },
       })}
     >
       <Tab.Screen name="Home" component={HomeScreen} />
       <Tab.Screen name="StoreTab" component={StoreScreen} />
+      <Tab.Screen name="Maintenance" component={MaintenanceScreen} />
       <Tab.Screen name="Assistant" component={AssistantScreen} />
       <Tab.Screen name="BuildPC" component={PcBuilderScreen} />
       <Tab.Screen name="More" component={MoreScreen} />

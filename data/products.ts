@@ -4,27 +4,30 @@ import { Product, Category, Brand } from '@/types/store'
 export const products: Product[] = []
 
 export const categories: Category[] = [
-  { id: 'laptops', name: 'Laptops', slug: 'laptops', icon: '💻', subcategories: ["Gaming","Business"], productCount: 256 , nameAr: 'لابتوبات' },
-  { id: 'monitors', name: 'Monitors', slug: 'monitors', icon: '🖥️', subcategories: ["Gaming","Professional"], productCount: 150 , nameAr: 'شاشات' },
-  { id: 'graphics-cards', name: 'Graphics-cards', slug: 'graphics-cards', icon: '🎮', subcategories: ["AMD","NVIDIA"], productCount: 217 , nameAr: 'كروت شاشة' },
-  { id: 'ram', name: 'Ram', slug: 'ram', icon: '💾', subcategories: ["DDR5","DDR4"], productCount: 141 , nameAr: 'رامات' },
-  { id: 'storage', name: 'Storage', slug: 'storage', icon: '💿', subcategories: ["SSD","NVMe","HDD"], productCount: 280 , nameAr: 'تخزين' },
+  { id: 'laptops', name: 'Laptops', slug: 'laptops', icon: '💻', subcategories: ["Gaming","Business"], productCount: 563, nameAr: 'لابتوبات' },
+  { id: 'monitors', name: 'Monitors', slug: 'monitors', icon: '🖥️', subcategories: ["Gaming","Professional"], productCount: 321, nameAr: 'شاشات' },
+  { id: 'graphics-cards', name: 'Graphics-cards', slug: 'graphics-cards', icon: '🎮', subcategories: ["AMD","NVIDIA"], productCount: 119, nameAr: 'كروت شاشة' },
+  { id: 'ram', name: 'Ram', slug: 'ram', icon: '💾', subcategories: ["DDR5","DDR4"], productCount: 170, nameAr: 'رامات' },
+  { id: 'storage', name: 'Storage', slug: 'storage', icon: '💿', subcategories: ["SSD","NVMe","HDD"], productCount: 319, nameAr: 'تخزين' },
 
-  { id: 'accessories', name: 'Accessories', slug: 'accessories', icon: '🎁', subcategories: ["Cables & Adapters","Mobile","Cables"], productCount: 3303 , nameAr: 'إكسسوارات' },
-  { id: 'power-supplies', name: 'Power-supplies', slug: 'power-supplies', icon: '🔌', subcategories: ["850W","750W","650W","1000W+"], productCount: 60 , nameAr: 'باور سبلاي' },
-  { id: 'cases', name: 'Cases', slug: 'cases', icon: '📦', subcategories: ["ATX"], productCount: 90 , nameAr: 'كيسات' },
-  { id: 'keyboards', name: 'Keyboards', slug: 'keyboards', icon: '⌨️', subcategories: ["Gaming"], productCount: 255 , nameAr: 'كيبورد' },
-  { id: 'mice', name: 'Mice', slug: 'mice', icon: '🖱️', subcategories: ["Gaming","Wireless"], productCount: 167 , nameAr: 'ماوس' },
-  { id: 'headsets', name: 'Headsets', slug: 'headsets', icon: '🎧', subcategories: ["Gaming"], productCount: 394 , nameAr: 'سماعات' },
-  { id: 'speakers', name: 'Speakers', slug: 'speakers', icon: '🔊', subcategories: ["Portable","Bluetooth","Multimedia"], productCount: 207 , nameAr: 'مكبرات صوت' },
-  { id: 'routers-networking', name: 'Routers-networking', slug: 'routers-networking', icon: '📡', subcategories: ["Gaming","WiFi 6"], productCount: 81 , nameAr: 'شبكات' },
-  { id: 'printers', name: 'Printers', slug: 'printers', icon: '🖨️', subcategories: ["Laser"], productCount: 91 , nameAr: 'طابعات' },
-  { id: 'motherboards', name: 'Motherboards', slug: 'motherboards', icon: '🔧', subcategories: ["AMD","Intel"], productCount: 158 , nameAr: 'ماذربورد' },
-  { id: 'processors', name: 'Processors', slug: 'processors', icon: '⚡', subcategories: ["AMD","Intel"], productCount: 75 , nameAr: 'معالجات' },
-  { id: 'desktops', name: 'Desktops', slug: 'desktops', icon: '🖥️', subcategories: ["Gaming"], productCount: 169 , nameAr: 'كمبيوتر مكتبي' },
-  { id: 'phones', name: 'Phones & Tablets', slug: 'phones', icon: '📱', subcategories: ["Smartphones","Tablets"], productCount: 55 , nameAr: 'موبايلات وتابلت' },
-  { id: 'security-systems', name: 'Security & Surveillance', slug: 'security-systems', icon: '🔒', subcategories: ["Surveillance Cameras","DVR","NVR","Camera Power Supplies","Camera Cables","Video Connectors & Baluns","Surveillance Storage","Camera Mounts & Accessories","Security Accessories"], productCount: 240 , nameAr: 'أنظمة المراقبة والأمان' },
-  { id: 'home-appliances', name: 'Home Appliances', slug: 'home-appliances', icon: '🏠', subcategories: ["Kitchen","Laundry","Cooling & Air"], productCount: 367 , nameAr: 'أجهزة منزلية' }
+  { id: 'accessories', name: 'Accessories', slug: 'accessories', icon: '🎁', subcategories: ["Cables & Adapters","Mobile","Cables"], productCount: 2065, nameAr: 'إكسسوارات' },
+  { id: 'power-supplies', name: 'Power-supplies', slug: 'power-supplies', icon: '🔌', subcategories: ["850W","750W","650W","1000W+"], productCount: 117, nameAr: 'باور سبلاي' },
+  { id: 'cases', name: 'Cases', slug: 'cases', icon: '📦', subcategories: ["ATX"], productCount: 108, nameAr: 'كيسات' },
+  { id: 'keyboards', name: 'Keyboards', slug: 'keyboards', icon: '⌨️', subcategories: ["Gaming"], productCount: 236, nameAr: 'كيبورد' },
+  { id: 'mice', name: 'Mice', slug: 'mice', icon: '🖱️', subcategories: ["Gaming","Wireless"], productCount: 227, nameAr: 'ماوس' },
+  { id: 'headsets', name: 'Headsets', slug: 'headsets', icon: '🎧', subcategories: ["Gaming"], productCount: 443, nameAr: 'سماعات' },
+  { id: 'speakers', name: 'Speakers', slug: 'speakers', icon: '🔊', subcategories: ["Portable","Bluetooth","Multimedia"], productCount: 309, nameAr: 'مكبرات صوت' },
+  { id: 'routers-networking', name: 'Routers-networking', slug: 'routers-networking', icon: '📡', subcategories: ["Gaming","WiFi 6"], productCount: 271, nameAr: 'شبكات' },
+  { id: 'printers', name: 'Printers', slug: 'printers', icon: '🖨️', subcategories: ["Laser"], productCount: 152, nameAr: 'طابعات' },
+  { id: 'motherboards', name: 'Motherboards', slug: 'motherboards', icon: '🔧', subcategories: ["AMD","Intel"], productCount: 37, nameAr: 'ماذربورد' },
+  { id: 'processors', name: 'Processors', slug: 'processors', icon: '⚡', subcategories: ["AMD","Intel"], productCount: 96, nameAr: 'معالجات' },
+  { id: 'desktops', name: 'Desktops', slug: 'desktops', icon: '🖥️', subcategories: ["Gaming"], productCount: 88, nameAr: 'كمبيوتر مكتبي' },
+  { id: 'phones', name: 'Phones & Tablets', slug: 'phones', icon: '📱', subcategories: ["Smartphones","Tablets"], productCount: 288, nameAr: 'موبايلات وتابلت' },
+  { id: 'security-systems', name: 'Security & Surveillance', slug: 'security-systems', icon: '🔒', subcategories: ["Surveillance Cameras","DVR","NVR","Camera Power Supplies","Camera Cables","Video Connectors & Baluns","Surveillance Storage","Camera Mounts & Accessories","Security Accessories"], productCount: 279, nameAr: 'أنظمة المراقبة والأمان' },
+  { id: 'home-appliances', name: 'Home Appliances', slug: 'home-appliances', icon: '🏠', subcategories: ["Kitchen","Laundry","Cooling & Air"], productCount: 783, nameAr: 'أجهزة منزلية' },
+  { id: 'cooling', name: 'Cooling', slug: 'cooling', icon: '❄️', subcategories: [], productCount: 109, nameAr: 'تبريد' },
+  { id: 'spare-parts', name: 'Spare Parts', slug: 'spare-parts', icon: '🧩', subcategories: [], productCount: 18, nameAr: 'قطع غيار' },
+  { id: 'software', name: 'Software', slug: 'software', icon: '💿', subcategories: [], productCount: 6, nameAr: 'برامج' }
 ]
 
 export const brands: Brand[] = [

@@ -64,7 +64,9 @@ const FAQ = () => {
                     className={`w-full flex items-center justify-between p-8 ${isRTL ? 'text-right' : 'text-left'}`}
                     aria-expanded={openIndex === index}
                   >
-                    <span className="text-body font-semibold text-text-primary pr-8">{faq.q}</span>
+                    <span className={cn('text-body font-semibold text-text-primary', isRTL ? 'pl-8 text-right' : 'pr-8 text-left')}>
+                      {isRTL ? faq.qAr : faq.q}
+                    </span>
                     <ChevronDown className={cn('w-5 h-5 text-accent-primary shrink-0 transition-transform duration-300', openIndex === index && 'rotate-180')} />
                   </button>
                   <motion.div
@@ -73,7 +75,9 @@ const FAQ = () => {
                     transition={{ duration: 0.3, ease: [0.25, 0.1, 0.25, 1] }}
                     className="overflow-hidden"
                   >
-                    <div className="px-8 pb-8 text-body text-text-secondary leading-relaxed">{faq.a}</div>
+                    <div dir={isRTL ? 'rtl' : 'ltr'} className={`px-8 pb-8 text-body text-text-secondary leading-relaxed ${isRTL ? 'text-right' : 'text-left'}`}>
+                      {isRTL ? faq.aAr : faq.a}
+                    </div>
                   </motion.div>
                 </CardContent>
               </Card>

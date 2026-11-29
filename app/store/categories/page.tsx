@@ -78,7 +78,7 @@ const Categories = () => {
   const allCategories = visibleCategories
 
   return (
-    <div className="min-h-screen bg-background-primary">
+    <div className="min-h-screen overflow-x-clip bg-background-primary">
       {/* Hero Section with Three.js */}
       <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
         <div className="absolute inset-0">
@@ -126,7 +126,7 @@ const Categories = () => {
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.5, duration: 0.8, ease: 'easeOut' }}
-            className="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-5xl mx-auto"
+            className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-4 gap-8 max-w-5xl mx-auto"
           >
             {[
               { icon: Grid3x3, label: ar ? 'الفئات' : 'Categories', value: String(Object.keys(realCounts).length || '17') },
@@ -167,7 +167,7 @@ const Categories = () => {
             </p>
           </motion.div>
 
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
+          <div className="grid grid-cols-1 min-[400px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 md:gap-8">
             {featuredCategories.map((category, index) => (
               <motion.div
                 key={category.id}
@@ -180,7 +180,7 @@ const Categories = () => {
                 className="cursor-pointer"
               >
                 <Card className="glass border-border-subtle hover:border-accent-primary/50 transition-all duration-500 hover:-translate-y-2 hover:shadow-glow group h-full">
-                  <CardContent className="p-8">
+                  <CardContent className="p-4 sm:p-8">
                     <div className="flex items-start justify-between mb-6">
                       <div className="w-16 h-16 rounded-xl bg-accent-primary/20 flex items-center justify-center text-3xl group-hover:scale-110 transition-transform duration-300">
                         {category.icon}
@@ -230,7 +230,7 @@ const Categories = () => {
                   className="cursor-pointer"
                 >
                   <Card className="glass border-border-subtle hover:border-accent-primary/50 transition-all duration-500 hover:-translate-y-2 hover:shadow-glow group h-full">
-                    <CardContent className="p-8">
+                    <CardContent className="p-4 sm:p-8">
                       <div className="flex items-start justify-between mb-6">
                         <div className="w-14 h-14 rounded-xl bg-accent-primary/20 flex items-center justify-center text-2xl group-hover:scale-110 transition-transform duration-300">
                           {category.icon}
@@ -277,11 +277,11 @@ const Categories = () => {
                   <p className="text-body-lg md:text-h4 lg:text-h3 mb-12 opacity-90 leading-relaxed">
                     {ar ? 'تواصل مع فريقنا وسنساعدك في إيجاد المنتج المناسب لاحتياجاتك' : "Contact our team and we'll help you find the perfect product for your needs"}
                   </p>
-                  <div className="flex flex-col sm:flex-row gap-6 justify-center">
+                  <div className="flex flex-col items-center justify-center gap-6 sm:flex-row">
                     <Button
                       size="xl"
                       variant="outline"
-                      className="border-2 border-white text-white hover:bg-white hover:text-accent-primary group"
+                      className="group w-full max-w-[296px] whitespace-normal border-2 border-white px-4 text-white hover:bg-white hover:text-accent-primary sm:px-16"
                       onMouseEnter={addHoverEffect}
                       onMouseLeave={removeHoverEffect}
                       onClick={() => router.push('/#contact')}
@@ -291,7 +291,7 @@ const Categories = () => {
                     </Button>
                     <Button
                       size="xl"
-                      className="bg-white text-accent-primary hover:bg-background-tertiary"
+                      className="w-full max-w-[296px] whitespace-normal bg-white px-4 text-accent-primary hover:bg-background-tertiary sm:px-16"
                       onMouseEnter={addHoverEffect}
                       onMouseLeave={removeHoverEffect}
                       onClick={() => router.push('/store')}

@@ -19,6 +19,7 @@ const StudioHeader = () => {
   const [isScrolled, setIsScrolled] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [isMegaMenuOpen, setIsMegaMenuOpen] = useState(false)
+  const [navSearch, setNavSearch] = useState('')
   const pathname = usePathname()
   const router = useRouter()
   const { cursorRef, addHoverEffect, removeHoverEffect } = useCustomCursor()
@@ -33,7 +34,6 @@ const StudioHeader = () => {
       'Services': 'nav.services',
       'Work': 'nav.work',
       'About': 'nav.about',
-      'Blog': 'nav.blog',
       'Contact': 'nav.contact',
       'Search': 'nav.search',
       'Build PC': 'nav.buildpc',
@@ -100,7 +100,7 @@ const StudioHeader = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-background-primary/95 backdrop-blur-xl z-50 lg:hidden"
+            className="fixed inset-0 bg-background-primary/95 backdrop-blur-xl z-50 xl:hidden"
             onClick={() => setIsMobileMenuOpen(false)}
           >
             <motion.div
@@ -157,9 +157,9 @@ const StudioHeader = () => {
       <AnimatePresence>
         {isMegaMenuOpen && (
           <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }}
-            className="fixed top-12 left-0 right-0 z-40 hidden lg:block">
+            className="fixed inset-x-0 top-12 z-40 hidden xl:block">
             <div className="glass-strong border-t border-border-subtle shadow-large">
-              <div className="container mx-auto px-4 py-4">
+              <div className="w-full px-4 py-4 sm:px-6 xl:px-10 2xl:px-16">
                 <div className="grid grid-cols-3 gap-4">
                   {mainNavigation.find(n => n.hasDropdown)?.children?.map((service, index) => (
                     <motion.div key={service.name} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.05 }}>
@@ -178,25 +178,25 @@ const StudioHeader = () => {
       </AnimatePresence>
 
       <motion.header
-        className={cn('fixed top-0 left-0 right-0 z-30 hidden lg:block transition-all duration-400', isScrolled ? 'glass py-2.5' : 'bg-transparent py-3.5')}
+        className={cn('fixed inset-x-0 top-0 z-30 hidden xl:block transition-all duration-400', isScrolled ? 'glass py-2.5' : 'bg-transparent py-3.5')}
         initial={{ y: -100 }} animate={{ y: 0 }} transition={{ type: 'spring', damping: 30, stiffness: 200 }}
         role="banner"
       >
-        <div className="container mx-auto px-6 md:px-8">
+        <div className="mx-auto w-full px-3 sm:px-5 xl:px-10 2xl:px-16">
           <div className="flex items-center justify-between">
             <Link href="/" className="text-h1 font-bold gradient-text" aria-label="INFOGRA Home">INFOGRA</Link>
 
-            <nav className="hidden lg:flex items-center gap-5" aria-label="Main navigation">
+            <nav className="hidden min-w-0 flex-1 items-center justify-center gap-0 xl:flex 2xl:gap-1" aria-label="Main navigation">
               {mainNavigation.map((item) => (
                 <div key={item.name} className="relative"
                   onMouseEnter={() => item.hasDropdown && setIsMegaMenuOpen(true)}
                   onMouseLeave={() => item.hasDropdown && setIsMegaMenuOpen(false)}>
                   {item.href.startsWith('#') ? (
                     <button onClick={() => handleHashNav(item.href)} onMouseEnter={addHoverEffect} onMouseLeave={removeHoverEffect}
-                      className="px-3 py-1.5 text-body text-text-secondary hover:text-text-primary transition-colors">{navLabel(item.name)}</button>
+                      className="px-1.5 py-1.5 text-body text-text-secondary hover:text-text-primary transition-colors 2xl:px-2">{navLabel(item.name)}</button>
                   ) : (
                     <Link href={item.href} onMouseEnter={addHoverEffect} onMouseLeave={removeHoverEffect}
-                      className={cn('relative px-3 py-1.5 transition-colors inline-flex items-center gap-0.5',
+                      className={cn('relative px-1.5 py-1.5 transition-colors inline-flex items-center gap-0.5 2xl:px-2',
                         isActive(item.href) ? 'text-accent-primary' : 'text-text-secondary hover:text-text-primary')}>
                       {item.name === 'Store' && <ShoppingBag className="w-4 h-4" />}
                       {navLabel(item.name)}
@@ -206,7 +206,7 @@ const StudioHeader = () => {
                   )}
                 </div>
               ))}
-              <Link href="/store/wishlist" className="relative px-3 py-1.5" onMouseEnter={addHoverEffect} onMouseLeave={removeHoverEffect}>
+              <Link href="/store/wishlist" className="relative px-1.5 py-1.5" onMouseEnter={addHoverEffect} onMouseLeave={removeHoverEffect}>
                 <Heart className="w-4 h-4 text-text-secondary hover:text-text-primary" />
                 {wishlistCount > 0 && (
                   <span className="absolute -top-1 -right-1 bg-accent-primary text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
@@ -214,7 +214,7 @@ const StudioHeader = () => {
                   </span>
                 )}
               </Link>
-              <Link href="/store/cart" className="relative px-3 py-1.5" onMouseEnter={addHoverEffect} onMouseLeave={removeHoverEffect}>
+              <Link href="/store/cart" className="relative px-1.5 py-1.5" onMouseEnter={addHoverEffect} onMouseLeave={removeHoverEffect}>
                 <ShoppingBag className="w-4 h-4 text-text-secondary hover:text-text-primary" />
                 {totalItems > 0 && (
                   <span className="absolute -top-1 -right-1 bg-accent-primary text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
@@ -224,7 +224,7 @@ const StudioHeader = () => {
               </Link>
             </nav>
 
-            <div className="hidden lg:flex items-center gap-2">
+            <div className="hidden shrink-0 items-center gap-1 xl:flex 2xl:gap-2">
               {/* Language Switcher Button */}
               <motion.button
                 onClick={toggleLocale}
@@ -245,18 +245,38 @@ const StudioHeader = () => {
                 />
               </motion.button>
 
-              <Button asChild variant="ghost" size="icon" className="h-9 w-9" aria-label={locale === 'en' ? 'Search' : 'بحث'}>
-                <Link href="/search"><Search className="w-5 h-5" /></Link>
-              </Button>
-              <Button asChild variant="outline" size="sm" className="border-accent-primary text-accent-primary text-body-sm px-4 py-2">
+              <form
+                role="search"
+                aria-label={locale === 'en' ? 'Search products' : 'البحث عن المنتجات'}
+                onSubmit={(event) => {
+                  event.preventDefault()
+                  const query = navSearch.trim()
+                  if (query) {
+                    setNavSearch('')
+                    router.push(`/store?search=${encodeURIComponent(query)}`)
+                  }
+                }}
+                className="flex h-9 w-28 items-center gap-2 rounded-lg border border-border-subtle bg-background-primary/50 px-2.5 focus-within:border-accent-primary/60 2xl:w-44"
+              >
+                <Search className="h-4 w-4 shrink-0 text-text-tertiary" aria-hidden="true" />
+                <input
+                  type="search"
+                  value={navSearch}
+                  onChange={(event) => setNavSearch(event.target.value)}
+                  placeholder={locale === 'en' ? 'Search products' : 'ابحث عن المنتجات'}
+                  aria-label={locale === 'en' ? 'Search products' : 'البحث عن المنتجات'}
+                  className="min-w-0 flex-1 bg-transparent text-xs text-text-primary outline-none placeholder:text-text-tertiary"
+                />
+              </form>
+              <Button asChild variant="outline" size="sm" className="border-accent-primary text-accent-primary text-body-sm px-2 py-2 2xl:px-4">
                 <a href={`tel:${siteConfig.phone.replace(/\s/g, '')}`}><Phone className="w-4 h-4 ltr:mr-2 rtl:ml-2" /><span className="hidden xl:inline">{siteConfig.phone}</span><span className="xl:hidden">{locale === 'en' ? 'Call' : 'اتصل'}</span></a>
               </Button>
-              <Button asChild size="sm" variant="premium" className="text-body-sm px-4 py-2">
+              <Button asChild size="sm" variant="premium" className="text-body-sm px-2 py-2 2xl:px-4">
                 <Link href="/contact">{locale === 'en' ? 'Get Started' : 'ابدأ مشروعك'} <ArrowRight className={`w-4 h-4 ${isRTL ? 'mr-1.5 rotate-180' : 'ml-1.5'}`} /></Link>
               </Button>
             </div>
 
-            <button onClick={() => setIsMobileMenuOpen(true)} className="lg:hidden p-1.5 rounded-lg text-text-primary hover:bg-background-tertiary" aria-label="Open menu">
+            <button onClick={() => setIsMobileMenuOpen(true)} className="xl:hidden p-1.5 rounded-lg text-text-primary hover:bg-background-tertiary" aria-label="Open menu">
               <Menu className="w-4 h-4" />
             </button>
           </div>

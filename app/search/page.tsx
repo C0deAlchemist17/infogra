@@ -11,7 +11,6 @@ const staticPages = [
   { title: 'Services', href: '/services', description: 'Web development, design, AI, and more' },
   { title: 'Projects', href: '/projects', description: 'View our portfolio of work' },
   { title: 'Store', href: '/store', description: 'Premium technology products' },
-  { title: 'Blog', href: '/blog', description: 'Latest insights and articles' },
   { title: 'Contact', href: '/contact', description: 'Get in touch with our team' },
   { title: 'FAQ', href: '/faq', description: 'Frequently asked questions' },
   { title: 'PC Builder', href: '/store/pc-builder', description: 'Build your custom PC' },

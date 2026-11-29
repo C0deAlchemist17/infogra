@@ -4,6 +4,7 @@ import { createContext, useContext, useState, useEffect, useCallback, ReactNode 
 import { usePathname } from 'next/navigation'
 import { Message, UserPreferences, PageType } from '@/types/ai-assistant'
 import { generateResponse, getPageType } from '@/lib/ai/conversation-service'
+import { isCatalogShoppingQuery } from '@/lib/ai/shopping-categories'
 
 interface ShoppingContext {
   category?: string
@@ -118,7 +119,6 @@ function extractInterests(content: string): string[] {
 }
 
 // Follow-up detection: short constraint refinements while a shopping context is active
-const SHOPPING_KEYWORDS = /laptop|monitor|شاشة|شاشه|مونيتور|لابتوب|لاب توب|كارت شاشة|كرت شاشة|gpu|processor|معالج|بروسسور|رام|ram|mouse|ماوس|keyboard|كيبورد|ssd|hdd|router|راوتر|سماعة|سماعات|هيدست|طابعة|printer|كارت|جرافيك|رقية|رقيه|مذربورد|ماذربورد|motherboard|desktop|ديسكتوب|pc|cases?|كيس|storage|هارد|استوريج|power supply|باور|ايرفونز|headset|earbuds|webcam|كاميرا/i
 const FOLLOW_UP_PATTERN = /(\d|hz|هرتز|جيجا|gb|tb|بوصة|انش|"|ddr|rtx|gtx|rx|intel|amd|nvidia|hp|dell|lenovo|msi|asus|samsung|lg|aoc|am4|am5|lga|سوكيت|مقاس|سرعة|تحديث|دقة|الوان|لون|new|used|مستعمل|جديد|ارخص|أغلى|اغلى|زود|زوّد|زودها|قلل|نقص|كده|كدا|برضه|برضو|كمان|بدل|غير|شيل|امسح|clear|show|اعرض|وريني|هات|جيب|لسه|فقط|only|instead|cheaper|expensive|bigger|smaller|faster|slower|cheapest|best|worst|more|less|higher|lower|upgrade|downgrade)/i
 const CLEAR_PATTERN = /(شيل|امسح|clear|reset|بدون فلتر|show all|كل المنتجات|وريني كل|كل حاجه|ازاي|إزاي|كيف)/i
 
@@ -156,6 +156,7 @@ function interpretedToContext(interpreted: any, previous: ShoppingContext | null
   const cleanSpecs = Object.fromEntries(Object.entries(specs).filter(([, v]) => v !== undefined && v !== null && v !== ''))
   const cleared: string[] = interpreted?.cleared || []
   const clearedSet = new Set(cleared)
+  const clearAllExceptCategory = clearedSet.has('allExceptCategory')
   const hasAny = interpreted?.category || interpreted?.brand || interpreted?.budget || interpreted?.minPrice || Object.keys(cleanSpecs).length > 0 || interpreted?.gaming || interpreted?.cheapest || interpreted?.best || cleared.length > 0
   if (!hasAny) return previous || defaultShoppingContext
   const specCleared: Record<string, boolean> = {
@@ -174,15 +175,15 @@ function interpretedToContext(interpreted: any, previous: ShoppingContext | null
   for (const [k, flag] of Object.entries(specCleared)) if (flag) delete (mergedSpecs as any)[k]
   return {
     category: clearedSet.has('all') ? undefined : (interpreted.category ?? previous?.category),
-    brand: clearedSet.has('all') ? undefined : (interpreted.brand ?? previous?.brand),
-    budget: clearedSet.has('all') || clearedSet.has('budget') ? undefined : (interpreted.budget ?? previous?.budget),
-    minPrice: clearedSet.has('all') || clearedSet.has('budget') ? undefined : (interpreted.minPrice ?? previous?.minPrice),
-    specs: clearedSet.has('all') ? {} : mergedSpecs,
-    gaming: clearedSet.has('all') ? undefined : (interpreted.gaming ?? previous?.gaming),
-    cheapest: clearedSet.has('all') ? undefined : (interpreted.cheapest ?? previous?.cheapest),
-    best: clearedSet.has('all') ? undefined : (interpreted.best ?? previous?.best),
-    terms: clearedSet.has('all') ? undefined : (interpreted.terms?.length ? interpreted.terms : previous?.terms),
-    lastProductIds: clearedSet.has('all') ? undefined : previous?.lastProductIds,
+    brand: clearedSet.has('all') || clearAllExceptCategory ? undefined : (interpreted.brand ?? previous?.brand),
+    budget: clearedSet.has('all') || clearAllExceptCategory || clearedSet.has('budget') ? undefined : (interpreted.budget ?? previous?.budget),
+    minPrice: clearedSet.has('all') || clearAllExceptCategory || clearedSet.has('budget') ? undefined : (interpreted.minPrice ?? previous?.minPrice),
+    specs: clearedSet.has('all') || clearAllExceptCategory ? {} : mergedSpecs,
+    gaming: clearedSet.has('all') || clearAllExceptCategory ? undefined : (interpreted.gaming ?? previous?.gaming),
+    cheapest: clearedSet.has('all') || clearAllExceptCategory ? undefined : (interpreted.cheapest ?? previous?.cheapest),
+    best: clearedSet.has('all') || clearAllExceptCategory ? undefined : (interpreted.best ?? previous?.best),
+    terms: clearedSet.has('all') || clearAllExceptCategory ? interpreted.terms : (interpreted.terms?.length ? interpreted.terms : previous?.terms),
+    lastProductIds: clearedSet.has('all') || clearAllExceptCategory ? undefined : previous?.lastProductIds,
   }
 }
 
@@ -281,7 +282,6 @@ export function AIAssistantProvider({ children }: { children: ReactNode }) {
       contact: ['ارسال رسالة', 'واتساب', 'احجز استشارة', 'موقع المكتب'],
       faq: ['تواصل مع الدعم', 'عرض الخدمات', 'تجميعة كمبيوتر', 'المتجر'],
       about: ['فريقنا', 'الخدمات', 'الأعمال', 'تواصل معنا'],
-      blog: ['أحدث المقالات', 'اشترك', 'تواصل معنا', 'الخدمات'],
       other: ['الرئيسية', 'المتجر', 'الخدمات', 'تواصل معنا'],
     }
     setSuggestions(pageSuggestions[pageType] || pageSuggestions.other)
@@ -332,7 +332,7 @@ export function AIAssistantProvider({ children }: { children: ReactNode }) {
         viewedProducts: preferences.viewedProducts,
       }
 
-      const wantsShopping = SHOPPING_KEYWORDS.test(content) || isFollowUp(content, contextHasConstraints(shoppingContext))
+      const wantsShopping = isCatalogShoppingQuery(content) || isFollowUp(content, contextHasConstraints(shoppingContext))
       const wantsCompare = shoppingContext?.lastProductIds && shoppingContext.lastProductIds.length >= 2 &&
         /(قارن|compare|فرق|differences|ايه الفرق|which is better|انهي افضل)/i.test(content)
       let result: { response: string; products?: any[]; services?: any[]; navigation?: any[]; suggestions: string[] }
@@ -385,7 +385,6 @@ export function AIAssistantProvider({ children }: { children: ReactNode }) {
           }))
 
           const budgetTxt = interpreted.budget ? ` EGP ${Number(interpreted.budget).toLocaleString()}` : ''
-          const catTxt = interpreted.category ? ` ${interpreted.category}` : ''
           if (shopping.builderIntent) {
             const btxt = interpreted.budget ? ` ${detectedLang === 'ar' ? `بحدود EGP ${Number(interpreted.budget).toLocaleString()}` : `around EGP ${Number(interpreted.budget).toLocaleString()}`}` : ''
             result = {
@@ -402,11 +401,27 @@ export function AIAssistantProvider({ children }: { children: ReactNode }) {
               interpreted.specs?.ramGB ? `${interpreted.specs.ramGB}GB RAM` : '',
               interpreted.specs?.screenSize ? `${interpreted.specs.screenSize}"` : '',
             ].filter(Boolean).join(', ')
+            const categoryLabels: Record<string, { en: string; ar: string }> = {
+              phones: { en: 'phones', ar: 'الهواتف' },
+              speakers: { en: 'speakers', ar: 'مكبرات الصوت' },
+              'security-systems': { en: 'security systems', ar: 'أنظمة الأمان' },
+            }
+            const categoryName = interpreted.category
+              ? categoryLabels[interpreted.category]?.[detectedLang] || String(interpreted.category).replace(/-/g, ' ')
+              : ''
+            const totalMatches = Math.max(shopping.products.length, Number(shopping.totalMatching) || 0)
+            const browseHref = interpreted.category
+              ? `/store?category=${encodeURIComponent(interpreted.category)}`
+              : '/store'
             result = {
               response: detectedLang === 'ar'
-                ? `لقيت ${shopping.products.length} منتج متاح${catTxt ? ` في ${catTxt}` : ''}${budgetTxt ? ` بميزانية لحد${budgetTxt}` : ''}${specBits ? ` مع ${specBits}` : ''}. دي أقوى المطابقات من الكتالوج الفعلي:`
-                : `Found ${shopping.products.length} available product(s)${catTxt ? ` in ${catTxt}` : ''}${budgetTxt ? ` within${budgetTxt}` : ''}${specBits ? ` matching ${specBits}` : ''}. Here are the strongest matches from the live catalog:`,
+                ? `عرض ${shopping.products.length} من ${totalMatches} منتج متاح${categoryName ? ` في ${categoryName}` : ''}${budgetTxt ? ` بميزانية لحد${budgetTxt}` : ''}${specBits ? ` مع ${specBits}` : ''}. دي أقوى المطابقات من الكتالوج الفعلي:`
+                : `Showing ${shopping.products.length} of ${totalMatches} available match(es)${categoryName ? ` in ${categoryName}` : ''}${budgetTxt ? ` within${budgetTxt}` : ''}${specBits ? ` matching ${specBits}` : ''}. Here are the strongest matches from the live catalog:`,
               products: shopping.products,
+              navigation: [{
+                label: detectedLang === 'ar' ? `تصفح كل ${categoryName || 'المنتجات'}` : `Browse all ${categoryName || 'products'}`,
+                href: browseHref,
+              }],
               suggestions: [
                 ...(shopping.products.slice(0, 2).map((p: any) => p.name).filter(Boolean)),
                 detectedLang === 'ar' ? 'قارنهم' : 'Compare them',
@@ -422,18 +437,29 @@ export function AIAssistantProvider({ children }: { children: ReactNode }) {
               suggestions: detectedLang === 'ar' ? ['زوّد الميزانية', 'شيل شرط من الشروط', 'وريني كل المنتجات'] : ['Increase budget', 'Remove a constraint', 'Show all products'],
             }
           } else {
+            const browseHref = interpreted.category
+              ? `/store?category=${encodeURIComponent(interpreted.category)}`
+              : '/store'
             result = {
               response: detectedLang === 'ar'
                 ? 'ملقيناش منتج متاح بالمواصفات والميزانية دي حالياً. جرب تزود الميزانية، تشيل شرط معين، أو تقولي عايز إيه بديل.'
                 : 'No available product currently matches those specs and budget. Try raising the budget, removing a constraint, or ask for alternatives.',
               products: [],
+              navigation: [{ label: detectedLang === 'ar' ? 'تصفح المتجر' : 'Browse the store', href: browseHref }],
               suggestions: detectedLang === 'ar'
                 ? ['زوّد الميزانية', 'شيل الشروط', 'اعرض كل الشاشات', 'كلمني واتساب']
                 : ['Raise the budget', 'Clear constraints', 'Show all monitors', 'WhatsApp us'],
             }
           }
         } else {
-          result = await generateResponse(content, pageType, detectedLang, currentPrefs)
+          console.error('Shopping tools API request failed:', shoppingResponse.status)
+          result = {
+            response: detectedLang === 'ar'
+              ? 'مش قادر أوصل لكتالوج المتجر دلوقتي. تقدر تتصفح المنتجات مباشرة أو تحاول تاني بعد شوية.'
+              : 'I can’t reach the live store catalog right now. Browse the store directly or try again in a moment.',
+            navigation: [{ label: detectedLang === 'ar' ? 'تصفح المتجر' : 'Browse the store', href: '/store' }],
+            suggestions: detectedLang === 'ar' ? ['حاول تاني', 'تصفح المتجر'] : ['Try again', 'Browse the store'],
+          }
         }
       } else {
         result = await generateResponse(content, pageType, detectedLang, currentPrefs)

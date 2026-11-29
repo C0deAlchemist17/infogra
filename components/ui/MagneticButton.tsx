@@ -7,6 +7,7 @@ import { Button } from './button'
 interface MagneticButtonProps {
   children: React.ReactNode
   className?: string
+  buttonClassName?: string
   onClick?: () => void
   href?: string
   variant?: 'default' | 'premium' | 'outline' | 'ghost' | 'link' | 'glass'
@@ -21,6 +22,7 @@ interface MagneticButtonProps {
 const MagneticButton = ({ 
   children, 
   className = '', 
+  buttonClassName = '',
   onClick,
   href,
   variant = 'default',
@@ -93,7 +95,7 @@ const MagneticButton = ({
         variant={variant}
         size={size}
         onClick={handleClick}
-        className={`transition-transform duration-300 ease-out ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
+        className={`transition-transform duration-300 ease-out ${buttonClassName} ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
         disabled={disabled}
         type={type}
       >

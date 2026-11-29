@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "vitest run"
+    "test": "vitest run",
+    "inventory:sync": "node scripts/sync-supplier-stock.mjs",
+    "catalog:reconcile-kimo": "node scripts/reconcile-kimo-catalog.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.1",

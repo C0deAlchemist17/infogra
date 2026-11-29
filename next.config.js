@@ -9,6 +9,11 @@ const nextConfig = {
       },
       {
         protocol: 'https',
+        hostname: 'cdn.shopify.com',
+        pathname: '/s/files/**',
+      },
+      {
+        protocol: 'https',
         hostname: 'elhamdstore.com',
         pathname: '/**',
       },
@@ -67,6 +72,17 @@ const nextConfig = {
     ].join('; ')
 
     return [
+      ...(isDev
+        ? [{
+            source: '/api/:path*',
+            headers: [
+              { key: 'Access-Control-Allow-Origin', value: 'http://localhost:8081' },
+              { key: 'Access-Control-Allow-Methods', value: 'GET, POST, OPTIONS' },
+              { key: 'Access-Control-Allow-Headers', value: 'Accept, Content-Type' },
+              { key: 'Vary', value: 'Origin' },
+            ],
+          }]
+        : []),
       {
         source: '/:path*',
         headers: [

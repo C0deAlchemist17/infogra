@@ -150,6 +150,15 @@ export class JSONStorageManager {
       warnings: []
     }
 
+    if (newProducts.some(product => product.sourceMetadata?.source === 'Elhamd Store')) {
+      result.success = false
+      result.errors.push({
+        product: 'All',
+        message: 'Elhamd Store products are not imported; Kimo Store is the sole catalog source.'
+      })
+      return result
+    }
+
     try {
       // Load existing storage
       const storage = await this.loadStorage()

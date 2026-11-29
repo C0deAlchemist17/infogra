@@ -57,7 +57,6 @@ export type PageType =
   | 'contact' 
   | 'faq' 
   | 'about'
-  | 'blog'
   | 'other'
 
 export interface UserPreferences {

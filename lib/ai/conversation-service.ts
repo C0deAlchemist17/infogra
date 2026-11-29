@@ -1,5 +1,6 @@
 import { Message, PageType, UserPreferences, ProductSuggestion, ServiceSuggestion } from '@/types/ai-assistant'
 import { categories as staticCategories, brands as staticBrands } from '@/data/products'
+import { isCatalogShoppingQuery } from '@/lib/ai/shopping-categories'
 
 // Type for product from JSON storage
 interface StorageProduct {
@@ -19,11 +20,12 @@ interface StorageProduct {
 // Fetch products from JSON storage
 async function fetchProductsFromStorage(): Promise<StorageProduct[]> {
   try {
-    const response = await fetch('/api/products?storage=true&limit=100')
+    const response = await fetch('/api/products?storage=true&limit=10000')
     if (response.ok) {
       const data = await response.json()
       return data.products || []
     }
+    throw new Error(`Product catalog request failed with status ${response.status}`)
   } catch (error) {
     console.error('Failed to fetch products from storage:', error)
   }
@@ -40,9 +42,12 @@ async function getProducts(): Promise<StorageProduct[]> {
   if (cachedProducts.length > 0 && now - productsCacheTime < CACHE_DURATION) {
     return cachedProducts
   }
-  cachedProducts = await fetchProductsFromStorage()
-  productsCacheTime = now
-  return cachedProducts
+  const products = await fetchProductsFromStorage()
+  if (products.length > 0) {
+    cachedProducts = products
+    productsCacheTime = now
+  }
+  return products
 }
 
 // Language detection based on user input
@@ -60,7 +65,6 @@ export function getPageType(pathname: string): PageType {
   if (pathname.startsWith('/contact')) return 'contact'
   if (pathname.startsWith('/faq')) return 'faq'
   if (pathname.startsWith('/about')) return 'about'
-  if (pathname.startsWith('/blog')) return 'blog'
   return 'other'
 }
 
@@ -156,7 +160,7 @@ const arabicToEnglish: Record<string, string[]> = {
 // Advanced product search with multi-factor scoring
 async function searchProducts(query: string, language: 'en' | 'ar', budget?: [number, number]): Promise<ProductSuggestion[]> {
   const queryLower = query.toLowerCase()
-  const results: ProductSuggestion[] = []
+  const results: Array<{ product: StorageProduct; score: number; reason: string }> = []
 
   // Fetch products from storage
   const products = await getProducts()
@@ -174,8 +178,11 @@ async function searchProducts(query: string, language: 'en' | 'ar', budget?: [nu
   const isBudget = queryLower.includes('budget') || queryLower.includes('cheap') || queryLower.includes('رخيص') || queryLower.includes('اقتصادي')
   const isPremium = queryLower.includes('premium') || queryLower.includes('best') || queryLower.includes('top') || queryLower.includes('ممتاز') || queryLower.includes('أفضل')
   const isWork = queryLower.includes('work') || queryLower.includes('office') || queryLower.includes('business') || queryLower.includes('شغل') || queryLower.includes('عمل')
+  const searchTerms = Array.from(new Set(expandedQuery.split(/[^A-Za-z0-9\u0600-\u06FF]+/)
+    .filter((term) => term.length > 2 && !['the', 'you', 'have', 'show', 'some', 'from', 'with', 'for', 'what', 'need', 'want', 'find', 'products', 'items', 'available', 'stock'].includes(term))))
 
   for (const product of products) {
+    if (Number(product.stock) <= 0) continue
     let score = 0
     let reason = ''
     const nameLower = product.name.toLowerCase()
@@ -208,12 +215,13 @@ async function searchProducts(query: string, language: 'en' | 'ar', budget?: [nu
       reason = language === 'ar' ? 'مثالي للعمل 💼' : 'Perfect for work 💼'
     }
 
-    // Text matching with weighted scoring
-    if (nameLower.includes(expandedQuery)) score += 15
-    if (categoryLower.includes(expandedQuery)) score += 10
-    if (brandLower.includes(expandedQuery)) score += 8
-    if (descLower.includes(expandedQuery)) score += 6
-    if (featuresLower.includes(expandedQuery)) score += 5
+    // Score individual search terms so natural-language questions match products.
+    for (const term of searchTerms) {
+      if (nameLower.includes(term)) score += 12
+      else if (categoryLower.includes(term)) score += 14
+      else if (brandLower.includes(term)) score += 10
+      else if (descLower.includes(term) || featuresLower.includes(term)) score += 3
+    }
 
     // Enhanced keyword matching
     const keywords = ['gaming', 'laptop', 'pc', 'monitor', 'keyboard', 'mouse', 'gpu', 'cpu', 'ram', 'ssd', 'headset', 'router', 'printer', 'webcam', 'microphone', 'rtx', 'rx', 'intel', 'amd', 'nvidia']
@@ -233,23 +241,22 @@ async function searchProducts(query: string, language: 'en' | 'ar', budget?: [nu
     }
 
     if (score > 0) {
-      results.push({
-        id: product.id,
-        name: product.name,
-        price: product.price,
-        image: product.images[0] || '/placeholder.png',
-        slug: product.slug,
-        reason: reason || (language === 'ar' ? 'مناسب لبحثك 👍' : 'Matches your search 👍')
-      })
+      results.push({ product, score, reason: reason || (language === 'ar' ? 'مناسب لبحثك 👍' : 'Matches your search 👍') })
     }
   }
 
-  // Sort by score and return top results
-  return results.sort((a, b) => {
-    const scoreA = results.find(r => r.id === a.id) ? 1 : 0
-    const scoreB = results.find(r => r.id === b.id) ? 1 : 0
-    return scoreB - scoreA
-  }).slice(0, 5)
+  return results
+    .sort((a, b) => b.score - a.score || a.product.price - b.product.price)
+    .slice(0, 5)
+    .map(({ product, reason }) => ({
+      id: product.id,
+      name: product.name,
+      price: product.price,
+      image: product.images[0] || '/placeholder.png',
+      slug: product.slug,
+      stock: product.stock,
+      reason,
+    }))
 }
 
 // Service recommendations
@@ -330,8 +337,7 @@ export async function generateResponse(
   }
 
   // Product search with enhanced context
-  const productKeywords = ['laptop', 'pc', 'monitor', 'keyboard', 'mouse', 'gpu', 'cpu', 'gaming', 'notebook', 'جهاز', 'لابتوب', 'شاشة', 'لوحة مفاتيح', 'كرت شاشة', 'بروسسور', 'رام', 'سماعة', 'طابعة', 'روتر', 'كيس', 'مروحة', 'كيبورد', 'ماوس', 'ssd', 'هارد', 'วิดีโอ', 'วิดีโอการ์ด', 'rtx', 'rx', 'intel', 'amd', 'nvidia', 'samsung', 'dell', 'hp', 'asus', 'msi']
-  if (productKeywords.some(k => msgLower.includes(k))) {
+  if (isCatalogShoppingQuery(userMessage)) {
     const foundProducts = await searchProducts(msgLower, detectedLang, preferences.budget)
     const foundNav = getNavigation(msgLower, detectedLang)
 

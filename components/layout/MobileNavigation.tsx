@@ -49,7 +49,7 @@ export default function MobileNavigation() {
   const { totalItems } = useCart()
   const { locale, toggleLocale, isRTL } = useLanguage()
   const [menuOpen, setMenuOpen] = useState(false)
-  const [searchOpen, setSearchOpen] = useState(false)
+  const [searchFocused, setSearchFocused] = useState(false)
   const [storeCategoriesOpen, setStoreCategoriesOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<any[]>([])
@@ -60,17 +60,16 @@ export default function MobileNavigation() {
 
   useEffect(() => {
     setMenuOpen(false)
-    setSearchOpen(false)
+    setSearchFocused(false)
   }, [pathname])
 
   useEffect(() => {
-    if (!menuOpen && !searchOpen) return
+    if (!menuOpen) return
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setMenuOpen(false)
-        setSearchOpen(false)
         window.requestAnimationFrame(() => menuButtonRef.current?.focus())
       }
     }
@@ -79,19 +78,13 @@ export default function MobileNavigation() {
       document.body.style.overflow = previousOverflow
       window.removeEventListener('keydown', handleKeyDown)
     }
-  }, [menuOpen, searchOpen])
+  }, [menuOpen])
 
   useEffect(() => {
     if (menuOpen) {
       window.requestAnimationFrame(() => menuPanelRef.current?.querySelector<HTMLButtonElement>('button[aria-label]')?.focus())
     }
   }, [menuOpen])
-
-  useEffect(() => {
-    if (searchOpen) {
-      window.requestAnimationFrame(() => searchInputRef.current?.focus())
-    }
-  }, [searchOpen])
 
   useEffect(() => {
     const trimmed = query.trim()
@@ -145,11 +138,12 @@ export default function MobileNavigation() {
     localStorage.setItem('recentSearches', JSON.stringify(updated))
   }
 
-  const submitSearch = () => {
-    const trimmed = query.trim()
+  const submitSearch = (searchTerm = query) => {
+    const trimmed = searchTerm.trim()
     if (!trimmed) return
     saveRecentSearch(trimmed)
-    setSearchOpen(false)
+    setSearchFocused(false)
+    searchInputRef.current?.blur()
     router.push(`/store?search=${encodeURIComponent(trimmed)}`)
   }
 
@@ -163,7 +157,6 @@ export default function MobileNavigation() {
       Services: 'الخدمات',
       Work: 'الأعمال',
       About: 'من نحن',
-      Blog: 'المدونة',
       Contact: 'تواصل معنا',
     } as Record<string, string>)[name] || name
   }
@@ -171,29 +164,74 @@ export default function MobileNavigation() {
   const isActive = (href: string) => href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`)
 
   return (
-    <div className="lg:hidden">
+    <div className="xl:hidden">
       <header className="fixed inset-x-0 top-0 z-[70] h-16 border-b border-white/10 bg-[#020919]/95 backdrop-blur-xl" dir={isRTL ? 'rtl' : 'ltr'} role="banner">
         <div className="mx-auto flex h-full max-w-[1600px] items-center gap-2 px-3" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
-          <button
-            ref={menuButtonRef}
-            type="button"
-            onClick={() => setMenuOpen(true)}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-white hover:bg-white/10"
-            aria-label={locale === 'ar' ? 'فتح القائمة' : 'Open menu'}
-            aria-expanded={menuOpen}
-            aria-controls="mobile-navigation-drawer"
-          >
-            <Menu className="h-5 w-5" />
-          </button>
           <Link href="/" className="gradient-text shrink-0 text-[17px] font-bold" aria-label="INFOGRA Home">INFOGRA</Link>
-          <button
-            type="button"
-            onClick={() => { setMenuOpen(false); setSearchOpen(true) }}
-            className="ml-auto flex h-11 min-w-11 items-center justify-center rounded-lg border border-white/10 bg-white/5 px-3 text-gray-300 hover:border-[#1d54b8]/60"
-            aria-label={locale === 'ar' ? 'البحث' : 'Search'}
+          <form
+            role="search"
+            onSubmit={(event) => { event.preventDefault(); submitSearch() }}
+            className="relative flex h-10 min-w-0 flex-1 items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-3 text-gray-300 focus-within:border-[#1d54b8]/70"
           >
-            <Search className="h-5 w-5" />
-          </button>
+            <Search className="h-4 w-4 shrink-0 text-gray-400" aria-hidden="true" />
+            <input
+              ref={searchInputRef}
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              onFocus={() => setSearchFocused(true)}
+              onBlur={() => window.setTimeout(() => setSearchFocused(false), 150)}
+              onKeyDown={(event) => { if (event.key === 'Escape') setSearchFocused(false) }}
+              placeholder={locale === 'ar' ? 'ابحث عن المنتجات...' : 'Search products...'}
+              aria-label={locale === 'ar' ? 'ابحث عن المنتجات' : 'Search products'}
+              className="h-full min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-gray-500"
+            />
+            {searchFocused && (
+              <div className="absolute inset-x-0 top-full z-[80] mt-2 max-h-[60vh] overflow-y-auto rounded-xl border border-white/10 bg-[#081326] p-2 shadow-2xl">
+                {query.trim() ? (
+                  <>
+                    {searching && <p className="px-3 py-2 text-sm text-gray-400">{locale === 'ar' ? 'جاري البحث...' : 'Searching...'}</p>}
+                    {!searching && results.length === 0 && <p className="px-3 py-2 text-sm text-gray-400">{locale === 'ar' ? 'لا توجد نتائج مطابقة.' : 'No matching products found.'}</p>}
+                    {results.map((product) => (
+                      <Link
+                        key={product.id}
+                        href={`/store/product/${product.id}`}
+                        onClick={() => setSearchFocused(false)}
+                        className="flex min-h-14 items-center gap-3 rounded-lg px-2 py-2 hover:bg-white/5"
+                      >
+                        {product.images?.[0]
+                          ? <img src={product.images[0]} alt="" className="h-10 w-10 rounded bg-white object-contain p-1" />
+                          : <div className="h-10 w-10 rounded bg-white/5" />}
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-start text-sm text-white">{product.name}</span>
+                          <span className="block text-start text-xs text-[#77a8ed]">EGP {Number(product.price).toLocaleString()}</span>
+                        </span>
+                      </Link>
+                    ))}
+                    {!searching && results.length > 0 && (
+                      <button type="submit" className="w-full rounded-lg px-3 py-2 text-start text-sm text-[#77a8ed] hover:bg-white/5">
+                        {locale === 'ar' ? 'عرض كل النتائج' : 'View all results'}
+                      </button>
+                    )}
+                  </>
+                ) : (
+                  recentSearches.length > 0
+                    ? recentSearches.map((search) => (
+                        <button
+                          key={search}
+                          type="button"
+                          onMouseDown={(event) => event.preventDefault()}
+                          onClick={() => submitSearch(search)}
+                          className="block w-full rounded-lg px-3 py-2 text-start text-sm text-gray-300 hover:bg-white/5"
+                        >
+                          {search}
+                        </button>
+                      ))
+                    : <p className="px-3 py-2 text-sm text-gray-400">{locale === 'ar' ? 'ابحث بالاسم أو الماركة أو رمز المنتج.' : 'Search by name, brand, model, or SKU.'}</p>
+                )}
+              </div>
+            )}
+          </form>
           <Link href="/store/cart" className="relative flex h-11 w-11 items-center justify-center rounded-lg text-white hover:bg-white/10" aria-label={`${locale === 'ar' ? 'السلة' : 'Cart'}, ${totalItems} items`}>
             <ShoppingBag className="h-5 w-5" />
             {totalItems > 0 && (
@@ -281,69 +319,6 @@ export default function MobileNavigation() {
         </div>
       )}
 
-      {searchOpen && (
-        <div className="fixed inset-0 z-[100] bg-[#020919]" role="dialog" aria-modal="true" aria-label={locale === 'ar' ? 'البحث عن المنتجات' : 'Search products'} dir={isRTL ? 'rtl' : 'ltr'}>
-          <div className="flex h-16 items-center gap-2 border-b border-white/10 px-3" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
-            <button type="button" onClick={() => setSearchOpen(false)} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-white/10" aria-label={locale === 'ar' ? 'إغلاق البحث' : 'Close search'}>
-              <X className="h-5 w-5" />
-            </button>
-            <div className="relative flex-1">
-              <Search className="absolute inset-inline-start-3 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-500" />
-              <input
-                ref={searchInputRef}
-                type="search"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                onKeyDown={(event) => { if (event.key === 'Enter') submitSearch() }}
-                placeholder={locale === 'ar' ? 'ابحث عن المنتجات...' : 'Search products...'}
-                className="h-11 w-full rounded-lg border border-white/10 bg-white/5 ps-10 pe-3 text-sm text-white placeholder:text-gray-500 focus:border-[#1d54b8]"
-              />
-            </div>
-            <button type="button" onClick={submitSearch} disabled={!query.trim()} className="h-11 px-2 text-sm font-medium text-[#77a8ed] disabled:opacity-40">
-              {locale === 'ar' ? 'بحث' : 'Search'}
-            </button>
-          </div>
-          <div className="h-[calc(100%-64px)] overflow-y-auto px-4 py-4 pb-[calc(env(safe-area-inset-bottom)+16px)]">
-            {!query.trim() && recentSearches.length > 0 && (
-              <div className="mb-6">
-                <div className="flex items-center justify-between mb-3">
-                  <p className="text-sm font-medium text-gray-300">{locale === 'ar' ? 'البحث الأخير' : 'Recent Searches'}</p>
-                  <button onClick={() => { setRecentSearches([]); localStorage.removeItem('recentSearches') }} className="text-xs text-gray-500 hover:text-gray-300">
-                    {locale === 'ar' ? 'مسح' : 'Clear'}
-                  </button>
-                </div>
-                <div className="space-y-2">
-                  {recentSearches.map((search, idx) => (
-                    <button
-                      key={idx}
-                      onClick={() => { setQuery(search); saveRecentSearch(search); submitSearch() }}
-                      className="w-full text-start px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-sm text-gray-300"
-                    >
-                      {search}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-            {!query.trim() && recentSearches.length === 0 && (
-              <p className="text-sm text-gray-500">{locale === 'ar' ? 'ابحث بالاسم أو الماركة أو رمز المنتج.' : 'Search by name, brand, model, or SKU.'}</p>
-            )}
-            {searching && <p className="text-sm text-gray-400">Searching…</p>}
-            {!searching && query.trim() && results.length === 0 && <p className="text-sm text-gray-400">{locale === 'ar' ? 'لا توجد نتائج مطابقة.' : `No products found for "${query}"`}</p>}
-            {results.map((product) => (
-              <Link key={product.id} href={`/store/product/${product.id}`} onClick={() => setSearchOpen(false)} className="mb-2 flex min-h-[72px] items-center gap-3 rounded-lg border border-white/5 bg-white/[0.035] p-3">
-                {product.images?.[0] ? <img src={product.images[0]} alt="" className="h-12 w-12 rounded bg-white object-contain p-1" /> : <div className="h-12 w-12 rounded bg-white/5" />}
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm text-white">{product.name}</p>
-                  <p className="text-xs text-[#77a8ed]">{product.brand && product.brand !== 'Unknown' ? `${product.brand} · ` : ''}EGP {Number(product.price).toLocaleString()}</p>
-                </div>
-                <ChevronRight className={`h-4 w-4 shrink-0 text-gray-500 ${isRTL ? 'rotate-180' : ''}`} />
-              </Link>
-            ))}
-          </div>
-        </div>
-      )}
-
       <nav className="fixed inset-x-0 bottom-0 z-[65] border-t border-white/10 bg-[#020919]/98 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl" aria-label="Mobile quick navigation">
         <div className="grid h-16 grid-cols-5">
           {[
@@ -366,6 +341,7 @@ export default function MobileNavigation() {
             )
           })}
           <button
+            ref={menuButtonRef}
             type="button"
             onClick={() => setMenuOpen(true)}
             aria-expanded={menuOpen}

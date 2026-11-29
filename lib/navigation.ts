@@ -25,7 +25,6 @@ export const mainNavigation: NavItem[] = [
   },
   { name: 'Work', href: '/projects' },
   { name: 'About', href: '/about' },
-  { name: 'Blog', href: '/blog' },
   { name: 'Contact', href: '/contact' },
 ]
 
@@ -43,7 +42,6 @@ export const footerNavigation = {
     { name: 'Consulting', href: '/services#consulting' },
   ],
   resources: [
-    { name: 'Blog', href: '/blog' },
     { name: 'FAQ', href: '/faq' },
     { name: 'Industries', href: '/industries' },
     { name: 'Contact', href: '/contact' },

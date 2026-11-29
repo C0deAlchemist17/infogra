@@ -12,7 +12,6 @@ const staticRoutes = [
   '/portfolio',
   '/industries',
   '/team',
-  '/blog',
   '/faq',
   '/contact',
   '/search',

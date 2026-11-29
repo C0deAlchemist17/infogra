@@ -1,4 +1,4 @@
-// Script to run complete Kimo and Elhamd imports
+// Script to run the complete Kimo catalog import
 // Using native fetch (Node.js 18+)
 
 const ADMIN_API_KEY = 'infogra-admin-key-2025';
@@ -47,50 +47,7 @@ async function runImport() {
     console.error('\n❌ KIMO IMPORT ERROR:', error.message);
   }
 
-  console.log('\n' + '='.repeat(60) + '\n');
-
-  // Step 2: Run Elhamd import
-  console.log('Step 2: Starting Elhamd Store complete import...');
-  console.log('This will scan ALL pages from ALL categories with complete product details');
-  console.log('This may take several minutes depending on the catalog size...\n');
-
-  try {
-    const elhamdResponse = await fetch(`${BASE_URL}/api/full-elhamd-catalog`, {
-      method: 'GET',
-      headers: {
-        'Authorization': `Bearer ${ADMIN_API_KEY}`
-      }
-    });
-
-    const elhamdResult = await elhamdResponse.json();
-
-    if (elhamdResult.success) {
-      console.log('\n✅ ELHAMD IMPORT SUCCESSFUL');
-      console.log(`Duration: ${(elhamdResult.duration / 1000).toFixed(2)}s`);
-      console.log(`Categories scanned: ${elhamdResult.catalogStats.totalCategories}`);
-      console.log(`Products discovered: ${elhamdResult.catalogStats.productsDiscovered}`);
-      console.log(`Unique products: ${elhamdResult.catalogStats.uniqueProducts}`);
-      console.log(`Products imported: ${elhamdResult.importResults.productsImported}`);
-      console.log(`Products updated: ${elhamdResult.importResults.productsUpdated}`);
-      console.log(`Products skipped: ${elhamdResult.importResults.productsSkipped}`);
-      console.log(`Products failed: ${elhamdResult.importResults.productsFailed}`);
-      console.log('\nCategory breakdown:');
-      Object.entries(elhamdResult.categoryBreakdown).forEach(([cat, count]) => {
-        console.log(`  ${cat}: ${count}`);
-      });
-    } else {
-      console.error('\n❌ ELHAMD IMPORT FAILED');
-      console.error('Error:', elhamdResult.error);
-      if (elhamdResult.stack) {
-        console.error('Stack:', elhamdResult.stack);
-      }
-    }
-  } catch (error) {
-    console.error('\n❌ ELHAMD IMPORT ERROR:', error.message);
-  }
-
-  console.log('\n' + '='.repeat(60));
-  console.log('=== COMPLETE IMPORT PROCESS FINISHED ===\n');
+  console.log('\n=== KIMO IMPORT PROCESS FINISHED ===\n');
 }
 
 runImport().catch(console.error);

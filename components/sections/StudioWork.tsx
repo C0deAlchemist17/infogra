@@ -244,13 +244,13 @@ const StudioWork = () => {
         </motion.div>
 
         <motion.div initial={{ opacity: 0, y: 30 }} animate={hasBeenVisible ? { opacity: 1, y: 0 } : {}}
-          transition={{ delay: 1.5, duration: 1.5, ease: [0.25, 0.1, 0.25, 1] }} className="text-center">
-          <Link href="/projects">
-            <Button size="xl" variant="premium" className="group">
+          transition={{ delay: 1.5, duration: 1.5, ease: [0.25, 0.1, 0.25, 1] }} className="flex justify-center">
+          <Button asChild size="xl" variant="premium" className="group w-full max-w-[296px] whitespace-normal px-3 sm:px-16">
+            <Link href="/projects">
               {t(locale, 'cta.viewAll')}
-              <ArrowRight className={`w-5 h-5 ${isRTL ? 'mr-2 rotate-180' : 'ml-2'} group-hover:translate-x-1 transition-transform`} />
-            </Button>
-          </Link>
+              <ArrowRight className={`h-5 w-5 shrink-0 ${isRTL ? 'mr-2 rotate-180' : 'ml-2'} group-hover:translate-x-1 transition-transform`} />
+            </Link>
+          </Button>
         </motion.div>
       </div>
     </section>

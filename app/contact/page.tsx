@@ -342,7 +342,8 @@ export default function Contact() {
             </p>
             <MagneticButton
               size="xl"
-              className="bg-accent-primary text-white hover:bg-accent-secondary hover:shadow-glow"
+              className="w-full max-w-full bg-accent-primary text-white hover:bg-accent-secondary hover:shadow-glow sm:w-auto"
+              buttonClassName="w-full max-w-full whitespace-normal px-3 text-base sm:w-auto sm:px-16 sm:text-lg"
               onClick={() => {
                 const text = locale === 'ar' ? 'مرحباً INFOGRA! أود حجز مكالمة لمناقشة مشروعي.' : 'Hello INFOGRA! I would like to schedule a call to discuss my project.'
                 window.open(`https://wa.me/${siteConfig.whatsapp}?text=${encodeURIComponent(text)}`, '_blank')

@@ -3,6 +3,7 @@
     "name": "INFOGRA",
     "slug": "infogra",
     "version": "0.1.0",
+    "platforms": ["ios", "android", "web"],
     "orientation": "portrait",
     "scheme": "infogra",
     "userInterfaceStyle": "dark",

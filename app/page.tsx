@@ -6,6 +6,7 @@ import StudioWork from '@/components/sections/StudioWork'
 import Technologies from '@/components/sections/Technologies'
 import Statistics from '@/components/sections/Statistics'
 import StorePreview from '@/components/sections/StorePreview'
+import FeaturedProducts from '@/components/sections/FeaturedProducts'
 // Testimonials removed per user request
 import Process from '@/components/sections/Process'
 import WhyInfogra from '@/components/sections/WhyInfogra'
@@ -23,6 +24,7 @@ export default function Home() {
       <Technologies />
       <Statistics />
       <StorePreview />
+      <FeaturedProducts />
       {/* Testimonials removed per user request */}
       <Process />
       <WhyInfogra />

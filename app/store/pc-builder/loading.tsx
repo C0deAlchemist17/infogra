@@ -4,7 +4,7 @@ export default function PCBuilderLoading() {
       <div className="container mx-auto px-8 py-12">
         <div className="mb-8">
           <div className="h-10 w-64 skeleton rounded mb-2" />
-          <div className="h-5 w-96 skeleton rounded" />
+          <div className="h-5 w-full max-w-96 skeleton rounded" />
         </div>
         <div className="flex flex-col lg:flex-row gap-8">
           {/* Component selection skeleton */}

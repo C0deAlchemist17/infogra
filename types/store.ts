@@ -33,6 +33,9 @@ export interface Product {
     lastSeen?: string
     lastSynced?: string
     sourcePrice?: number
+    sourceOriginalPrice?: number
+    availabilityStatus?: 'in-stock' | 'out-of-stock' | 'not-listed'
+    availabilityCheckedAt?: string
   }
   // Timestamps
   createdAt?: string

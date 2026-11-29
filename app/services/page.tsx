@@ -7,12 +7,17 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Code, Smartphone, Palette, Megaphone, Brain, Cloud, Cpu, BarChart, ArrowRight, Sparkles, CheckCircle, ChevronRight, Zap, Globe } from 'lucide-react'
 import Link from 'next/link'
+import Image from 'next/image'
 import { useLanguage } from '@/providers/LanguageProvider'
 
 const services = [
   {
     icon: Code,
     id: 'web-development',
+    image: '/assets/img/work-2.png',
+    imageFit: 'cover',
+    imageAlt: 'Kareem Hafez Toolshop e-commerce website project preview',
+    imageAltAr: 'معاينة مشروع متجر كريم حافظ الإلكتروني',
     title: 'Web Development',
     titleAr: 'تطوير المواقع',
     description: 'Custom web applications built with Next.js, React, and modern technologies. Scalable, performant, and SEO-optimized.',
@@ -25,6 +30,10 @@ const services = [
   {
     icon: Smartphone,
     id: 'mobile-apps',
+    image: '/assets/img/design/275204087_5706158896067343_1428840266121100182_n.jpg',
+    imageFit: 'contain',
+    imageAlt: 'Mobile app sign-in interface design',
+    imageAltAr: 'تصميم واجهة تسجيل الدخول لتطبيق موبايل',
     title: 'Mobile Apps',
     titleAr: 'تطبيقات الموبايل',
     description: 'Native and cross-platform mobile applications for iOS and Android with seamless user experiences.',
@@ -37,6 +46,10 @@ const services = [
   {
     icon: Palette,
     id: 'ui-ux',
+    image: '/assets/img/design/UI&UX plan 01 (ps).jpg',
+    imageFit: 'contain',
+    imageAlt: 'AZ-SENCS UI/UX bootcamp and design thinking poster',
+    imageAltAr: 'ملصق معسكر AZ-SENCS لتصميم UI/UX والتفكير التصميمي',
     title: 'UI/UX Design',
     titleAr: 'تصميم UI/UX',
     description: 'User-centered design that combines aesthetics with functionality to create intuitive digital experiences.',
@@ -49,6 +62,10 @@ const services = [
   {
     icon: Megaphone,
     id: 'marketing',
+    image: '/assets/img/design/photo_2023-10-30_23-04-30.jpg',
+    imageFit: 'contain',
+    imageAlt: 'Restaurant digital campaign design example',
+    imageAltAr: 'مثال على تصميم حملة رقمية لمطعم',
     title: 'Digital Marketing',
     titleAr: 'التسويق الرقمي',
     description: 'Data-driven digital marketing strategies to grow your online presence and drive conversions.',
@@ -61,6 +78,10 @@ const services = [
   {
     icon: Brain,
     id: 'ai',
+    image: '/assets/img/design/work-4.jpg',
+    imageFit: 'cover',
+    imageAlt: 'Code Alchemist digital technology artwork',
+    imageAltAr: 'عمل فني رقمي لمشروع Code Alchemist التقني',
     title: 'AI Solutions',
     titleAr: 'حلول الذكاء الاصطناعي',
     description: 'Intelligent automation and AI-powered features to enhance your digital products and workflows.',
@@ -73,6 +94,10 @@ const services = [
   {
     icon: Cloud,
     id: 'cloud',
+    image: '/assets/img/hab en/Screenshot 2025-09-18 190357.png',
+    imageFit: 'cover',
+    imageAlt: 'HAB Constructions website project preview',
+    imageAltAr: 'معاينة مشروع موقع HAB Constructions',
     title: 'Cloud Services',
     titleAr: 'الخدمات السحابية',
     description: 'Scalable cloud infrastructure, deployment, and DevOps solutions for enterprise-grade applications.',
@@ -85,6 +110,10 @@ const services = [
   {
     icon: Globe,
     id: 'branding',
+    image: '/assets/img/design/random logo/BAKER V1.jpg',
+    imageFit: 'contain',
+    imageAlt: 'Bakery brand identity design',
+    imageAltAr: 'تصميم هوية بصرية لمخبز',
     title: 'Brand Strategy',
     titleAr: 'استراتيجية العلامة التجارية',
     description: 'Complete brand identity solutions including logos, visual guidelines, and brand strategy.',
@@ -97,6 +126,10 @@ const services = [
   {
     icon: Zap,
     id: 'consulting',
+    image: '/assets/img/alkunaizan/portfolio-details-1.jpg',
+    imageFit: 'cover',
+    imageAlt: 'Al Khunaizan law firm website project preview',
+    imageAltAr: 'معاينة مشروع موقع شركة الخنيزان للمحاماة',
     title: 'Consulting',
     titleAr: 'الاستشارات',
     description: 'Strategic technology consulting to guide your digital transformation journey.',
@@ -204,11 +237,21 @@ export default function ServicesPage() {
                 onMouseEnter={addHoverEffect}
                 onMouseLeave={removeHoverEffect}
               >
-                <Card className="h-full glass border-border-subtle hover:border-accent-primary/50 transition-all duration-500 hover:-translate-y-2 hover:shadow-glow group">
-                  <CardContent className="p-8">
-                    <div className={`w-16 h-16 bg-gradient-to-br ${service.gradient} rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-500`}>
+                <Card className="h-full overflow-hidden glass border-border-subtle hover:border-accent-primary/50 transition-all duration-500 hover:-translate-y-2 hover:shadow-glow group">
+                  <div className={`relative aspect-[16/10] overflow-hidden bg-gradient-to-br ${service.gradient}`}>
+                    <Image
+                      src={service.image}
+                      alt={ar ? service.imageAltAr : service.imageAlt}
+                      fill
+                      className={`${service.imageFit === 'contain' ? 'object-contain' : 'object-cover'} transition-transform duration-700 group-hover:scale-105`}
+                      sizes="(max-width: 767px) 85vw, (max-width: 1023px) 45vw, 22vw"
+                    />
+                    <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/5" />
+                    <div className={`absolute top-4 ${isRTL ? 'right-4' : 'left-4'} flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br ${service.gradient} shadow-lg`}>
                       <service.icon className="w-8 h-8 text-white" />
                     </div>
+                  </div>
+                  <CardContent className="p-6 sm:p-8">
                     
                     <h3 className="text-h4 font-bold text-text-primary mb-3 group-hover:text-accent-primary transition-colors">
                       {ar ? service.titleAr : service.title}

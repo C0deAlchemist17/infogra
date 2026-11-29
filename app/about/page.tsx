@@ -264,7 +264,7 @@ const About = () => {
         </section>
 
         {/* Mission & Vision */}
-        <section className="relative py-32">
+        <section className="relative overflow-x-clip py-32">
           <div className="container mx-auto px-8">
             <div className="grid md:grid-cols-2 gap-16">
               <motion.div
@@ -273,7 +273,7 @@ const About = () => {
                 transition={{ duration: 1.5, ease: [0.25, 0.1, 0.25, 1] }}
               >
                 <Card className="glass border-border-subtle shadow-glow h-full">
-                  <CardContent className="p-12">
+                  <CardContent className="p-6 sm:p-8 lg:p-12">
                     <div className="w-16 h-16 bg-accent-primary/10 rounded-2xl flex items-center justify-center mb-6">
                       <Target className="w-8 h-8 text-accent-primary" />
                     </div>
@@ -294,7 +294,7 @@ const About = () => {
                 transition={{ duration: 1.5, ease: [0.25, 0.1, 0.25, 1] }}
               >
                 <Card className="glass border-border-subtle shadow-glow h-full">
-                  <CardContent className="p-12">
+                  <CardContent className="p-6 sm:p-8 lg:p-12">
                     <div className="w-16 h-16 bg-accent-primary/10 rounded-2xl flex items-center justify-center mb-6">
                       <TrendingUp className="w-8 h-8 text-accent-primary" />
                     </div>

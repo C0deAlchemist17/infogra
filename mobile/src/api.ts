@@ -124,6 +124,26 @@ export function askAssistant(body: Record<string, any>) {
   }).then((r) => r.json())
 }
 
+export interface ContactMessage {
+  name: string
+  email: string
+  subject: string
+  message: string
+  phone?: string
+}
+
+export async function submitContactMessage(body: ContactMessage): Promise<void> {
+  const response = await fetch(`${API_BASE}/api/contact`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify(body),
+  })
+  const result = await response.json() as { success?: boolean; error?: string }
+  if (!response.ok || !result.success) {
+    throw new Error(result.error || `Contact request failed with HTTP ${response.status}.`)
+  }
+}
+
 export function formatPrice(n?: number) {
   if (n === undefined || n === null) return '—'
   return `${Number(n).toLocaleString('en-US')} ${'EGP'}`

@@ -30,7 +30,7 @@ export default function AppComingSoonPage() {
   const ar = locale === 'ar'
 
   return (
-    <div dir={ar ? 'rtl' : 'ltr'} className="min-h-screen bg-[#020919] text-white overflow-hidden">
+    <div dir={ar ? 'rtl' : 'ltr'} className="relative min-h-screen overflow-hidden bg-[#020919] text-white">
       {/* ambient glows */}
       <div className="pointer-events-none absolute inset-0">
         <div className="absolute -top-40 start-1/4 h-96 w-96 rounded-full bg-[#1d54b8]/25 blur-[120px]" />

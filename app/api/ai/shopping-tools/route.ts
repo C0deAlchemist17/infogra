@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import fs from 'node:fs'
 import path from 'node:path'
+import { detectCatalogCategory, isCategoryShowAllRequest, isGenericShowAllRequest } from '@/lib/ai/shopping-categories'
 
 const catalogText = fs.readFileSync(path.join(process.cwd(), 'data', 'storage', 'products.json'), 'utf8').replace(/^﻿/, '')
 const productData = JSON.parse(catalogText)
@@ -55,34 +56,6 @@ interface ShoppingIntent {
   best?: boolean
   buildPC?: boolean
   terms: string[]
-}
-
-const CATEGORY_TERMS: Array<[string, string[]]> = [
-  ['spare-parts', ['spare part', 'قطع غيار', 'internal keyboard', 'laptop keyboard', 'keyboard for laptop', 'laptop battery', 'laptop fan', 'laptop housing', 'hinges', 'hinge', 'touchpad', 'digitizer', 'palmrest', 'laptop flat', 'bezel', 'lcd cable', 'power board', 'dc jack', 'webcam for', 'fingerprint for', 'card reader for', 'optical drive', 'dvd rw', 'internal speaker', 'replacement part']],
-  ['monitors', ['monitor', 'شاشه', 'شاشة', 'مونيتور', 'display', 'screen']],
-  ['laptops', ['laptop', 'لاب توب', 'لابوتوب', 'notebook', 'لابتوب']],
-  ['graphics-cards', ['كارت شاشه', 'كرت شاشه', 'gpu', 'graphic', 'جرافيك', 'رقية', 'رقيه', 'كارت جرافيك', 'vga', 'rtx', 'gtx', 'rx ']],
-  ['processors', ['processor', 'cpu', 'معالج', 'بروسسور', 'بروسيسور', 'بروسيس']],
-  ['motherboards', ['motherboard', 'ماذربورد', 'مذربورد', 'موذر', 'mainboard']],
-  ['ram', ['ram', 'رام', 'ميموري', 'memory', 'ddr']],
-  ['storage', ['ssd', 'hdd', 'storage', 'هارد', 'استوريج', 'hard disk', 'disk', 'nvme', 'm.2']],
-  ['mice', ['mouse', 'ماوس']],
-  ['keyboards', ['keyboard', 'كيبورد', 'لوحه مفاتيح', 'keypad']],
-  ['headsets', ['headset', 'سماعه', 'سماعات', 'هيدست', 'هيدفون', 'earphone', 'earbuds', 'ايophones', 'ايرفونز']],
-  ['routers-networking', ['router', 'راوتر', 'شبكه', 'network', 'سويتش', 'access point', 'اكسس بوينت', 'wifi', 'واي فاي', 'ethernet']],
-  ['power-supplies', ['psu', 'power supply', 'باور', 'بور سبلاي', 'power bank', 'باور بانك']],
-  ['cases', ['case', 'كيس', 'chassis', 'برج']],
-  ['desktops', ['desktop', 'ديسكتوب', 'pc مكتبي', 'كمبيوتر مكتبي', 'all in one', 'aio']],
-  ['printers', ['printer', 'طابعه', 'طابعة', 'اسكانر', 'scanner']],
-  ['home-appliances', ['refrigerator', 'ثلاجه', 'ثلاجة', 'microwave', 'ميكروويف', 'washing machine', 'غساله', 'غسالة', 'air fryer', 'قلايه', 'قلاية', 'vacuum', 'مكنسه', 'مكنسة', 'coffee maker', 'ماكينه قهوه', 'blender', 'خلاط', 'kettle', 'غلايه', 'غلاية']],
-  ['accessories', ['accessory', 'accessories', 'اكسسوار', 'اكسسوارات', 'accessory', 'hub', 'هاب', 'usb', 'كابل', 'cable', 'stand', 'ستاند', 'adapter', 'ادابتر', 'webcam', 'كاميرا ويب', 'dock', 'card reader', 'كارت ريدر']],
-]
-
-function detectCategory(text: string): string | undefined {
-  for (const [slug, terms] of CATEGORY_TERMS) {
-    if (terms.some((t) => text.includes(t))) return slug
-  }
-  return undefined
 }
 
 const BRANDS = ['hp', 'asus', 'msi', 'dell', 'lenovo', 'amd', 'intel', 'nvidia', 'samsung', 'lg', 'aoc', 'gigabyte', 'xfx', 'evga', 'razer', 'logitech', 'corsair', 'hyperx', 'kingston', 'crucial', 'western digital', 'wd', 'seagate', 'toshiba', 'canon', 'epson', 'brother', 'tp-link', 'netgear', 'zyxel', 'd-link', 'huawei', 'zte', 'apple', 'acer', 'lenovo', 'msi', 'gigabyte', 'asrock', 'palit', 'inno3d', 'zotac', 'colorful', 'maxsun', 'biostar', 'thermaltake', 'cooler master', 'deepcool', 'lian li', 'nzxt', 'fractal', 'be quiet', 'seasonic', 'antec', 'fantech', 'machenike', 'kioxia']
@@ -251,7 +224,7 @@ function parseIntent(text: string, context?: any): ParseResult {
   const intent: ShoppingIntent = { terms: [] }
   const cleared: string[] = []
 
-  intent.category = detectCategory(t)
+  intent.category = detectCatalogCategory(t)
   intent.brand = detectBrand(t)
   intent.budget = parseBudget(t)
   const minP = parseMinPrice(t)
@@ -277,7 +250,7 @@ function parseIntent(text: string, context?: any): ParseResult {
   }
 
   // leftover meaningful terms (len>2) for text scoring
-  const stop = new Set(['عاوز', 'عايز', 'عاوزة', 'عاوزه', 'محتاج', 'محتاجة', 'محتاجه', 'رشحلي', 'رشح', 'هاتلي', 'هات', 'جيبلي', 'جيب', 'عايزه', 'ممكن', 'لو', 'سمحت', 'بسم', 'من', 'في', 'عندكم', 'عندك', 'جديد', 'مستعمل', 'ب', 'ل', 'و', 'او', 'فيه', 'في', 'حدود', 'اقل', 'تحت', 'حوالي', 'حوال', 'تقريبا', 'بحد', 'اقصي', 'جنيه', 'جنيهات', 'egp', 'k', 'الف', 'ألف', 'الاف', 'تلاف', 'آلاف', 'ج', 'م', 'هرتز', 'hz', 'بوصه', 'انش', 'شاشه', 'رام', 'ssd', 'hdd', 'cpu', 'gpu', 'url', 'the', 'a', 'an', 'for', 'with', 'and', 'or', 'حاجه', 'حاجة', 'شيء', 'شي', 'product', 'products', 'item', 'items', 'get', 'want', 'need', 'show', 'find', 'something', 'anything', 'لو سمحت', 'under', 'below', 'over', 'above', 'than', 'least', 'most', 'around', 'between', 'from', 'with', 'without', 'budget', 'build', 'price', 'cost', 'new', 'used'])
+  const stop = new Set(['عاوز', 'عايز', 'عاوزة', 'عاوزه', 'محتاج', 'محتاجة', 'محتاجه', 'رشحلي', 'رشح', 'هاتلي', 'هات', 'جيبلي', 'جيب', 'عايزه', 'ممكن', 'لو', 'سمحت', 'بسم', 'من', 'في', 'عندكم', 'عندك', 'جديد', 'مستعمل', 'ب', 'ل', 'و', 'او', 'فيه', 'في', 'حدود', 'اقل', 'تحت', 'حوالي', 'حوال', 'تقريبا', 'بحد', 'اقصي', 'جنيه', 'جنيهات', 'egp', 'k', 'الف', 'ألف', 'الاف', 'تلاف', 'آلاف', 'ج', 'م', 'هرتز', 'hz', 'بوصه', 'انش', 'شاشه', 'رام', 'ssd', 'hdd', 'cpu', 'gpu', 'url', 'the', 'a', 'an', 'for', 'with', 'and', 'or', 'حاجه', 'حاجة', 'شيء', 'شي', 'product', 'products', 'item', 'items', 'get', 'want', 'need', 'show', 'find', 'something', 'anything', 'لو سمحت', 'under', 'below', 'over', 'above', 'than', 'least', 'most', 'around', 'between', 'from', 'with', 'without', 'budget', 'build', 'price', 'cost', 'new', 'used', 'all', 'every', 'any', 'have', 'you', 'what', 'which', 'available', 'stock', 'in', 'at', 'store', 'catalog', 'browse'])
   intent.terms = t.split(/[^A-Za-z0-9\u0600-\u06FF]+/).filter((w) => w.length > 2 && !stop.has(w) && !/^\d+$/.test(w))
   // expand common Arabic product words to English equivalents (catalog names are English)
   const TERM_EN: Record<string, string[]> = {
@@ -721,11 +694,16 @@ export async function POST(request: NextRequest) {
     const { intent: parsedIntent, cleared } = parseIntent(text, body.context)
 
     // explicit "show all / reset everything" handling
-    const wantsAll = !cleared.includes('all') && /(show all|all products|كل المنتجات|بدون فلتر|وريني كل|كل حاجه|reset)/.test(normalizeText(text))
+    const wantsAll = !cleared.includes('all') && isGenericShowAllRequest(text)
+    const wantsAllInCategory = !wantsAll && isCategoryShowAllRequest(text)
+    const explicitIntent = wantsAllInCategory ? parseIntent(text).intent : undefined
     const searchIntent: ShoppingIntent = wantsAll
       ? { ...parsedIntent, category: undefined, brand: undefined, budget: undefined, minPrice: undefined, refreshRate: undefined, screenSize: undefined, ramGB: undefined, storageGB: undefined, resolution: undefined, socket: undefined, gpuModel: undefined, ddrGen: undefined, gaming: false, cheapest: false, best: false, terms: [] }
-      : parsedIntent
+      : wantsAllInCategory && explicitIntent
+        ? explicitIntent
+        : parsedIntent
     if (wantsAll) cleared.push('all')
+    if (wantsAllInCategory) cleared.push('allExceptCategory')
 
     // PC build requests: no single catalog product answers "build me a PC" —
     // hand off to the PC builder flow instead of returning random parts

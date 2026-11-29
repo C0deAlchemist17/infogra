@@ -1,13 +1,28 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { View, Text, FlatList, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator, ScrollView } from 'react-native'
+import {
+  ActivityIndicator,
+  FlatList,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { fetchProducts, Product, ProductListResponse } from '../api'
-import { colors } from '../theme'
+import { Feather } from '@expo/vector-icons'
+import { fetchProducts, ProductListResponse } from '../api'
+import { colors, radius, spacing } from '../theme'
 import { useI18n, CATEGORY_AR, CATEGORY_EN } from '../i18n'
 import ProductCard from '../components/ProductCard'
+import { Eyebrow } from '../components/Primitives'
+
+const CONDITIONS = ['all', 'new', 'used'] as const
+const SORTS = ['default', 'price-low', 'price-high', 'name-asc', 'newest'] as const
 
 export default function StoreScreen({ navigation, route }: any) {
   const { t, locale } = useI18n()
+  const ar = locale === 'ar'
   const [data, setData] = useState<ProductListResponse | null>(null)
   const [loading, setLoading] = useState(true)
   const [loadingMore, setLoadingMore] = useState(false)
@@ -17,115 +32,230 @@ export default function StoreScreen({ navigation, route }: any) {
   const [condition, setCondition] = useState('all')
   const [sort, setSort] = useState('default')
   const [page, setPage] = useState(1)
-  const debounceRef = useRef<any>(null)
+  const [loadError, setLoadError] = useState(false)
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
-    clearTimeout(debounceRef.current)
-    debounceRef.current = setTimeout(() => { setDebounced(search); setPage(1) }, 400)
-    return () => clearTimeout(debounceRef.current)
+    if (route.params?.search !== undefined) setSearch(route.params.search)
+    if (route.params?.category) setCategory(route.params.category)
+  }, [route.params?.category, route.params?.search])
+
+  useEffect(() => {
+    if (debounceRef.current) clearTimeout(debounceRef.current)
+    debounceRef.current = setTimeout(() => {
+      setDebounced(search)
+      setPage(1)
+    }, 350)
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current)
+    }
   }, [search])
 
-  const load = useCallback(async (pg: number, append: boolean) => {
+  const load = useCallback(async (nextPage: number, append: boolean) => {
+    setLoadError(false)
     try {
-      const res = await fetchProducts({
-        search: debounced || undefined, category, condition: condition === 'all' ? undefined : condition,
-        sort: sort === 'default' ? undefined : sort, page: pg, limit: 24,
+      const response = await fetchProducts({
+        search: debounced || undefined,
+        category,
+        condition: condition === 'all' ? undefined : condition,
+        sort: sort === 'default' ? undefined : sort,
+        page: nextPage,
+        limit: 24,
       })
-      setData((prev) => (append && prev ? { ...res, products: [...prev.products, ...res.products] } : res))
-    } catch (e) { console.warn(e) } finally { setLoading(false); setLoadingMore(false) }
-  }, [debounced, category, condition, sort])
+      setData((current) => append && current
+        ? { ...response, products: [...current.products, ...response.products] }
+        : response)
+    } catch (error) {
+      console.error('Unable to load store products.', error)
+      setLoadError(true)
+    } finally {
+      setLoading(false)
+      setLoadingMore(false)
+    }
+  }, [category, condition, debounced, sort])
 
-  useEffect(() => { setLoading(true); load(1, false) }, [load])
+  useEffect(() => {
+    setLoading(true)
+    setPage(1)
+    void load(1, false)
+  }, [load])
 
-  const onEnd = () => {
+  const loadNextPage = () => {
     if (!data || page >= data.pagination.totalPages || loadingMore) return
+    const nextPage = page + 1
+    setPage(nextPage)
     setLoadingMore(true)
-    const next = page + 1
-    setPage(next)
-    load(next, true)
+    void load(nextPage, true)
   }
 
-  const facets = data?.facets
-  const catOptions = (facets?.categories || []).map((c) => c.category)
-  const CONDITIONS = ['all', 'new', 'used']
-  const SORTS = ['default', 'price-low', 'price-high', 'name-asc', 'newest']
+  const categories = data?.facets?.categories || []
+  const sortLabel = (value: string) => {
+    if (value === 'price-low') return t('sortPriceLow')
+    if (value === 'price-high') return t('sortPriceHigh')
+    if (value === 'name-asc') return t('sortName')
+    if (value === 'newest') return t('sortNewest')
+    return t('sortDefault')
+  }
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <View style={styles.searchWrap}>
+      <View style={[styles.heading, ar && styles.rtl]}>
+        <View style={styles.headingCopy}>
+          <Eyebrow>{t('storeEyebrow')}</Eyebrow>
+          <Text style={[styles.title, ar && styles.textRight]}>{t('store')}</Text>
+          <Text style={[styles.subtitle, ar && styles.textRight]}>{t('storeSubhead')}</Text>
+        </View>
+        <View style={styles.resultCount}>
+          <Feather name="box" size={15} color={colors.primaryLight} />
+          <Text style={styles.resultCountText}>{data?.pagination.total?.toLocaleString(locale) || '—'}</Text>
+        </View>
+      </View>
+
+      <View style={[styles.searchWrap, ar && styles.rtl]}>
+        <Feather name="search" size={17} color={colors.textMuted} />
         <TextInput
-          style={styles.search}
+          style={[styles.search, ar && styles.textRight]}
           placeholder={t('searchPlaceholder')}
-          placeholderTextColor={colors.textDim}
+          placeholderTextColor={colors.textMuted}
           value={search}
           onChangeText={setSearch}
+          returnKeyType="search"
+          accessibilityLabel={t('searchPlaceholder')}
         />
+        {search ? (
+          <TouchableOpacity onPress={() => setSearch('')} accessibilityRole="button" accessibilityLabel={t('clear')}>
+            <Feather name="x-circle" size={17} color={colors.textMuted} />
+          </TouchableOpacity>
+        ) : null}
       </View>
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
-        <Chip label={t('all')} active={category === 'all'} onPress={() => { setCategory('all'); setPage(1) }} />
-        {catOptions.map((c) => (
-          <Chip key={c} label={locale === 'ar' ? CATEGORY_AR[c] || c : CATEGORY_EN[c] || c} active={category === c} onPress={() => { setCategory(category === c ? 'all' : c); setPage(1) }} />
-        ))}
-      </ScrollView>
-
-      <View style={styles.filterRow}>
-        {CONDITIONS.map((c) => (
-          <TouchableOpacity key={c} style={[styles.miniChip, condition === c && styles.miniChipActive]} onPress={() => { setCondition(c); setPage(1) }}>
-            <Text style={[styles.miniText, condition === c && styles.miniTextActive]}>{c === 'all' ? t('all') : c === 'new' ? t('new_') : t('used')}</Text>
-          </TouchableOpacity>
-        ))}
-        <View style={{ flex: 1 }} />
-        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-          {SORTS.map((s) => (
-            <TouchableOpacity key={s} onPress={() => setSort(s)} style={{ marginStart: 8 }}>
-              <Text style={[styles.sortText, sort === s && { color: colors.primaryLight }]}>{s === 'default' ? t('sort') : s.replace('_', ' ')}</Text>
-            </TouchableOpacity>
+      <View style={styles.filters}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+          <FilterChip label={t('all')} active={category === 'all'} onPress={() => { setCategory('all'); setPage(1) }} />
+          {categories.map(({ category: key }) => (
+            <FilterChip
+              key={key}
+              label={(ar ? CATEGORY_AR : CATEGORY_EN)[key] || key}
+              active={category === key}
+              onPress={() => { setCategory(category === key ? 'all' : key); setPage(1) }}
+            />
           ))}
         </ScrollView>
+
+        <View style={[styles.filterRow, ar && styles.rtl]}>
+          <View style={styles.conditionGroup}>
+            {CONDITIONS.map((value) => {
+              const label = value === 'all' ? t('all') : value === 'new' ? t('filterNew') : t('filterUsed')
+              return (
+                <TouchableOpacity
+                  key={value}
+                  onPress={() => { setCondition(value); setPage(1) }}
+                  style={[styles.conditionChip, condition === value && styles.conditionChipActive]}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: condition === value }}
+                >
+                  <Text style={[styles.conditionText, condition === value && styles.conditionTextActive]}>{label}</Text>
+                </TouchableOpacity>
+              )
+            })}
+          </View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.sortOptions}>
+            {SORTS.map((value) => (
+              <TouchableOpacity
+                key={value}
+                onPress={() => { setSort(value); setPage(1) }}
+                style={[styles.sortChip, sort === value && styles.sortChipActive]}
+                accessibilityRole="button"
+                accessibilityState={{ selected: sort === value }}
+              >
+                <Text style={[styles.sortText, sort === value && styles.sortTextActive]}>{sortLabel(value)}</Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </View>
       </View>
 
-      {loading ? (
-        <ActivityIndicator color={colors.primaryLight} style={{ marginTop: 40 }} />
+      {loading && !data ? (
+        <View style={styles.loading}>
+          <ActivityIndicator color={colors.primaryLight} />
+          <Text style={styles.loadingText}>{t('loading')}</Text>
+        </View>
+      ) : loadError && !data ? (
+        <View style={styles.empty}>
+          <Feather name="wifi-off" size={24} color={colors.textMuted} />
+          <Text style={styles.emptyText}>{t('loadError')}</Text>
+          <TouchableOpacity style={styles.retry} onPress={() => { setLoading(true); void load(1, false) }}>
+            <Text style={styles.retryText}>{t('tryAgain')}</Text>
+          </TouchableOpacity>
+        </View>
       ) : (
         <FlatList
           data={data?.products || []}
-          keyExtractor={(p) => p.id}
+          keyExtractor={(product) => product.id}
           numColumns={2}
-          contentContainerStyle={{ paddingHorizontal: 6, paddingBottom: 30 }}
-          onEndReached={onEnd}
-          onEndReachedThreshold={0.4}
-          ListFooterComponent={loadingMore ? <ActivityIndicator color={colors.primaryLight} /> : null}
-          ListEmptyComponent={<Text style={styles.empty}>{t('noResults')}</Text>}
+          columnWrapperStyle={styles.productRow}
           renderItem={({ item }) => <ProductCard product={item} onPress={() => navigation.navigate('Product', { id: item.id })} />}
+          onEndReached={loadNextPage}
+          onEndReachedThreshold={0.45}
+          contentContainerStyle={styles.productList}
+          ListEmptyComponent={(
+            <View style={styles.empty}>
+              <Feather name="search" size={24} color={colors.textMuted} />
+              <Text style={styles.emptyText}>{t('noProducts')}</Text>
+            </View>
+          )}
+          ListFooterComponent={loadingMore ? <ActivityIndicator color={colors.primaryLight} style={styles.footerLoader} /> : null}
+          showsVerticalScrollIndicator={false}
         />
       )}
     </SafeAreaView>
   )
 }
 
-function Chip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
+function FilterChip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
   return (
-    <TouchableOpacity onPress={onPress} style={[styles.chip, active && styles.chipActive]}>
-      <Text style={[styles.chipText, active && styles.chipTextActive]} numberOfLines={1}>{label}</Text>
+    <TouchableOpacity onPress={onPress} style={[styles.categoryChip, active && styles.categoryChipActive]} activeOpacity={0.82}>
+      <Text style={[styles.categoryText, active && styles.categoryTextActive]} numberOfLines={1}>{label}</Text>
     </TouchableOpacity>
   )
 }
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
-  searchWrap: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 8 },
-  search: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderRadius: 14, color: colors.text, paddingHorizontal: 16, paddingVertical: 12, fontSize: 15 },
-  chips: { paddingHorizontal: 12, paddingVertical: 6 },
-  chip: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, borderRadius: 18, paddingHorizontal: 14, paddingVertical: 8, marginEnd: 8 },
-  chipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  chipText: { color: colors.textDim, fontSize: 13, fontWeight: '600' },
-  chipTextActive: { color: '#fff' },
-  filterRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 8 },
-  miniChip: { borderWidth: 1, borderColor: colors.border, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 6, marginEnd: 8 },
-  miniChipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  miniText: { color: colors.textDim, fontSize: 12, fontWeight: '600' },
-  miniTextActive: { color: '#fff' },
-  sortText: { color: colors.textDim, fontSize: 12, fontWeight: '600' },
-  empty: { color: colors.textDim, textAlign: 'center', marginTop: 50 },
+  heading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.md },
+  headingCopy: { flex: 1 },
+  title: { color: colors.text, fontSize: 26, lineHeight: 32, fontWeight: '900', letterSpacing: -0.5 },
+  subtitle: { color: colors.textMuted, fontSize: 11, lineHeight: 16, marginTop: 4, paddingEnd: 10 },
+  resultCount: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 8, borderRadius: radius.pill, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
+  resultCountText: { color: colors.textDim, fontSize: 10, fontWeight: '800' },
+  searchWrap: { minHeight: 50, flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: spacing.lg, paddingHorizontal: 13, borderRadius: radius.md, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, marginBottom: 10 },
+  search: { flex: 1, minWidth: 0, color: colors.text, fontSize: 13, paddingVertical: 10 },
+  filters: { paddingBottom: 4 },
+  chips: { gap: 7, paddingHorizontal: spacing.lg, paddingVertical: 5 },
+  categoryChip: { maxWidth: 155, minHeight: 32, justifyContent: 'center', paddingHorizontal: 12, borderRadius: radius.pill, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
+  categoryChipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  categoryText: { color: colors.textDim, fontSize: 10, fontWeight: '700' },
+  categoryTextActive: { color: colors.white },
+  filterRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: spacing.lg, paddingTop: 6, paddingBottom: 8 },
+  conditionGroup: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  conditionChip: { minHeight: 30, justifyContent: 'center', paddingHorizontal: 9, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border },
+  conditionChipActive: { backgroundColor: colors.surfaceRaised, borderColor: 'rgba(118,168,255,0.42)' },
+  conditionText: { color: colors.textMuted, fontSize: 9, fontWeight: '700' },
+  conditionTextActive: { color: colors.primaryLight },
+  sortOptions: { gap: 5 },
+  sortChip: { minHeight: 30, justifyContent: 'center', paddingHorizontal: 9, borderRadius: radius.pill, backgroundColor: colors.card },
+  sortChipActive: { backgroundColor: 'rgba(128,116,242,0.16)' },
+  sortText: { color: colors.textMuted, fontSize: 9, fontWeight: '700' },
+  sortTextActive: { color: colors.accentLight },
+  productList: { paddingHorizontal: 10, paddingBottom: 24, flexGrow: 1 },
+  productRow: { justifyContent: 'flex-start' },
+  loading: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },
+  loadingText: { color: colors.textMuted, fontSize: 11 },
+  empty: { flex: 1, minHeight: 170, alignItems: 'center', justifyContent: 'center', gap: 10 },
+  emptyText: { color: colors.textMuted, fontSize: 12, textAlign: 'center', paddingHorizontal: 25 },
+  retry: { paddingHorizontal: 14, paddingVertical: 8, backgroundColor: colors.surfaceRaised, borderRadius: radius.pill },
+  retryText: { color: colors.primaryLight, fontSize: 11, fontWeight: '800' },
+  footerLoader: { marginVertical: 16 },
+  rtl: { flexDirection: 'row-reverse' },
+  textRight: { textAlign: 'right', writingDirection: 'rtl' },
 })
