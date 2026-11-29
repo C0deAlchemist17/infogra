@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Inter, Noto_Sans_Arabic } from 'next/font/google'
 import { Suspense } from 'react'
 import './globals.css'
@@ -12,6 +12,7 @@ import LoadingScreen from '@/components/loading/LoadingScreen'
 import { siteConfig } from '@/lib/navigation'
 import { CartProvider } from '@/lib/store/cart-context'
 import { WishlistProvider } from '@/lib/store/wishlist-context'
+import ServiceWorkerRegistrar from '@/components/providers/ServiceWorkerRegistrar'
 
 const AssistantWidget = dynamic(() => import('@/components/ai/AssistantWidget'), {
   ssr: false,
@@ -50,7 +51,12 @@ export const metadata: Metadata = {
   icons: {
     icon: '/assets/img/favicon.png',
     shortcut: '/assets/img/favicon.png',
-    apple: '/assets/img/favicon.png',
+    apple: '/assets/img/apple-touch-icon.png',
+  },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'black-translucent',
+    title: 'INFOGRA',
   },
   openGraph: {
     title: 'Infogra - Digital Experience Architects',
@@ -67,6 +73,12 @@ export const metadata: Metadata = {
     description: 'We architect digital experiences where innovative design meets powerful development.',
     images: ['/og-image.jpg'],
   },
+}
+
+export const viewport: Viewport = {
+  themeColor: '#020919',
+  width: 'device-width',
+  initialScale: 1,
 }
 
 const jsonLd = {
@@ -89,6 +101,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="ar" dir="rtl" className="scroll-smooth" suppressHydrationWarning>
       <body className={`${inter.variable} ${notoSansArabic.variable} font-sans antialiased bg-[#0a0a1a] text-white relative`} style={{ minHeight: '100vh', direction: 'rtl', fontFamily: 'var(--font-arabic), var(--font-inter), system-ui, sans-serif' }}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        <ServiceWorkerRegistrar />
 
         {/* Loading Screen disabled - causing grey flashing issue */}
         {/* <LoadingScreen /> */}

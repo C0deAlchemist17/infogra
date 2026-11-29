@@ -85,7 +85,7 @@ export default function AppComingSoonPage() {
               className="inline-flex items-center gap-2.5 rounded-full border border-[#b08bd1]/50 bg-[#b08bd1]/10 px-7 py-3.5 text-base font-bold text-[#d9c8f2] transition hover:bg-[#b08bd1]/20"
             >
               <Smartphone className="h-5 w-5" />
-              {ar ? 'نسخة iPhone (iOS) — خطوات التثبيت' : 'iPhone (iOS) — Install Steps'}
+              {ar ? 'نسخة iPhone (iOS) — إضافة للشاشة الرئيسية' : 'iPhone (iOS) — Add to Home Screen'}
             </a>
             <p className="text-xs leading-relaxed text-gray-500">
               {ar
@@ -132,21 +132,30 @@ export default function AppComingSoonPage() {
       <section id="ios-install" className="relative z-10 mx-auto max-w-3xl scroll-mt-10 px-6 pb-20">
         <div className="rounded-3xl border border-[#b08bd1]/25 bg-white/[0.03] p-8 backdrop-blur">
           <h2 className="text-2xl font-black text-white">
-            {ar ? 'كيفية تثبيت تطبيق INFOGRA على iPhone' : 'How to install INFOGRA on iPhone'}
+            {ar ? 'تثبيت INFOGRA على iPhone — ك تطبيق' : 'Install INFOGRA on iPhone — as an App'}
           </h2>
+          <p className="mt-2 text-sm text-gray-400">
+            {ar
+              ? 'لا حاجة لـ App Store — أضف الموقع إلى شاشتك الرئيسية وسيعمل كتطبيق كامل.'
+              : 'No App Store needed — add the site to your home screen and it works as a full app.'}
+          </p>
           <ol className="mt-6 space-y-4">
             {[
               {
-                ar: 'حمّل تطبيق TestFlight مجانًا من App Store على جهاز iPhone.',
-                en: 'Download the free TestFlight app from the App Store on your iPhone.',
+                ar: 'افتح infogra.tech في متصفح Safari على iPhone (Safari فقط — وليس Chrome).',
+                en: 'Open infogra.tech in Safari on your iPhone (Safari only — not Chrome).',
               },
               {
-                ar: 'افتح رابط التحميل الخاص بـ INFOGRA (سيظهر هنا فور نشر النسخة).',
-                en: 'Open the INFOGRA download link (it will appear here once the build is published).',
+                ar: 'اضغط زر المشاركة Share في أسفل Safari.',
+                en: 'Tap the Share button at the bottom of Safari.',
               },
               {
-                ar: 'اضغط "Open" ثم "Install" داخل TestFlight — وسيظهر التطبيق على شاشتك الرئيسية.',
-                en: 'Tap "Open" then "Install" in TestFlight — the app will appear on your home screen.',
+                ar: 'اختر "إضافة إلى الشاشة الرئيسية" (Add to Home Screen).',
+                en: 'Choose "Add to Home Screen" (إضافة إلى الشاشة الرئيسية).',
+              },
+              {
+                ar: 'اضغط "إضافة" — سيظهر تطبيق INFOGRA على شاشتك الرئيسية ويعمل بملء الشاشة.',
+                en: 'Tap "Add" — the INFOGRA app appears on your home screen and runs full-screen.',
               },
             ].map((s, i) => (
               <li key={i} className="flex items-start gap-4">
@@ -159,8 +168,8 @@ export default function AppComingSoonPage() {
           </ol>
           <p className="mt-6 rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-xs leading-relaxed text-gray-400">
             {ar
-              ? 'ملاحظة: لا يمكن تثبيت تطبيقات iOS من ملفات مباشرة مثل APK — Apple تتطلب التوزيع عبر TestFlight أو App Store، لذا ستحتاج الموافقة على برنامج Apple Developer.'
-              : 'Note: iOS apps cannot be installed from direct files like APK — Apple requires distribution via TestFlight or the App Store, which needs an Apple Developer account.'}
+              ? 'ملاحظة: على أندرويد، المتصفح سيعرض زر "تثبيت التطبيق" تلقائيًا — أو حمّل ملف APK من الزر أعلاه.'
+              : 'Note: on Android, the browser shows an "Install app" prompt automatically — or download the APK using the button above.'}
           </p>
         </div>
       </section>
@@ -168,7 +177,7 @@ export default function AppComingSoonPage() {
       {/* footer */}
       <footer className="relative z-10 border-t border-white/5 py-10 text-center">
         <p className="text-sm text-gray-500">
-          {ar ? 'نسخة Android متاحة للتحميل الآن — نسخة iOS عبر TestFlight قريبًا.' : 'Android version available now — iOS version via TestFlight coming soon.'}
+          {ar ? 'نسخة Android APK متاحة الآن — وعلى iPhone أضف الموقع إلى الشاشة الرئيسية كتطبيق.' : 'Android APK available now — on iPhone, add the site to your home screen as an app.'}
         </p>
         <p className="mt-2 text-xs text-gray-600">© {new Date().getFullYear()} INFOGRA</p>
       </footer>
