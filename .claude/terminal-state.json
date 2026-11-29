@@ -1,10 +1,10 @@
 {
-  "event": "PreToolUse",
-  "state": "processing",
+  "event": "Stop",
+  "state": "idle",
   "session_id": "glacier-capricorn",
   "permission_mode": "default",
-  "tool_name": "get_output",
+  "tool_name": "",
   "claude_port": 0,
   "approval_transition": "to_progress",
-  "timestamp": 1795967932
+  "timestamp": 1795990620
 }

@@ -49,7 +49,7 @@ export default function MoreScreen({ navigation }: any) {
               <Text style={[styles.logo, ar && styles.textRight]}>INFOGRA</Text>
               <Text style={[styles.tagline, ar && styles.textRight]}>{t('tagline')}</Text>
             </View>
-            <View style={styles.versionBadge}><Text style={styles.versionText}>0.1.0</Text></View>
+            <View style={styles.versionBadge}><Text style={styles.versionText}>0.1.2</Text></View>
           </View>
           <View style={styles.brandRule} />
           <Text style={[styles.brandNote, ar && styles.textRight]}>{ar ? 'حلول تقنية موثوقة، وخدمة تبدأ من احتياجك.' : 'Trusted technology and support built around what you need.'}</Text>

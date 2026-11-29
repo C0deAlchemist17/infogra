@@ -49,8 +49,8 @@ export const SLOT_CATEGORIES: Record<ComponentSlot, string[]> = {
   storage: ['storage'],
   psu: ['power-supplies'],
   case: ['cases'],
-  cooler: [],
-  fans: [],
+  cooler: ['cooling'],
+  fans: ['cooling'],
 }
 
 const norm = (s: string) => (s || '').toLowerCase()

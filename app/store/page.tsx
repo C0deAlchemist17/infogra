@@ -83,7 +83,7 @@ function Store() {
   const [selectedConditions, setSelectedConditions] = useState<string[]>([])
   const [selectedSpecs, setSelectedSpecs] = useState<Record<string, string[]>>({})
   const [selectedAccessoryTypes, setSelectedAccessoryTypes] = useState<string[]>([])
-  const [priceRange, setPriceRange] = useState({ min: 0, max: 100000 })
+  const [priceRange, setPriceRange] = useState<{ min: number; max: number | null }>({ min: 0, max: null })
   const [sortBy, setSortBy] = useState('default')
   const [inStockOnly, setInStockOnly] = useState(false)
   const [loading, setLoading] = useState(true)
@@ -144,9 +144,11 @@ function Store() {
       setSelectedAccessoryTypes(params.getAll('accessoryType'))
       setSearchQuery(params.get('search') || '')
       setDebouncedSearch(params.get('search') || '')
+      const maxPriceParam = params.get('maxPrice')
+      const parsedMaxPrice = maxPriceParam === null ? null : Number(maxPriceParam)
       setPriceRange({
         min: Math.max(0, Number(params.get('minPrice') || 0)),
-        max: params.has('maxPrice') ? Math.max(0, Number(params.get('maxPrice'))) : 100000,
+        max: parsedMaxPrice !== null && Number.isFinite(parsedMaxPrice) ? Math.max(0, parsedMaxPrice) : null,
       })
       setSortBy(params.get('sort') || 'default')
       setInStockOnly(params.get('inStock') === 'true')
@@ -177,7 +179,7 @@ function Store() {
     selectedAccessoryTypes.forEach((type) => params.append('accessoryType', type))
     if (debouncedSearch) params.set('search', debouncedSearch)
     if (priceRange.min > 0) params.set('minPrice', String(priceRange.min))
-    if (priceRange.max < 100000) params.set('maxPrice', String(priceRange.max))
+    if (priceRange.max !== null) params.set('maxPrice', String(priceRange.max))
     if (inStockOnly) params.set('inStock', 'true')
     if (sortBy !== 'default') params.set('sort', sortBy)
     if (currentPage > 1) params.set('page', String(currentPage))
@@ -204,10 +206,10 @@ function Store() {
       limit: '24',
       category: selectedCategories.length === 1 ? selectedCategories[0] : 'all',
       minPrice: String(priceRange.min),
-      maxPrice: String(priceRange.max),
       sort: sortBy,
       inStock: String(inStockOnly),
     })
+    if (priceRange.max !== null) params.set('maxPrice', String(priceRange.max))
     if (debouncedSearch) params.set('search', debouncedSearch)
     selectedBrands.forEach((brand) => params.append('brand', brand))
     selectedConditions.forEach((condition) => params.append('condition', condition))
@@ -243,7 +245,7 @@ function Store() {
   }, [urlStateReady, currentPage, selectedCategories, selectedCategory, selectedBrands, selectedConditions, selectedAccessoryTypes, selectedSpecs, priceRange, sortBy, inStockOnly, debouncedSearch])
 
   const hasActiveFilters = selectedCategories.length > 0 || selectedAccessoryTypes.length > 0 || selectedBrands.length > 0 || selectedConditions.length > 0 || searchQuery ||
-    priceRange.min > 0 || priceRange.max < 100000 || inStockOnly || Object.values(selectedSpecs).some((values) => values.length > 0)
+    priceRange.min > 0 || priceRange.max !== null || inStockOnly || Object.values(selectedSpecs).some((values) => values.length > 0)
 
   const clearFilters = () => {
     setSelectedCategory('all')
@@ -252,7 +254,7 @@ function Store() {
     setSelectedBrands([])
     setSelectedConditions([])
     setSelectedSpecs({})
-    setPriceRange({ min: 0, max: 100000 })
+    setPriceRange({ min: 0, max: null })
     setSearchQuery('')
     setDebouncedSearch('')
     setSortBy('default')
@@ -393,10 +395,18 @@ function Store() {
         <h3 className="text-sm font-medium text-gray-300 mb-3">{locale === 'ar' ? 'نطاق السعر (جنيه)' : 'Price Range (EGP)'}</h3>
         <div className="grid grid-cols-2 gap-2">
           <input aria-label={ar ? 'الحد الأدنى للسعر' : 'Minimum price'} type="number" min="0" value={priceRange.min || ''} placeholder={ar ? 'الأدنى' : 'Min'}
-            onChange={(event) => { const min = Math.max(0, Number(event.target.value) || 0); setCurrentPage(1); setPriceRange((previous) => ({ ...previous, min: Math.min(min, previous.max) })) }}
+            onChange={(event) => {
+              const min = Math.max(0, Number(event.target.value) || 0)
+              setCurrentPage(1)
+              setPriceRange((previous) => ({ ...previous, min: previous.max === null ? min : Math.min(min, previous.max) }))
+            }}
             className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded text-sm text-white" />
-          <input aria-label={ar ? 'الحد الأقصى للسعر' : 'Maximum price'} type="number" min="0" value={priceRange.max === 100000 ? '' : priceRange.max} placeholder={ar ? 'الأقصى' : 'Max'}
-            onChange={(event) => { const max = event.target.value === '' ? 100000 : Math.max(0, Number(event.target.value)); setCurrentPage(1); setPriceRange((previous) => ({ ...previous, max: Math.max(max, previous.min) })) }}
+          <input aria-label={ar ? 'الحد الأقصى للسعر' : 'Maximum price'} type="number" min="0" value={priceRange.max ?? ''} placeholder={ar ? 'الأقصى' : 'Max'}
+            onChange={(event) => {
+              const max = event.target.value === '' ? null : Math.max(0, Number(event.target.value))
+              setCurrentPage(1)
+              setPriceRange((previous) => ({ ...previous, max: max === null ? null : Math.max(max, previous.min) }))
+            }}
             className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded text-sm text-white" />
         </div>
       </section>
@@ -575,8 +585,11 @@ function Store() {
                 {selectedConditions.map((condition) => (
                   <Chip key={condition} label={condLabel(condition)} onRemove={() => setSelectedConditions((previous) => previous.filter((item) => item !== condition))} />
                 ))}
-                {(priceRange.min > 0 || priceRange.max < 100000) && (
-                  <Chip label={fmtPrice(priceRange.min) + ' – ' + fmtPrice(priceRange.max)} onRemove={() => setPriceRange({ min: 0, max: 100000 })} />
+                {(priceRange.min > 0 || priceRange.max !== null) && (
+                  <Chip
+                    label={`${fmtPrice(priceRange.min)} – ${priceRange.max === null ? (ar ? 'بلا حد أعلى' : 'No max') : fmtPrice(priceRange.max)}`}
+                    onRemove={() => setPriceRange({ min: 0, max: null })}
+                  />
                 )}
                 {inStockOnly && <Chip label={ar ? 'متوفر' : 'In Stock'} onRemove={() => setInStockOnly(false)} />}
                 {searchQuery && <Chip label={`"${searchQuery}"`} onRemove={() => setSearchQuery('')} />}

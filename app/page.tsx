@@ -7,6 +7,7 @@ import Technologies from '@/components/sections/Technologies'
 import Statistics from '@/components/sections/Statistics'
 import StorePreview from '@/components/sections/StorePreview'
 import FeaturedProducts from '@/components/sections/FeaturedProducts'
+import MobileAppDownload from '@/components/sections/MobileAppDownload'
 // Testimonials removed per user request
 import Process from '@/components/sections/Process'
 import WhyInfogra from '@/components/sections/WhyInfogra'
@@ -25,6 +26,7 @@ export default function Home() {
       <Statistics />
       <StorePreview />
       <FeaturedProducts />
+      <MobileAppDownload />
       {/* Testimonials removed per user request */}
       <Process />
       <WhyInfogra />

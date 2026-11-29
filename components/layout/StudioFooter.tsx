@@ -6,7 +6,23 @@ import { useScrollTrigger } from '@/hooks/useScrollTrigger'
 import { siteConfig, footerNavigation } from '@/lib/navigation'
 import { useLanguage } from '@/providers/LanguageProvider'
 import { Facebook, Instagram, Twitter, Linkedin, Mail, Phone, MapPin } from 'lucide-react'
-import { t } from '@/lib/translations'
+import { t, type TranslationKey } from '@/lib/translations'
+
+const footerLinkTranslations: Record<string, TranslationKey> = {
+  '/about': 'footer.linkAbout',
+  '/team': 'footer.linkTeam',
+  '/case-studies': 'footer.linkCaseStudies',
+  '/portfolio': 'footer.linkPortfolio',
+  '/services#web-development': 'footer.linkWebDev',
+  '/services#ui-ux': 'footer.linkUiUx',
+  '/services#marketing': 'footer.linkMarketing',
+  '/services#consulting': 'footer.linkConsulting',
+  '/faq': 'footer.linkFaq',
+  '/industries': 'footer.linkIndustries',
+  '/contact': 'footer.linkContact',
+  '/privacy-policy': 'footer.linkPrivacy',
+  '/terms': 'footer.linkTerms',
+}
 
 const StudioFooter = () => {
   const { elementRef, hasBeenVisible } = useScrollTrigger({ threshold: 0.1, triggerOnce: true })
@@ -46,20 +62,13 @@ const StudioFooter = () => {
             {Object.entries(footerNavigation).map(([sectionName, links]) => (
               <div key={sectionName}>
                 <h3 className="text-sm font-semibold text-white tracking-wider uppercase mb-6">
-                  {ar
-                    ? {
-                        company: 'الشركة',
-                        services: 'الخدمات',
-                        resources: 'الموارد',
-                        legal: 'القانوني',
-                      }[sectionName] || sectionName
-                    : sectionName.charAt(0).toUpperCase() + sectionName.slice(1)}
+                  {t(locale, `footer.${sectionName}` as TranslationKey)}
                 </h3>
                 <ul className="space-y-3">
                   {links.map((link) => (
                     <li key={link.name}>
                       <Link href={link.href} className="text-sm text-white/60 hover:text-accent-primary transition-colors">
-                        {link.name}
+                        {t(locale, footerLinkTranslations[link.href]) || link.name}
                       </Link>
                     </li>
                   ))}

@@ -5,7 +5,9 @@ import { Platform } from 'react-native'
 // In dev, point to your local Next.js server; in production builds use the live site.
 const DEV_BASE = Platform.OS === 'android' ? 'http://10.0.2.2:3000' : 'http://localhost:3000'
 const PROD_BASE = 'https://www.infogra.tech'
-export const API_BASE = __DEV__ ? DEV_BASE : PROD_BASE
+export const API_BASE = typeof __DEV__ !== 'undefined' && __DEV__ ? DEV_BASE : PROD_BASE
+
+export type PcBuilderSlot = 'cpu' | 'motherboard' | 'ram' | 'gpu' | 'storage' | 'psu' | 'case' | 'cooler' | 'fans'
 
 export interface Product {
   id: string
@@ -18,7 +20,8 @@ export interface Product {
   originalPrice?: number
   brand?: string
   images?: string[]
-  specifications?: Record<string, any>
+  image?: string | null
+  specifications?: Record<string, unknown>
   description?: string
   features?: string[]
   stock?: number
@@ -83,16 +86,18 @@ export function fetchProduct(id: string): Promise<{ product: Product }> {
 
 export interface PcBuilderItem {
   id: string
+  sku?: string
   name: string
   price: number
   stock: number
   image: string | null
-  specs: string[]
+  url?: string
+  specs: Record<string, string>
   compat?: 'pass' | 'fail' | 'unverified' | 'unknown'
-  reason?: string
+  compatReason?: string
 }
 
-export function fetchPcComponents(slot: string, opts: { search?: string; build?: string; page?: number } = {}) {
+export function fetchPcComponents(slot: PcBuilderSlot, opts: { search?: string; build?: string; page?: number } = {}) {
   const params = new URLSearchParams({ slot, limit: '24' })
   if (opts.search) params.set('search', opts.search)
   if (opts.build) params.set('build', opts.build)
@@ -108,20 +113,62 @@ export interface CompatCheck {
   products?: string[]
 }
 
-export function validatePcBuild(build: Record<string, string>) {
-  return fetch(`${API_BASE}/api/pc-builder`, {
+export interface PcBuildValidation {
+  overall: 'empty' | 'incomplete' | 'compatible' | 'issues' | 'unverified'
+  checks: CompatCheck[]
+  totalPrice: number
+  itemCount: number
+  outOfStock: string[]
+  estimatedPowerW?: number
+}
+
+interface PcBuildValidationResponse {
+  validation?: PcBuildValidation
+  error?: string
+}
+
+export async function validatePcBuild(build: Record<string, string>): Promise<PcBuildValidation> {
+  const response = await fetch(`${API_BASE}/api/pc-builder`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify({ build }),
-  }).then((r) => r.json())
+  })
+  const result = await response.json() as PcBuildValidationResponse
+  if (!response.ok) {
+    throw new Error(result.error || `PC build validation failed with HTTP ${response.status}.`)
+  }
+  if (!result.validation) {
+    throw new Error('PC build validation returned an invalid response.')
+  }
+  return result.validation
 }
 
-export function askAssistant(body: Record<string, any>) {
-  return fetch(`${API_BASE}/api/ai/shopping-tools`, {
+export interface AssistantResponse {
+  success?: boolean
+  error?: string
+  reply?: string
+  message?: string
+  answer?: string
+  text?: string
+  response?: string
+  products?: Product[]
+  results?: Product[]
+  items?: Product[]
+  recommendations?: Product[]
+  matches?: Product[]
+}
+
+export async function askAssistant(body: Record<string, unknown>): Promise<AssistantResponse> {
+  const response = await fetch(`${API_BASE}/api/ai/shopping-tools`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify(body),
-  }).then((r) => r.json())
+  })
+  const result = await response.json() as AssistantResponse
+  if (!response.ok || result.success === false) {
+    throw new Error(result.error || `Assistant request failed with HTTP ${response.status}.`)
+  }
+  return result
 }
 
 export interface ContactMessage {

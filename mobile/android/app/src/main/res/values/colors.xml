@@ -3,4 +3,5 @@
   <color name="colorPrimary">#023c69</color>
   <color name="colorPrimaryDark">#020919</color>
   <color name="activityBackground">#020919</color>
+  <color name="iconBackground">#020919</color>
 </resources>

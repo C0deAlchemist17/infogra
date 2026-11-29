@@ -24,19 +24,45 @@ interface CartCtx {
 const Ctx = createContext<CartCtx>({ items: [], addItem: () => {}, removeItem: () => {}, updateQty: () => {}, clear: () => {}, total: 0, count: 0 })
 const KEY = '@infogra_cart'
 
+function isCartItem(value: unknown): value is CartItem {
+  if (!value || typeof value !== 'object') return false
+  const item = value as Partial<CartItem>
+  return typeof item.productId === 'string'
+    && typeof item.name === 'string'
+    && typeof item.price === 'number'
+    && Number.isFinite(item.price)
+    && typeof item.quantity === 'number'
+    && Number.isInteger(item.quantity)
+    && item.quantity > 0
+    && (item.image === undefined || typeof item.image === 'string')
+    && (item.sku === undefined || typeof item.sku === 'string')
+}
+
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([])
   const [hydrated, setHydrated] = useState(false)
 
   useEffect(() => {
-    AsyncStorage.getItem(KEY).then((raw) => {
-      try { if (raw) setItems(JSON.parse(raw)) } catch {}
-      setHydrated(true)
-    })
+    AsyncStorage.getItem(KEY)
+      .then((raw) => {
+        if (!raw) return
+        const parsed: unknown = JSON.parse(raw)
+        if (!Array.isArray(parsed)) throw new Error('Saved cart data is not a list.')
+        const restored = parsed.filter(isCartItem)
+        if (restored.length !== parsed.length) {
+          console.warn('Some invalid saved cart entries were skipped.')
+        }
+        setItems(restored)
+      })
+      .catch((error) => console.error('Unable to restore the saved cart.', error))
+      .finally(() => setHydrated(true))
   }, [])
 
   useEffect(() => {
-    if (hydrated) AsyncStorage.setItem(KEY, JSON.stringify(items)).catch(() => {})
+    if (hydrated) {
+      AsyncStorage.setItem(KEY, JSON.stringify(items))
+        .catch((error) => console.error('Unable to save the cart.', error))
+    }
   }, [items, hydrated])
 
   const value = useMemo<CartCtx>(() => ({

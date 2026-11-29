@@ -2,7 +2,8 @@
   "expo": {
     "name": "INFOGRA",
     "slug": "infogra",
-    "version": "0.1.0",
+    "version": "0.1.2",
+    "icon": "./assets/icon.png",
     "platforms": ["ios", "android", "web"],
     "orientation": "portrait",
     "scheme": "infogra",
@@ -18,10 +19,18 @@
     },
     "android": {
       "package": "tech.infogra.app",
-      "permissions": []
+      "permissions": [],
+      "versionCode": 3,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#020919"
+      }
     },
     "extra": {
-      "apiBaseUrl": "https://www.infogra.tech"
+      "apiBaseUrl": "https://www.infogra.tech",
+      "eas": {
+        "projectId": "d13010cd-d104-40b7-928f-5e5e66e74005"
+      }
     }
   }
 }

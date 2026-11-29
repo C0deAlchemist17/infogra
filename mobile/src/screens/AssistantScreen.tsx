@@ -13,21 +13,21 @@ import {
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Feather } from '@expo/vector-icons'
-import { askAssistant, formatPrice } from '../api'
+import { askAssistant, AssistantResponse, formatPrice, Product } from '../api'
 import { colors, radius, spacing } from '../theme'
 import { useI18n } from '../i18n'
 
 interface Message {
   role: 'user' | 'assistant'
   text: string
-  products?: any[]
+  products?: Product[]
 }
 
-function extractProducts(data: any): any[] {
+function extractProducts(data: AssistantResponse): Product[] {
   return data?.products || data?.results || data?.items || data?.recommendations || data?.matches || []
 }
 
-function extractText(data: any): string {
+function extractText(data: AssistantResponse): string {
   return data?.reply || data?.message || data?.answer || data?.text || data?.response || ''
 }
 
@@ -55,7 +55,6 @@ export default function AssistantScreen({ navigation }: any) {
     setBusy(true)
     try {
       const result = await askAssistant({ action: 'search_products', text, context: { locale } })
-      if (result?.error) throw new Error(String(result.error))
       const products = extractProducts(result)
       const reply = extractText(result) || (products.length
         ? (ar ? `وجدت ${products.length} منتجات قد تناسبك:` : `I found ${products.length} options that may fit:`)
@@ -129,7 +128,7 @@ export default function AssistantScreen({ navigation }: any) {
                       accessibilityRole="button"
                     >
                       {product.image || product.images?.[0] ? (
-                        <Image source={{ uri: product.image || product.images[0] }} style={styles.productImage} resizeMode="contain" />
+                        <Image source={{ uri: product.image || product.images?.[0] }} style={styles.productImage} resizeMode="contain" />
                       ) : (
                         <View style={styles.productImageFallback}><Feather name="cpu" size={16} color={colors.textMuted} /></View>
                       )}

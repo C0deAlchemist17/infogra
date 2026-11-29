@@ -15,12 +15,12 @@ import {
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Feather } from '@expo/vector-icons'
-import { fetchPcComponents, formatPrice, PcBuilderItem, validatePcBuild, whatsappLink } from '../api'
+import { fetchPcComponents, formatPrice, PcBuilderItem, PcBuildValidation, PcBuilderSlot, validatePcBuild, whatsappLink } from '../api'
 import { useI18n } from '../i18n'
 import { Eyebrow } from '../components/Primitives'
 import { colors, radius, spacing } from '../theme'
 
-const SLOTS: { key: string; ar: string; en: string; icon: React.ComponentProps<typeof Feather>['name'] }[] = [
+const SLOTS: { key: PcBuilderSlot; ar: string; en: string; icon: React.ComponentProps<typeof Feather>['name'] }[] = [
   { key: 'cpu', ar: 'المعالج', en: 'CPU', icon: 'cpu' },
   { key: 'motherboard', ar: 'اللوحة الأم', en: 'Motherboard', icon: 'grid' },
   { key: 'ram', ar: 'الذاكرة', en: 'RAM', icon: 'layers' },
@@ -29,21 +29,19 @@ const SLOTS: { key: string; ar: string; en: string; icon: React.ComponentProps<t
   { key: 'psu', ar: 'مزود الطاقة', en: 'PSU', icon: 'zap' },
   { key: 'case', ar: 'الكيسة', en: 'Case', icon: 'box' },
   { key: 'cooler', ar: 'التبريد', en: 'Cooler', icon: 'wind' },
+  { key: 'fans', ar: 'مراوح الكيسة', en: 'Case fans', icon: 'wind' },
 ]
-
-type BuildCheck = { status?: string; messageAr?: string; messageEn?: string }
-type BuildValidation = { checks?: BuildCheck[]; overall?: string }
 
 export default function PcBuilderScreen() {
   const { t, locale } = useI18n()
   const ar = locale === 'ar'
-  const [activeSlot, setActiveSlot] = useState('cpu')
+  const [activeSlot, setActiveSlot] = useState<PcBuilderSlot>('cpu')
   const [build, setBuild] = useState<Record<string, PcBuilderItem>>({})
   const [items, setItems] = useState<PcBuilderItem[]>([])
   const [loading, setLoading] = useState(false)
   const [loadError, setLoadError] = useState(false)
   const [search, setSearch] = useState('')
-  const [validation, setValidation] = useState<BuildValidation | null>(null)
+  const [validation, setValidation] = useState<PcBuildValidation | null>(null)
   const [validationError, setValidationError] = useState(false)
   const [validating, setValidating] = useState(false)
   const requestId = useRef(0)
@@ -269,6 +267,7 @@ export default function PcBuilderScreen() {
                       <Text style={[styles.compatText, { color: item.compat === 'pass' ? colors.success : colors.danger }]}>{item.compat === 'pass' ? t('compatible') : t('incompatible')}</Text>
                     </View>
                   ) : null}
+                  {item.compatReason ? <Text style={[styles.compatReason, ar && styles.textRight]} numberOfLines={2}>{item.compatReason}</Text> : null}
                 </View>
                 <View style={[styles.selectControl, selected && styles.selectControlActive]}>
                   <Feather name={selected ? 'check' : 'plus'} size={15} color={selected ? colors.white : colors.primaryLight} />
@@ -361,6 +360,7 @@ const styles = StyleSheet.create({
   productPrice: { color: colors.primaryLight, fontSize: 12, fontWeight: '900', marginTop: 4 },
   compatRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 },
   compatText: { fontSize: 9, fontWeight: '700' },
+  compatReason: { color: colors.textMuted, fontSize: 9, lineHeight: 13, marginTop: 3 },
   selectControl: { width: 29, height: 29, alignItems: 'center', justifyContent: 'center', borderRadius: 10, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
   selectControlActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   emptyState: { alignItems: 'center', paddingVertical: 35, gap: 10 },

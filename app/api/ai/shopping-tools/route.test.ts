@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server'
 import { describe, expect, it } from 'vitest'
-import { POST } from './route'
+import { GET, POST } from '@/app/api/[...path]/route'
 
 async function search(text: string, context?: Record<string, unknown>) {
   const request = new NextRequest('http://localhost/api/ai/shopping-tools', {
@@ -17,6 +17,12 @@ async function search(text: string, context?: Record<string, unknown>) {
 }
 
 describe('shopping tools category search', () => {
+  it('dispatches the request to the shopping tools handler', async () => {
+    const response = await GET(new NextRequest('http://localhost/api/ai/shopping-tools'))
+    expect(response.status).toBe(405)
+    expect(response.headers.get('allow')).toContain('POST')
+  })
+
   it.each([
     ['Do you have speakers?', 'speakers'],
     ['Security cameras', 'security-systems'],

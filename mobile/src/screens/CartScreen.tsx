@@ -1,5 +1,5 @@
 import React from 'react'
-import { View, Text, FlatList, TouchableOpacity, StyleSheet, Image, Linking } from 'react-native'
+import { Alert, View, Text, FlatList, TouchableOpacity, StyleSheet, Image, Linking } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Feather } from '@expo/vector-icons'
 import { useCart } from '../cart'
@@ -18,6 +18,18 @@ export default function CartScreen({ navigation }: any) {
       items.map((item) => `• ${item.name} × ${item.quantity} — ${formatPrice(item.price * item.quantity)}`).join('\n') +
       `\n${t('total')}: ${formatPrice(total)}\n— INFOGRA App`
     : ''
+
+  const checkout = async () => {
+    try {
+      await Linking.openURL(whatsappLink(message))
+    } catch (error) {
+      console.error('Unable to open WhatsApp for the cart order.', error)
+      Alert.alert(
+        ar ? 'تعذر فتح واتساب' : 'Could not open WhatsApp',
+        ar ? 'حاول مرة أخرى أو أعد المحاولة لاحقًا.' : 'Please try again or retry later.',
+      )
+    }
+  }
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
@@ -106,7 +118,7 @@ export default function CartScreen({ navigation }: any) {
             </View>
             <TouchableOpacity
               style={[styles.checkoutButton, ar && styles.rtl]}
-              onPress={() => Linking.openURL(whatsappLink(message))}
+              onPress={() => void checkout()}
               accessibilityRole="button"
             >
               <Feather name="message-circle" size={17} color={colors.white} />

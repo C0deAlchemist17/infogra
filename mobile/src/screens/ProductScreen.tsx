@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import {
+  Alert,
   ActivityIndicator,
   Image,
   Linking,
@@ -89,6 +90,18 @@ export default function ProductScreen({ route, navigation }: any) {
   const inStock = (product.stock ?? 0) > 0
   const categoryLabel = (ar ? CATEGORY_AR : CATEGORY_EN)[product.category || ''] || product.category
   const orderMessage = `${ar ? 'مرحبًا، أريد طلب:' : 'Hello, I would like to order:'}\n• ${product.name} × 1 — ${formatPrice(product.price)}\n${product.sku ? `SKU: ${product.sku}\n` : ''}— INFOGRA App`
+
+  const orderOnWhatsApp = async () => {
+    try {
+      await Linking.openURL(whatsappLink(orderMessage))
+    } catch (error) {
+      console.error('Unable to open WhatsApp for the product order.', error)
+      Alert.alert(
+        ar ? 'تعذر فتح واتساب' : 'Could not open WhatsApp',
+        ar ? 'حاول مرة أخرى أو أعد المحاولة لاحقًا.' : 'Please try again or retry later.',
+      )
+    }
+  }
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
@@ -187,7 +200,7 @@ export default function ProductScreen({ route, navigation }: any) {
         />
         <TouchableOpacity
           accessibilityRole="button"
-          onPress={() => Linking.openURL(whatsappLink(orderMessage))}
+          onPress={() => void orderOnWhatsApp()}
           style={styles.whatsappButton}
         >
           <Feather name="message-circle" size={17} color={colors.white} />

@@ -1,5 +1,6 @@
 import { Metadata } from 'next'
 import ProductPageClient from './ProductPageClient'
+import { getProductCondition } from '@/lib/store/product-condition'
 
 interface ProductPageProps {
   params: { id: string }
@@ -114,7 +115,11 @@ export default function ProductPage({ params }: ProductPageProps) {
       .map((item: any) => item.product)
   }
 
-  const related = getRelatedProducts()
+  const normalizedProduct = { ...product, condition: getProductCondition(product) }
+  const related = getRelatedProducts().map((item: any) => ({
+    ...item,
+    condition: getProductCondition(item),
+  }))
 
   const structuredData = {
     '@context': 'https://schema.org',
@@ -139,7 +144,7 @@ export default function ProductPage({ params }: ProductPageProps) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
-      <ProductPageClient product={product} related={related} />
+      <ProductPageClient product={normalizedProduct} related={related} />
     </>
   )
 }
