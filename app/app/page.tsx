@@ -80,10 +80,13 @@ export default function AppComingSoonPage() {
               <Download className="h-5 w-5" />
               {ar ? 'تحميل تطبيق أندرويد (APK)' : 'Download Android App (APK)'}
             </a>
-            <span className="inline-flex cursor-not-allowed items-center gap-2.5 rounded-full border border-white/15 px-7 py-3.5 text-base font-bold text-gray-400">
+            <a
+              href="#ios-install"
+              className="inline-flex items-center gap-2.5 rounded-full border border-[#b08bd1]/50 bg-[#b08bd1]/10 px-7 py-3.5 text-base font-bold text-[#d9c8f2] transition hover:bg-[#b08bd1]/20"
+            >
               <Smartphone className="h-5 w-5" />
-              {ar ? 'آيفون (iOS) — قريبًا' : 'iPhone (iOS) — Coming Soon'}
-            </span>
+              {ar ? 'نسخة iPhone (iOS) — خطوات التثبيت' : 'iPhone (iOS) — Install Steps'}
+            </a>
             <p className="text-xs leading-relaxed text-gray-500">
               {ar
                 ? 'ملف APK مباشر — فعّل "التثبيت من مصادر غير معروفة" عند أول تشغيل.'
@@ -125,10 +128,47 @@ export default function AppComingSoonPage() {
         </div>
       </main>
 
+      {/* iOS install steps */}
+      <section id="ios-install" className="relative z-10 mx-auto max-w-3xl scroll-mt-10 px-6 pb-20">
+        <div className="rounded-3xl border border-[#b08bd1]/25 bg-white/[0.03] p-8 backdrop-blur">
+          <h2 className="text-2xl font-black text-white">
+            {ar ? 'كيفية تثبيت تطبيق INFOGRA على iPhone' : 'How to install INFOGRA on iPhone'}
+          </h2>
+          <ol className="mt-6 space-y-4">
+            {[
+              {
+                ar: 'حمّل تطبيق TestFlight مجانًا من App Store على جهاز iPhone.',
+                en: 'Download the free TestFlight app from the App Store on your iPhone.',
+              },
+              {
+                ar: 'افتح رابط التحميل الخاص بـ INFOGRA (سيظهر هنا فور نشر النسخة).',
+                en: 'Open the INFOGRA download link (it will appear here once the build is published).',
+              },
+              {
+                ar: 'اضغط "Open" ثم "Install" داخل TestFlight — وسيظهر التطبيق على شاشتك الرئيسية.',
+                en: 'Tap "Open" then "Install" in TestFlight — the app will appear on your home screen.',
+              },
+            ].map((s, i) => (
+              <li key={i} className="flex items-start gap-4">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#72689c] to-[#b08bd1] text-sm font-black text-white">
+                  {i + 1}
+                </span>
+                <p className="pt-1 text-sm leading-relaxed text-gray-300 md:text-base">{ar ? s.ar : s.en}</p>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-6 rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-xs leading-relaxed text-gray-400">
+            {ar
+              ? 'ملاحظة: لا يمكن تثبيت تطبيقات iOS من ملفات مباشرة مثل APK — Apple تتطلب التوزيع عبر TestFlight أو App Store، لذا ستحتاج الموافقة على برنامج Apple Developer.'
+              : 'Note: iOS apps cannot be installed from direct files like APK — Apple requires distribution via TestFlight or the App Store, which needs an Apple Developer account.'}
+          </p>
+        </div>
+      </section>
+
       {/* footer */}
       <footer className="relative z-10 border-t border-white/5 py-10 text-center">
         <p className="text-sm text-gray-500">
-          {ar ? 'نسخة Android متاحة الآن — نسخة iOS قريبًا.' : 'Android version available now — iOS version coming soon.'}
+          {ar ? 'نسخة Android متاحة للتحميل الآن — نسخة iOS عبر TestFlight قريبًا.' : 'Android version available now — iOS version via TestFlight coming soon.'}
         </p>
         <p className="mt-2 text-xs text-gray-600">© {new Date().getFullYear()} INFOGRA</p>
       </footer>
