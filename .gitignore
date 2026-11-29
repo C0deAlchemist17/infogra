@@ -10,6 +10,7 @@
 
 # next.js
 /.next/
+/.next-local-*/
 /out/
 
 # production
@@ -56,6 +57,14 @@ data/storage/products.json.bak-*
 
 # Mobile app dependencies
 mobile/node_modules/
+mobile/.expo/
+
+# Android signing credentials
+*.jks
+*.keystore
+
+# Built APK artifacts (served from public/downloads, too large for git)
+public/downloads/*.apk
 
 # Catalog backup snapshots directory
 data/storage/backups/

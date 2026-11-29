@@ -3,7 +3,7 @@
 import { useLanguage } from '@/providers/LanguageProvider'
 import {
   Smartphone, ShoppingBag, Search, Cpu, Bot, ShieldCheck, Package,
-  ArrowLeft, Sparkles, Bell,
+  ArrowLeft, Sparkles, Bell, Download,
 } from 'lucide-react'
 
 const FEATURES = [
@@ -54,12 +54,12 @@ export default function AppComingSoonPage() {
         <div>
           <span className="inline-flex items-center gap-2 rounded-full border border-[#b08bd1]/40 bg-[#b08bd1]/10 px-4 py-1.5 text-sm font-medium text-[#cbb3e6]">
             <Sparkles className="h-4 w-4" />
-            {ar ? 'قريباً' : 'Coming Soon'}
+            {ar ? 'متاح للتحميل' : 'Available Now'}
           </span>
           <h1 className="mt-6 text-4xl font-black leading-tight md:text-6xl">
             {ar ? 'تطبيق INFOGRA' : 'INFOGRA App'}
             <span className="mt-2 block bg-gradient-to-l from-[#4b86df] via-[#72689c] to-[#b08bd1] bg-clip-text text-transparent">
-              {ar ? 'قريباً' : 'Coming Soon'}
+              {ar ? 'حمّله الآن' : 'Download Now'}
             </span>
           </h1>
           <p className="mt-4 text-2xl font-bold text-white md:text-3xl">
@@ -70,6 +70,26 @@ export default function AppComingSoonPage() {
               ? 'تسوّق منتجاتك، قارن المواصفات، جمّع جهازك بنفسك، واستمتع بمساعدك الذكي — كل ده من تطبيق INFOGRA.'
               : 'Shop products, compare specs, build your own PC, and enjoy your smart assistant — all from the INFOGRA app.'}
           </p>
+
+          <div className="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+            <a
+              href="/downloads/infogra-release.apk"
+              download
+              className="inline-flex items-center gap-2.5 rounded-full bg-gradient-to-l from-[#1d54b8] to-[#72689c] px-7 py-3.5 text-base font-bold text-white shadow-[0_10px_40px_-10px_rgba(29,84,184,0.7)] transition hover:brightness-110"
+            >
+              <Download className="h-5 w-5" />
+              {ar ? 'تحميل تطبيق أندرويد (APK)' : 'Download Android App (APK)'}
+            </a>
+            <span className="inline-flex cursor-not-allowed items-center gap-2.5 rounded-full border border-white/15 px-7 py-3.5 text-base font-bold text-gray-400">
+              <Smartphone className="h-5 w-5" />
+              {ar ? 'آيفون (iOS) — قريبًا' : 'iPhone (iOS) — Coming Soon'}
+            </span>
+            <p className="text-xs leading-relaxed text-gray-500">
+              {ar
+                ? 'ملف APK مباشر — فعّل "التثبيت من مصادر غير معروفة" عند أول تشغيل.'
+                : 'Direct APK file — allow "install from unknown sources" on first launch.'}
+            </p>
+          </div>
 
           {/* phone mockup */}
           <div className="mt-10 lg:hidden">
@@ -108,7 +128,7 @@ export default function AppComingSoonPage() {
       {/* footer */}
       <footer className="relative z-10 border-t border-white/5 py-10 text-center">
         <p className="text-sm text-gray-500">
-          {ar ? 'التطبيق قيد التطوير حاليًا — سنعلن عن توفره قريبًا.' : 'The app is in development — we will announce availability soon.'}
+          {ar ? 'نسخة Android متاحة الآن — نسخة iOS قريبًا.' : 'Android version available now — iOS version coming soon.'}
         </p>
         <p className="mt-2 text-xs text-gray-600">© {new Date().getFullYear()} INFOGRA</p>
       </footer>
