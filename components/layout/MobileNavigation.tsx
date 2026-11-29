@@ -219,7 +219,7 @@ export default function MobileNavigation() {
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <nav className="flex-1 overflow-y-auto px-3 py-3" aria-label="Mobile navigation">
+            <nav className="min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-y-contain px-3 py-3 [-webkit-overflow-scrolling:touch]" aria-label="Mobile navigation">
               {mainNavigation.map((item) => (
                 <Link
                   key={item.name}
