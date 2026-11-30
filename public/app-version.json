@@ -1,14 +1,14 @@
 {
   "android": {
     "minVersion": "0.1.4",
-    "latestVersion": "0.1.4",
-    "apkUrl": "https://github.com/C0deAlchemist17/infogra/releases/download/android-v0.1.4/infogra-release.apk",
+    "latestVersion": "0.1.5",
+    "apkUrl": "https://github.com/C0deAlchemist17/infogra/releases/download/android-v0.1.5/infogra-release.apk",
     "messageEn": "A new version of the INFOGRA app is available with important fixes. Please update to continue.",
     "messageAr": "إصدار جديد من تطبيق INFOGRA متاح مع إصلاحات مهمة. يرجى التحديث للمتابعة."
   },
   "ios": {
     "minVersion": "0.0.0",
-    "latestVersion": "0.1.4",
+    "latestVersion": "0.1.5",
     "updateUrl": "https://www.infogra.tech/app",
     "messageEn": "INFOGRA for iPhone is available — add it to your home screen from the app page.",
     "messageAr": "تطبيق INFOGRA لـ iPhone متاح — أضفه إلى شاشتك الرئيسية من صفحة التطبيق."

@@ -2,7 +2,7 @@
   "expo": {
     "name": "INFOGRA",
     "slug": "infogra",
-    "version": "0.1.4",
+    "version": "0.1.5",
     "icon": "./assets/icon.png",
     "platforms": [
       "ios",
@@ -26,7 +26,7 @@
     "android": {
       "package": "tech.infogra.app",
       "permissions": [],
-      "versionCode": 5,
+      "versionCode": 6,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#020919"

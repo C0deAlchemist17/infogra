@@ -19,7 +19,8 @@ import PcBuilderScreen from './src/screens/PcBuilderScreen'
 import MoreScreen from './src/screens/MoreScreen'
 import MaintenanceScreen from './src/screens/MaintenanceScreen'
 import ForceUpdateScreen from './src/screens/ForceUpdateScreen'
-import { checkForMandatoryUpdate, AppUpdateInfo } from './src/appUpdate'
+import UpdateAvailablePopup from './src/components/UpdateAvailablePopup'
+import { checkForUpdate, AppUpdateInfo } from './src/appUpdate'
 
 const Tab = createBottomTabNavigator()
 const Stack = createNativeStackNavigator()
@@ -63,7 +64,7 @@ export default function App() {
   const [update, setUpdate] = useState<AppUpdateInfo | null>(null)
 
   useEffect(() => {
-    checkForMandatoryUpdate().then(setUpdate)
+    checkForUpdate().then(setUpdate)
   }, [])
 
   if (update === null) {
@@ -76,7 +77,7 @@ export default function App() {
     )
   }
 
-  if (update.required) {
+  if (update.status === 'required') {
     return (
       <SafeAreaProvider>
         <LocaleProvider>
@@ -107,6 +108,7 @@ export default function App() {
               <Stack.Screen name="Cart" component={CartScreen} />
             </Stack.Navigator>
           </NavigationContainer>
+          {update.status === 'available' ? <UpdateAvailablePopup info={update} /> : null}
         </CartProvider>
       </LocaleProvider>
     </SafeAreaProvider>
