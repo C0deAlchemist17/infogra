@@ -1,4 +1,5 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
+import { ActivityIndicator, View } from 'react-native'
 import { NavigationContainer } from '@react-navigation/native'
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
@@ -17,6 +18,8 @@ import AssistantScreen from './src/screens/AssistantScreen'
 import PcBuilderScreen from './src/screens/PcBuilderScreen'
 import MoreScreen from './src/screens/MoreScreen'
 import MaintenanceScreen from './src/screens/MaintenanceScreen'
+import ForceUpdateScreen from './src/screens/ForceUpdateScreen'
+import { checkForMandatoryUpdate, AppUpdateInfo } from './src/appUpdate'
 
 const Tab = createBottomTabNavigator()
 const Stack = createNativeStackNavigator()
@@ -57,6 +60,32 @@ function Tabs() {
 }
 
 export default function App() {
+  const [update, setUpdate] = useState<AppUpdateInfo | null>(null)
+
+  useEffect(() => {
+    checkForMandatoryUpdate().then(setUpdate)
+  }, [])
+
+  if (update === null) {
+    return (
+      <SafeAreaProvider>
+        <View style={{ flex: 1, backgroundColor: colors.bg, alignItems: 'center', justifyContent: 'center' }}>
+          <ActivityIndicator color={colors.primaryLight} />
+        </View>
+      </SafeAreaProvider>
+    )
+  }
+
+  if (update.required) {
+    return (
+      <SafeAreaProvider>
+        <LocaleProvider>
+          <ForceUpdateScreen info={update} />
+        </LocaleProvider>
+      </SafeAreaProvider>
+    )
+  }
+
   return (
     <SafeAreaProvider>
       <LocaleProvider>
