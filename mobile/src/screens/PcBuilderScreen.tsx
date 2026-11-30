@@ -41,20 +41,41 @@ export default function PcBuilderScreen() {
   const [loading, setLoading] = useState(false)
   const [loadError, setLoadError] = useState(false)
   const [search, setSearch] = useState('')
+  const [pcBrand, setPcBrand] = useState('all')
+  const [pcSort, setPcSort] = useState('default')
+  const [pcInStock, setPcInStock] = useState(false)
+  const [pcHideConflicts, setPcHideConflicts] = useState(false)
+  const [pcMinPrice, setPcMinPrice] = useState('')
+  const [pcMaxPrice, setPcMaxPrice] = useState('')
+  const [pcBrands, setPcBrands] = useState<string[]>([])
   const [validation, setValidation] = useState<PcBuildValidation | null>(null)
   const [validationError, setValidationError] = useState(false)
   const [validating, setValidating] = useState(false)
   const requestId = useRef(0)
 
   const buildJson = JSON.stringify(Object.fromEntries(Object.entries(build).map(([key, item]) => [key, item.id])))
+  // Mirrors the API rule: compatibility filtering needs another slot selected.
+  const hasCompatContext = activeSlot !== 'fans' && Object.keys(build).some((key) => key !== activeSlot)
 
   const load = useCallback(async () => {
     const currentRequestId = ++requestId.current
     setLoading(true)
     setLoadError(false)
     try {
-      const response = await fetchPcComponents(activeSlot, { search: search || undefined, build: buildJson })
-      if (currentRequestId === requestId.current) setItems(response.products || [])
+      const response = await fetchPcComponents(activeSlot, {
+        search: search || undefined,
+        brand: pcBrand,
+        minPrice: pcMinPrice ? Number(pcMinPrice) : undefined,
+        maxPrice: pcMaxPrice ? Number(pcMaxPrice) : undefined,
+        inStock: pcInStock,
+        hideConflicts: hasCompatContext && pcHideConflicts,
+        sort: pcSort,
+        build: buildJson,
+      })
+      if (currentRequestId === requestId.current) {
+        setItems(response.products || [])
+        setPcBrands(response.filters?.brands || [])
+      }
     } catch (error) {
       if (currentRequestId === requestId.current) {
         console.error('Unable to load PC components.', error)
@@ -63,7 +84,7 @@ export default function PcBuilderScreen() {
     } finally {
       if (currentRequestId === requestId.current) setLoading(false)
     }
-  }, [activeSlot, search, buildJson])
+  }, [activeSlot, search, buildJson, hasCompatContext, pcBrand, pcSort, pcInStock, pcHideConflicts, pcMinPrice, pcMaxPrice])
 
   useEffect(() => {
     const timeout = setTimeout(() => void load(), 300)
@@ -222,6 +243,40 @@ export default function PcBuilderScreen() {
         {search ? <TouchableOpacity onPress={() => setSearch('')} accessibilityRole="button" accessibilityLabel={t('clear')}><Feather name="x-circle" size={15} color={colors.textMuted} /></TouchableOpacity> : null}
       </View>
 
+      {/* Component filters */}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterChips}>
+        <PcChip label={ar ? 'الكل' : 'All'} active={pcBrand === 'all'} onPress={() => setPcBrand('all')} />
+        {pcBrands.map((b) => (
+          <PcChip key={b} label={b} active={pcBrand === b} onPress={() => setPcBrand(pcBrand === b ? 'all' : b)} />
+        ))}
+      </ScrollView>
+      <View style={[styles.filterRow, ar && styles.rtl]}>
+        {([['default', ar ? 'الافتراضي' : 'Default'], ['price-low', ar ? 'السعر ↑' : 'Price ↑'], ['price-high', ar ? 'السعر ↓' : 'Price ↓'], ['name-asc', ar ? 'الاسم' : 'Name']] as const).map(([value, label]) => (
+          <TouchableOpacity key={value} onPress={() => setPcSort(value)}
+            style={[styles.filterChip, pcSort === value && styles.filterChipActive]} accessibilityRole="button">
+            <Text style={[styles.filterChipText, pcSort === value && styles.filterChipTextActive]}>{label}</Text>
+          </TouchableOpacity>
+        ))}
+        <TouchableOpacity onPress={() => setPcInStock((v) => !v)}
+          style={[styles.filterChip, pcInStock && styles.filterChipActive]} accessibilityRole="button">
+          <Text style={[styles.filterChipText, pcInStock && styles.filterChipTextActive]}>{ar ? 'المتوفر' : 'In stock'}</Text>
+        </TouchableOpacity>
+        {hasCompatContext ? (
+          <TouchableOpacity onPress={() => setPcHideConflicts((v) => !v)}
+            style={[styles.filterChip, pcHideConflicts && styles.filterChipActive]} accessibilityRole="button">
+            <Text style={[styles.filterChipText, pcHideConflicts && styles.filterChipTextActive]}>{ar ? 'إخفاء التعارضات' : 'Hide conflicts'}</Text>
+          </TouchableOpacity>
+        ) : null}
+      </View>
+      <View style={[styles.priceRow, ar && styles.rtl]}>
+        <TextInput value={pcMinPrice} onChangeText={(v) => setPcMinPrice(v.replace(/\D/g, ''))} inputMode="numeric"
+          placeholder={ar ? 'من (ج.م)' : 'Min EGP'} placeholderTextColor={colors.textMuted}
+          style={[styles.priceInput, ar && styles.textRight]} />
+        <TextInput value={pcMaxPrice} onChangeText={(v) => setPcMaxPrice(v.replace(/\D/g, ''))} inputMode="numeric"
+          placeholder={ar ? 'إلى (ج.م)' : 'Max EGP'} placeholderTextColor={colors.textMuted}
+          style={[styles.priceInput, ar && styles.textRight]} />
+      </View>
+
       {loading ? (
         <View style={styles.centerState}>
           <ActivityIndicator color={colors.primaryLight} />
@@ -301,6 +356,14 @@ export default function PcBuilderScreen() {
   )
 }
 
+function PcChip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
+  return (
+    <TouchableOpacity onPress={onPress} style={[styles.pcChip, active && styles.pcChipActive]} activeOpacity={0.82}>
+      <Text style={[styles.pcChipText, active && styles.pcChipTextActive]} numberOfLines={1}>{label}</Text>
+    </TouchableOpacity>
+  )
+}
+
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   header: { flexDirection: 'row', alignItems: 'center', gap: 11, paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.sm },
@@ -345,6 +408,18 @@ const styles = StyleSheet.create({
   catalogSubtitle: { color: colors.textMuted, fontSize: 9, marginTop: 3 },
   searchWrap: { minHeight: 42, flexDirection: 'row', alignItems: 'center', gap: 9, marginHorizontal: spacing.lg, marginBottom: 8, paddingHorizontal: 12, borderRadius: radius.md, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
   search: { flex: 1, minHeight: 40, color: colors.text, fontSize: 11, paddingVertical: 8 },
+  filterChips: { gap: 6, paddingHorizontal: spacing.lg, paddingBottom: 6 },
+  pcChip: { maxWidth: 140, minHeight: 28, justifyContent: 'center', paddingHorizontal: 10, borderRadius: radius.pill, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
+  pcChipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  pcChipText: { color: colors.textDim, fontSize: 9, fontWeight: '700' },
+  pcChipTextActive: { color: colors.white },
+  filterRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, paddingHorizontal: spacing.lg, paddingBottom: 6 },
+  filterChip: { minHeight: 28, justifyContent: 'center', paddingHorizontal: 10, borderRadius: radius.pill, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border },
+  filterChipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  filterChipText: { color: colors.textDim, fontSize: 9, fontWeight: '700' },
+  filterChipTextActive: { color: colors.white },
+  priceRow: { flexDirection: 'row', gap: 8, paddingHorizontal: spacing.lg, paddingBottom: 8 },
+  priceInput: { flex: 1, minHeight: 34, paddingHorizontal: 10, borderRadius: radius.md, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, color: colors.text, fontSize: 11 },
   centerState: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 28 },
   stateTitle: { color: colors.text, fontSize: 14, fontWeight: '800', marginTop: 12 },
   stateText: { color: colors.textMuted, fontSize: 10, textAlign: 'center', marginTop: 7 },

@@ -30,6 +30,10 @@ export default function StoreScreen({ navigation, route }: any) {
   const [debounced, setDebounced] = useState(search)
   const [category, setCategory] = useState(route.params?.category || 'all')
   const [condition, setCondition] = useState('all')
+  const [brand, setBrand] = useState('all')
+  const [inStockOnly, setInStockOnly] = useState(false)
+  const [minPrice, setMinPrice] = useState('')
+  const [maxPrice, setMaxPrice] = useState('')
   const [sort, setSort] = useState('default')
   const [page, setPage] = useState(1)
   const [loadError, setLoadError] = useState(false)
@@ -58,6 +62,10 @@ export default function StoreScreen({ navigation, route }: any) {
         search: debounced || undefined,
         category,
         condition: condition === 'all' ? undefined : condition,
+        brand: brand === 'all' ? undefined : brand,
+        inStock: inStockOnly || undefined,
+        minPrice: minPrice ? Number(minPrice) : undefined,
+        maxPrice: maxPrice ? Number(maxPrice) : undefined,
         sort: sort === 'default' ? undefined : sort,
         page: nextPage,
         limit: 24,
@@ -72,7 +80,7 @@ export default function StoreScreen({ navigation, route }: any) {
       setLoading(false)
       setLoadingMore(false)
     }
-  }, [category, condition, debounced, sort])
+  }, [category, condition, debounced, brand, inStockOnly, minPrice, maxPrice, sort])
 
   useEffect(() => {
     setLoading(true)
@@ -89,6 +97,7 @@ export default function StoreScreen({ navigation, route }: any) {
   }
 
   const categories = data?.facets?.categories || []
+  const brands = (data?.facets?.brands || []).slice(0, 15)
   const sortLabel = (value: string) => {
     if (value === 'price-low') return t('sortPriceLow')
     if (value === 'price-high') return t('sortPriceHigh')
@@ -142,6 +151,15 @@ export default function StoreScreen({ navigation, route }: any) {
           ))}
         </ScrollView>
 
+        {brands.length > 0 && (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+            <FilterChip label={t('all')} active={brand === 'all'} onPress={() => { setBrand('all'); setPage(1) }} />
+            {brands.map(({ brand: b }) => (
+              <FilterChip key={b} label={b} active={brand === b} onPress={() => { setBrand(brand === b ? 'all' : b); setPage(1) }} />
+            ))}
+          </ScrollView>
+        )}
+
         <View style={[styles.filterRow, ar && styles.rtl]}>
           <View style={styles.conditionGroup}>
             {CONDITIONS.map((value) => {
@@ -159,6 +177,13 @@ export default function StoreScreen({ navigation, route }: any) {
               )
             })}
           </View>
+          <TouchableOpacity
+            onPress={() => { setInStockOnly((v) => !v); setPage(1) }}
+            style={[styles.conditionChip, inStockOnly && styles.conditionChipActive]}
+            accessibilityRole="button"
+          >
+            <Text style={[styles.conditionText, inStockOnly && styles.conditionTextActive]}>{ar ? 'المتوفر' : 'In stock'}</Text>
+          </TouchableOpacity>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.sortOptions}>
             {SORTS.map((value) => (
               <TouchableOpacity
@@ -172,6 +197,14 @@ export default function StoreScreen({ navigation, route }: any) {
               </TouchableOpacity>
             ))}
           </ScrollView>
+        </View>
+        <View style={[styles.priceRow, ar && styles.rtl]}>
+          <TextInput value={minPrice} onChangeText={(v) => { setMinPrice(v.replace(/\D/g, '')); setPage(1) }} inputMode="numeric"
+            placeholder={ar ? 'من (ج.م)' : 'Min EGP'} placeholderTextColor={colors.textMuted}
+            style={[styles.priceInput, ar && styles.textRight]} />
+          <TextInput value={maxPrice} onChangeText={(v) => { setMaxPrice(v.replace(/\D/g, '')); setPage(1) }} inputMode="numeric"
+            placeholder={ar ? 'إلى (ج.م)' : 'Max EGP'} placeholderTextColor={colors.textMuted}
+            style={[styles.priceInput, ar && styles.textRight]} />
         </View>
       </View>
 
@@ -247,6 +280,8 @@ const styles = StyleSheet.create({
   sortChipActive: { backgroundColor: 'rgba(128,116,242,0.16)' },
   sortText: { color: colors.textMuted, fontSize: 9, fontWeight: '700' },
   sortTextActive: { color: colors.accentLight },
+  priceRow: { flexDirection: 'row', gap: 8, paddingHorizontal: spacing.lg, paddingBottom: 8 },
+  priceInput: { flex: 1, minHeight: 32, paddingHorizontal: 10, borderRadius: radius.md, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, color: colors.text, fontSize: 11 },
   productList: { paddingHorizontal: 10, paddingBottom: 24, flexGrow: 1 },
   productRow: { justifyContent: 'flex-start' },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12 },

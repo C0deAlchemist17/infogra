@@ -59,6 +59,7 @@ export interface ProductQuery {
   maxPrice?: number
   inStock?: boolean
   accessoryType?: string
+  facets?: string[]
   sort?: string
   page?: number
   limit?: number
@@ -74,6 +75,7 @@ export function fetchProducts(q: ProductQuery = {}): Promise<ProductListResponse
   if (q.maxPrice) params.set('maxPrice', String(q.maxPrice))
   if (q.inStock) params.set('inStock', 'true')
   if (q.accessoryType) params.set('accessoryType', q.accessoryType)
+  for (const facet of q.facets || []) params.append('facet', facet)
   if (q.sort) params.set('sort', q.sort)
   params.set('page', String(q.page || 1))
   params.set('limit', String(q.limit || 24))
@@ -97,9 +99,25 @@ export interface PcBuilderItem {
   compatReason?: string
 }
 
-export function fetchPcComponents(slot: PcBuilderSlot, opts: { search?: string; build?: string; page?: number } = {}) {
+export function fetchPcComponents(slot: PcBuilderSlot, opts: {
+  search?: string
+  brand?: string
+  minPrice?: number
+  maxPrice?: number
+  inStock?: boolean
+  hideConflicts?: boolean
+  sort?: string
+  build?: string
+  page?: number
+} = {}) {
   const params = new URLSearchParams({ slot, limit: '24' })
   if (opts.search) params.set('search', opts.search)
+  if (opts.brand && opts.brand !== 'all') params.set('brand', opts.brand)
+  if (opts.minPrice) params.set('minPrice', String(opts.minPrice))
+  if (opts.maxPrice) params.set('maxPrice', String(opts.maxPrice))
+  if (opts.inStock) params.set('inStock', 'true')
+  if (opts.hideConflicts) params.set('hideConflicts', 'true')
+  if (opts.sort && opts.sort !== 'default') params.set('sort', opts.sort)
   if (opts.build) params.set('build', opts.build)
   if (opts.page) params.set('page', String(opts.page))
   return get<{ slot: string; label: string; products: PcBuilderItem[]; pagination: { page: number; limit: number; total: number; totalPages: number }; filters?: { brands: string[] } }>(`/api/pc-builder?${params}`)
