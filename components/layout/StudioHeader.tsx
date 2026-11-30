@@ -38,6 +38,7 @@ const StudioHeader = () => {
       'Search': 'nav.search',
       'Build PC': 'nav.buildpc',
       'App': 'nav.app',
+      'Academy': 'nav.academy',
       'Web Development': 'services.web',
       'Mobile Apps': 'services.mobile',
       'UI/UX Design': 'services.uiux',

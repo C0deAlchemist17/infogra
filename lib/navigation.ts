@@ -10,6 +10,7 @@ export const mainNavigation: NavItem[] = [
   { name: 'Store', href: '/store' },
   { name: 'Build PC', href: '/build-your-pc' },
   { name: 'App', href: '/app' },
+  { name: 'Academy', href: '/academy' },
   {
     name: 'Services',
     href: '/services',
@@ -42,6 +43,7 @@ export const footerNavigation = {
     { name: 'Consulting', href: '/services#consulting' },
   ],
   resources: [
+    { name: 'INFOGRA Academy', href: '/academy' },
     { name: 'FAQ', href: '/faq' },
     { name: 'Industries', href: '/industries' },
     { name: 'Contact', href: '/contact' },

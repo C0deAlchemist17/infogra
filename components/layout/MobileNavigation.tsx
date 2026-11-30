@@ -154,6 +154,7 @@ export default function MobileNavigation() {
       Store: 'المتجر',
       'Build PC': 'جمّع جهازك',
       App: 'التطبيق',
+      Academy: 'الأكاديمية',
       Services: 'الخدمات',
       Work: 'الأعمال',
       About: 'من نحن',

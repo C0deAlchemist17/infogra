@@ -18,6 +18,7 @@ const staticRoutes = [
   '/privacy-policy',
   '/terms',
   '/app',
+  '/academy',
   '/assistant',
   '/build-your-pc',
   '/store',

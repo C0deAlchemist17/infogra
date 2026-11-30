@@ -4,7 +4,7 @@ export type TranslationKey =
   // Site
   | 'site.name' | 'site.tagline'
   // Nav
-  | 'nav.home' | 'nav.store' | 'nav.services' | 'nav.work' | 'nav.about' | 'nav.contact' | 'nav.search' | 'nav.menu' | 'nav.buildpc' | 'nav.app'
+  | 'nav.home' | 'nav.store' | 'nav.services' | 'nav.work' | 'nav.about' | 'nav.contact' | 'nav.search' | 'nav.menu' | 'nav.buildpc' | 'nav.app' | 'nav.academy'
   // Services dropdown
   | 'services.web' | 'services.mobile' | 'services.uiux' | 'services.branding' | 'services.ai' | 'services.cloud'
   // CTA buttons
@@ -20,7 +20,7 @@ export type TranslationKey =
   | 'footer.madeWith' | 'footer.inEgypt'
   | 'footer.linkAbout' | 'footer.linkTeam' | 'footer.linkCaseStudies' | 'footer.linkPortfolio'
   | 'footer.linkWebDev' | 'footer.linkUiUx' | 'footer.linkMarketing' | 'footer.linkConsulting'
-  | 'footer.linkFaq' | 'footer.linkIndustries' | 'footer.linkContact'
+  | 'footer.linkFaq' | 'footer.linkIndustries' | 'footer.linkContact' | 'footer.linkAcademy'
   | 'footer.linkPrivacy' | 'footer.linkTerms'
   // Hero
   | 'hero.badge' | 'hero.title.line1' | 'hero.title.line2' | 'hero.subtitle' | 'hero.scroll'
@@ -115,7 +115,7 @@ export const translations: Record<Locale, TranslationMap> = {
     'site.name': 'INFOGRA',
     'site.tagline': 'Digital Experience Architects',
     'nav.home': 'Home', 'nav.store': 'Store', 'nav.services': 'Services', 'nav.work': 'Work',
-    'nav.about': 'About', 'nav.contact': 'Contact', 'nav.search': 'Search', 'nav.menu': 'Menu', 'nav.buildpc': 'Build Your PC', 'nav.app': 'App',
+    'nav.about': 'About', 'nav.contact': 'Contact', 'nav.search': 'Search', 'nav.menu': 'Menu', 'nav.buildpc': 'Build Your PC', 'nav.app': 'App', 'nav.academy': 'Academy',
     'services.web': 'Web Development', 'services.mobile': 'Mobile Apps', 'services.uiux': 'UI/UX Design',
     'services.branding': 'Complete brand identity and visual strategy', 'services.ai': 'AI Solutions', 'services.cloud': 'Cloud Services',
     'cta.getStarted': 'Get Started', 'cta.startProject': 'Start Your Project', 'cta.viewWork': 'View Our Work',
@@ -137,7 +137,7 @@ export const translations: Record<Locale, TranslationMap> = {
     'footer.linkAbout': 'About Us', 'footer.linkTeam': 'Our Team', 'footer.linkCaseStudies': 'Case Studies',
     'footer.linkPortfolio': 'Portfolio', 'footer.linkWebDev': 'Web Development', 'footer.linkUiUx': 'UI/UX Design',
     'footer.linkMarketing': 'Digital Marketing', 'footer.linkConsulting': 'Consulting',
-    'footer.linkFaq': 'FAQ', 'footer.linkIndustries': 'Industries',
+    'footer.linkFaq': 'FAQ', 'footer.linkIndustries': 'Industries', 'footer.linkAcademy': 'INFOGRA Academy',
     'footer.linkContact': 'Contact',
     'footer.linkPrivacy': 'Privacy Policy', 'footer.linkTerms': 'Terms of Service',
     'hero.badge': 'Premium Digital Agency',
@@ -344,7 +344,7 @@ export const translations: Record<Locale, TranslationMap> = {
   ar: {
     'site.name': 'إنفوجرا', 'site.tagline': 'مهندسي التجارب الرقمية',
     'nav.home': 'الرئيسية', 'nav.store': 'المتجر', 'nav.services': 'الخدمات', 'nav.work': 'أعمالنا',
-    'nav.about': 'عن الشركة', 'nav.contact': 'تواصل معنا', 'nav.search': 'بحث', 'nav.menu': 'القائمة', 'nav.buildpc': 'جمّع جهازك', 'nav.app': 'التطبيق',
+    'nav.about': 'عن الشركة', 'nav.contact': 'تواصل معنا', 'nav.search': 'بحث', 'nav.menu': 'القائمة', 'nav.buildpc': 'جمّع جهازك', 'nav.app': 'التطبيق', 'nav.academy': 'الأكاديمية',
     'services.web': 'تطوير المواقع', 'services.mobile': 'تطبيقات الجوال', 'services.uiux': 'تصميم UI/UX',
     'services.branding': 'هوية تجارية متكاملة واستراتيجية بصرية', 'services.ai': 'حلول الذكاء الاصطناعي', 'services.cloud': 'الخدمات السحابية',
     'cta.getStarted': 'ابدأ مشروعك', 'cta.startProject': 'ابدأ مشروعك', 'cta.viewWork': 'شاهد أعمالنا',
@@ -366,7 +366,7 @@ export const translations: Record<Locale, TranslationMap> = {
     'footer.linkAbout': 'من نحن', 'footer.linkTeam': 'فريقنا', 'footer.linkCaseStudies': 'دراسات الحالة',
     'footer.linkPortfolio': 'معرض الأعمال', 'footer.linkWebDev': 'تطوير المواقع', 'footer.linkUiUx': 'تصميم UI/UX',
     'footer.linkMarketing': 'التسويق الرقمي', 'footer.linkConsulting': 'الاستشارات',
-    'footer.linkFaq': 'الأسئلة الشائعة', 'footer.linkIndustries': 'المجالات',
+    'footer.linkFaq': 'الأسئلة الشائعة', 'footer.linkIndustries': 'المجالات', 'footer.linkAcademy': 'أكاديمية INFOGRA',
     'footer.linkContact': 'تواصل معنا',
     'footer.linkPrivacy': 'سياسة الخصوصية', 'footer.linkTerms': 'شروط الخدمة',
     'hero.badge': 'وكالة رقمية متميزة',

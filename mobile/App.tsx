@@ -17,6 +17,7 @@ import CartScreen from './src/screens/CartScreen'
 import AssistantScreen from './src/screens/AssistantScreen'
 import PcBuilderScreen from './src/screens/PcBuilderScreen'
 import MoreScreen from './src/screens/MoreScreen'
+import AcademyScreen from './src/screens/AcademyScreen'
 import MaintenanceScreen from './src/screens/MaintenanceScreen'
 import ForceUpdateScreen from './src/screens/ForceUpdateScreen'
 import UpdateAvailablePopup from './src/components/UpdateAvailablePopup'
@@ -106,6 +107,7 @@ export default function App() {
               <Stack.Screen name="Main" component={Tabs} />
               <Stack.Screen name="Product" component={ProductScreen} />
               <Stack.Screen name="Cart" component={CartScreen} />
+              <Stack.Screen name="Academy" component={AcademyScreen} />
             </Stack.Navigator>
           </NavigationContainer>
           {update.status === 'available' ? <UpdateAvailablePopup info={update} /> : null}

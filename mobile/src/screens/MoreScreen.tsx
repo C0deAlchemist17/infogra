@@ -55,6 +55,15 @@ export default function MoreScreen({ navigation }: any) {
           <Text style={[styles.brandNote, ar && styles.textRight]}>{ar ? 'حلول تقنية موثوقة، وخدمة تبدأ من احتياجك.' : 'Trusted technology and support built around what you need.'}</Text>
         </View>
 
+        <TouchableOpacity style={[styles.maintenanceCard, ar && styles.rtl]} onPress={() => navigation.navigate('Academy')} accessibilityRole="button">
+          <View style={styles.maintenanceIcon}><Feather name="book-open" size={18} color={colors.primaryLight} /></View>
+          <View style={styles.maintenanceCopy}>
+            <Text style={[styles.maintenanceTitle, ar && styles.textRight]}>{t('academy')}</Text>
+            <Text style={[styles.maintenanceSub, ar && styles.textRight]}>{t('academySub')}</Text>
+          </View>
+          <Feather name={ar ? 'chevron-left' : 'chevron-right'} size={18} color={colors.textMuted} />
+        </TouchableOpacity>
+
         <TouchableOpacity style={[styles.maintenanceCard, ar && styles.rtl]} onPress={() => navigation.navigate('Maintenance')} accessibilityRole="button">
           <View style={styles.maintenanceIcon}><Feather name="tool" size={18} color={colors.primaryLight} /></View>
           <View style={styles.maintenanceCopy}>

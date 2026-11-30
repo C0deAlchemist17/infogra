@@ -17,6 +17,7 @@ const footerLinkTranslations: Record<string, TranslationKey> = {
   '/services#ui-ux': 'footer.linkUiUx',
   '/services#marketing': 'footer.linkMarketing',
   '/services#consulting': 'footer.linkConsulting',
+  '/academy': 'footer.linkAcademy',
   '/faq': 'footer.linkFaq',
   '/industries': 'footer.linkIndustries',
   '/contact': 'footer.linkContact',
