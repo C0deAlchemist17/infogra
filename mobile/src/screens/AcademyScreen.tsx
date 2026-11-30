@@ -98,6 +98,44 @@ export default function AcademyScreen({ navigation }: any) {
           </View>
         ))}
 
+        {/* Awards & recognition */}
+        <View style={[styles.infoCard, ar && styles.rtl]}>
+          <View style={styles.infoIcon}><Feather name="award" size={16} color="#fbbf24" /></View>
+          <View style={styles.infoCopy}>
+            <Text style={[styles.infoTitle, ar && styles.textRight]}>{ar ? 'تكريمات وجوائز' : 'Awards & Recognition'}</Text>
+            <Text style={[styles.infoText, ar && styles.textRight]}>
+              {ar
+                ? 'معترف بنا في Techne Summit — أكبر فعالية تقنية وريادة أعمال في البحر المتوسط — بما فيها نسخة 2022.'
+                : 'Recognized at Techne Summit — the largest tech & entrepreneurship event in the Mediterranean — including the 2022 edition.'}
+            </Text>
+          </View>
+        </View>
+
+        {/* Instructors */}
+        <Text style={[styles.sectionTitle, ar && styles.textRight]}>{ar ? 'مدربونا' : 'Our Instructors'}</Text>
+        <View style={styles.courseCard}>
+          <View style={[styles.courseTop, ar && styles.rtl]}>
+            <View style={styles.courseIcon}><Feather name="user-check" size={18} color={colors.primaryLight} /></View>
+            <View style={styles.courseInfo}>
+              <Text style={[styles.courseTitle, ar && styles.textRight]}>{ar ? 'م. عمر فرحات' : 'Eng. Omar Farahat'}</Text>
+              <Text style={[styles.courseDesc, ar && styles.textRight]}>{ar ? 'مؤسس لجنة UI/UX · مهندس — مرشد طلاب من أول تصميم لمنتجات حقيقية' : 'Founder, UI/UX Committee · Engineer — mentors students from first design to real products'}</Text>
+            </View>
+          </View>
+        </View>
+
+        {/* Student success */}
+        <View style={[styles.infoCard, ar && styles.rtl]}>
+          <View style={styles.infoIcon}><Feather name="globe" size={16} color="#34d399" /></View>
+          <View style={styles.infoCopy}>
+            <Text style={[styles.infoTitle, ar && styles.textRight]}>{ar ? 'طلابنا بيشتغلوا في شركات عالمية' : 'Our students work at global companies'}</Text>
+            <Text style={[styles.infoText, ar && styles.textRight]}>
+              {ar
+                ? 'خريجونا شغالين عن بُعد من كندا وأوروبا والخليج وأمريكا — كندا · الإمارات · السعودية · أوروبا · أمريكا'
+                : 'Our graduates work remotely from Canada, Europe, the Gulf & the US — Canada · UAE · Saudi Arabia · Europe · USA'}
+            </Text>
+          </View>
+        </View>
+
         <View style={[styles.bundleCard, ar && styles.rtl]}>
           <View style={styles.bundleIcon}><Feather name="gift" size={18} color="#34d399" /></View>
           <View style={styles.bundleInfo}>
@@ -142,6 +180,11 @@ const styles = StyleSheet.create({
   priceTag: { color: '#34d399', fontSize: 7, fontWeight: '700', marginTop: 2 },
   enrollBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, marginTop: 12, minHeight: 40, borderRadius: radius.md, backgroundColor: '#25D366' },
   enrollText: { color: '#fff', fontSize: 11, fontWeight: '800' },
+  infoCard: { flexDirection: 'row', alignItems: 'flex-start', gap: 11, padding: 13, borderRadius: radius.lg, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, marginBottom: 12 },
+  infoIcon: { width: 34, height: 34, borderRadius: 11, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  infoCopy: { flex: 1 },
+  infoTitle: { color: colors.text, fontSize: 11, fontWeight: '800' },
+  infoText: { color: colors.textDim, fontSize: 9, marginTop: 4, lineHeight: 14 },
   bundleCard: { flexDirection: 'row', alignItems: 'center', gap: 11, marginTop: 4, padding: 14, borderRadius: radius.lg, backgroundColor: 'rgba(52,211,153,0.08)', borderWidth: 1, borderColor: 'rgba(52,211,153,0.25)' },
   bundleIcon: { width: 38, height: 38, borderRadius: 12, backgroundColor: 'rgba(52,211,153,0.15)', alignItems: 'center', justifyContent: 'center' },
   bundleInfo: { flex: 1 },

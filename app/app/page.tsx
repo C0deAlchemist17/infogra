@@ -73,7 +73,7 @@ export default function AppComingSoonPage() {
 
           <div className="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
             <a
-              href="https://github.com/C0deAlchemist17/infogra/releases/download/android-v0.1.6/infogra-release.apk"
+              href="https://github.com/C0deAlchemist17/infogra/releases/download/android-v0.1.7/infogra-release.apk"
               download
               className="inline-flex items-center gap-2.5 rounded-full bg-gradient-to-l from-[#1d54b8] to-[#72689c] px-7 py-3.5 text-base font-bold text-white shadow-[0_10px_40px_-10px_rgba(29,84,184,0.7)] transition hover:brightness-110"
             >
