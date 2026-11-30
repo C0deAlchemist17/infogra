@@ -6,7 +6,7 @@ import { useLanguage } from '@/providers/LanguageProvider'
 import { X, Apple, Download, Smartphone } from 'lucide-react'
 
 const DISMISS_KEY = 'infogra-app-popup-dismissed'
-const APK_URL = 'https://github.com/C0deAlchemist17/infogra/releases/download/android-v0.1.3/infogra-release.apk'
+const APK_URL = 'https://github.com/C0deAlchemist17/infogra/releases/download/android-v0.1.4/infogra-release.apk'
 
 export default function AppDownloadPopup() {
   const { locale } = useLanguage()
