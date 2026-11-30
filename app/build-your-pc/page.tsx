@@ -46,6 +46,19 @@ interface SelectedProduct {
   url?: string
 }
 
+interface SelectorFilters {
+  brand: string
+  minPrice: string
+  maxPrice: string
+  inStock: boolean
+  hideConflicts: boolean
+  sort: string
+}
+
+const DEFAULT_SELECTOR_FILTERS: SelectorFilters = {
+  brand: 'all', minPrice: '', maxPrice: '', inStock: false, hideConflicts: false, sort: 'default',
+}
+
 interface SelectorProduct extends SelectedProduct {
   compat?: 'pass' | 'fail' | 'unverified' | 'unknown'
   compatReason?: string
@@ -74,12 +87,18 @@ export default function BuildYourPcPage() {
   const [selectorPage, setSelectorPage] = useState(1)
   const [selectorTotal, setSelectorTotal] = useState(0)
   const [selectorTotalPages, setSelectorTotalPages] = useState(1)
+  const [selectorBrands, setSelectorBrands] = useState<string[]>([])
+  const [selectorFilters, setSelectorFilters] = useState<SelectorFilters>(DEFAULT_SELECTOR_FILTERS)
   const [validating, setValidating] = useState(false)
   const [addingToCart, setAddingToCart] = useState(false)
   const [message, setMessage] = useState('')
   const initRef = useRef(false)
 
-  const buildParam = useMemo(() => JSON.stringify(build), [build])
+  // API expects build={"cpu":"product-id",...} — ids, not objects
+  const buildParam = useMemo(
+    () => JSON.stringify(Object.fromEntries(Object.entries(build).map(([s, p]) => [s, p.id]))),
+    [build],
+  )
 
   const runValidation = useCallback(async (b: Record<string, SelectedProduct>) => {
     const map = Object.fromEntries(Object.entries(b).map(([s, p]) => [s, p.id]))
@@ -235,10 +254,16 @@ export default function BuildYourPcPage() {
   }
 
   // ---- selector data ----
-  const loadSelector = useCallback(async (slot: ComponentSlot, search: string, page: number) => {
+  const loadSelector = useCallback(async (slot: ComponentSlot, search: string, page: number, filters: SelectorFilters) => {
     setSelectorLoading(true)
     try {
       const params = new URLSearchParams({ slot, search, page: String(page), limit: '24', build: buildParam })
+      if (filters.brand !== 'all') params.set('brand', filters.brand)
+      if (filters.minPrice) params.set('minPrice', filters.minPrice)
+      if (filters.maxPrice) params.set('maxPrice', filters.maxPrice)
+      if (filters.inStock) params.set('inStock', 'true')
+      if (filters.hideConflicts) params.set('hideConflicts', 'true')
+      if (filters.sort !== 'default') params.set('sort', filters.sort)
       const res = await fetch(`/api/pc-builder?${params}`)
       const data = await res.json()
       if (res.ok) {
@@ -246,6 +271,7 @@ export default function BuildYourPcPage() {
         setSelectorTotal(data.pagination.total)
         setSelectorTotalPages(data.pagination.totalPages)
         setSelectorPage(data.pagination.page)
+        setSelectorBrands(data.filters?.brands || [])
       }
     } catch { /* ignore */ } finally {
       setSelectorLoading(false)
@@ -254,12 +280,12 @@ export default function BuildYourPcPage() {
 
   useEffect(() => {
     if (!selectorSlot) return
-    const timer = window.setTimeout(() => loadSelector(selectorSlot, selectorSearch, 1), 250)
+    const timer = window.setTimeout(() => loadSelector(selectorSlot, selectorSearch, 1, selectorFilters), 250)
     return () => window.clearTimeout(timer)
-  }, [selectorSlot, selectorSearch, loadSelector])
+  }, [selectorSlot, selectorSearch, selectorFilters, loadSelector])
 
   useEffect(() => {
-    if (selectorSlot) loadSelector(selectorSlot, selectorSearch, selectorPage)
+    if (selectorSlot) loadSelector(selectorSlot, selectorSearch, selectorPage, selectorFilters)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectorPage])
 
@@ -268,6 +294,8 @@ export default function BuildYourPcPage() {
     setSelectorSearch('')
     setSelectorPage(1)
     setSelectorProducts([])
+    setSelectorBrands([])
+    setSelectorFilters(DEFAULT_SELECTOR_FILTERS)
   }
 
   const total = validation?.totalPrice ?? Object.values(build).reduce((s, p) => s + Number(p.price || 0), 0)
@@ -442,6 +470,43 @@ export default function BuildYourPcPage() {
                   className="w-full ps-9 pe-3 py-2 text-sm rounded-lg bg-white/5 border border-white/10 focus:border-[#1d54b8] outline-none" />
               </div>
               <button onClick={() => setSelectorSlot(null)} className="p-2 rounded-lg hover:bg-white/10"><X className="w-5 h-5" /></button>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 px-4 py-3 border-b border-white/10">
+              <select value={selectorFilters.brand}
+                onChange={(e) => setSelectorFilters((f) => ({ ...f, brand: e.target.value }))}
+                className="px-2 py-1.5 text-xs rounded-lg bg-white/5 border border-white/10 focus:border-[#1d54b8] outline-none">
+                <option value="all">{ar ? 'كل الماركات' : 'All brands'}</option>
+                {selectorBrands.map((b) => <option key={b} value={b}>{b}</option>)}
+              </select>
+              <select value={selectorFilters.sort}
+                onChange={(e) => setSelectorFilters((f) => ({ ...f, sort: e.target.value }))}
+                className="px-2 py-1.5 text-xs rounded-lg bg-white/5 border border-white/10 focus:border-[#1d54b8] outline-none">
+                <option value="default">{ar ? 'الافتراضي' : 'Default'}</option>
+                <option value="price-low">{ar ? 'السعر: من الأقل' : 'Price: low to high'}</option>
+                <option value="price-high">{ar ? 'السعر: من الأعلى' : 'Price: high to low'}</option>
+                <option value="name-asc">{ar ? 'الاسم: أ-ي' : 'Name: A-Z'}</option>
+                <option value="name-desc">{ar ? 'الاسم: ي-أ' : 'Name: Z-A'}</option>
+              </select>
+              <input value={selectorFilters.minPrice} inputMode="numeric" placeholder={ar ? 'من (ج.م)' : 'Min EGP'}
+                onChange={(e) => setSelectorFilters((f) => ({ ...f, minPrice: e.target.value.replace(/\D/g, '') }))}
+                className="w-24 px-2 py-1.5 text-xs rounded-lg bg-white/5 border border-white/10 focus:border-[#1d54b8] outline-none" />
+              <input value={selectorFilters.maxPrice} inputMode="numeric" placeholder={ar ? 'إلى (ج.م)' : 'Max EGP'}
+                onChange={(e) => setSelectorFilters((f) => ({ ...f, maxPrice: e.target.value.replace(/\D/g, '') }))}
+                className="w-24 px-2 py-1.5 text-xs rounded-lg bg-white/5 border border-white/10 focus:border-[#1d54b8] outline-none" />
+              <label className="flex items-center gap-1.5 text-xs text-gray-300 cursor-pointer">
+                <input type="checkbox" checked={selectorFilters.inStock}
+                  onChange={(e) => setSelectorFilters((f) => ({ ...f, inStock: e.target.checked }))}
+                  className="accent-[#1d54b8]" />
+                {ar ? 'المتوفر فقط' : 'In stock only'}
+              </label>
+              {selectorSlot !== 'fans' && Object.keys(build).some((s) => s !== selectorSlot) && (
+                <label className="flex items-center gap-1.5 text-xs text-gray-300 cursor-pointer">
+                  <input type="checkbox" checked={selectorFilters.hideConflicts}
+                    onChange={(e) => setSelectorFilters((f) => ({ ...f, hideConflicts: e.target.checked }))}
+                    className="accent-[#1d54b8]" />
+                  {ar ? 'إخفاء التعارضات المعروفة' : 'Hide known conflicts'}
+                </label>
+              )}
             </div>
             <div className="flex-1 overflow-y-auto p-4 space-y-2">
               {selectorLoading && (

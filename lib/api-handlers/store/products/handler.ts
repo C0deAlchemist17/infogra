@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getProductCondition, normalizeConditionLabel } from '@/lib/store/product-condition'
+import { productSearchMatches } from '@/lib/store/product-search'
 
 const productData = require('../../../../data/storage/products.json')
 let allProducts: any[] = productData.products
@@ -17,80 +18,6 @@ function normalizeImageUrl(url: string) {
 function getSpecificationValues(product: any) {
   if (!product?.specifications || typeof product.specifications !== 'object') return {}
   return product.specifications
-}
-
-function normalizeSearchText(value: string) {
-  return (value || '')
-    .toLowerCase()
-    .replace(/[ً-ْٰ]/g, '')
-    .replace(/[أإآٱ]/g, 'ا')
-    .replace(/ة/g, 'ه')
-    .replace(/ى/g, 'ي')
-    .replace(/[\u064B-\u065F\u0670]/g, '')
-}
-
-const AR_TO_EN_SEARCH: Record<string, string[]> = {
-  'شاشه': ['monitor', 'screen', 'display'],
-  'شاشات': ['monitor', 'screen', 'display'],
-  'لاب توب': ['laptop', 'notebook'],
-  'لاب': ['laptop', 'notebook'],
-  'لابتوب': ['laptop', 'notebook'],
-  'لاباتوب': ['laptop'],
-  'كمبيوتر': ['desktop', 'pc', 'computer'],
-  'جهاز': ['desktop', 'pc', 'computer', 'laptop'],
-  'كيبورد': ['keyboard'],
-  'لوحه مفاتيح': ['keyboard'],
-  'ماوس': ['mouse', 'mice'],
-  'فاره': ['mouse'],
-  'سماعه': ['headset', 'headphone', 'earphone', 'earbud', 'earbuds'],
-  'سماعات': ['headset', 'headphones'],
-  'هيدفون': ['headset', 'headphone'],
-  'هيدفونات': ['headset', 'headphones'],
-  'رام': ['ram', 'memory', 'ddr'],
-  'رامات': ['ram', 'memory'],
-  'ذاكره': ['ram', 'memory'],
-  'معالج': ['processor', 'cpu', 'ryzen', 'core i'],
-  'معالجات': ['processor', 'cpu'],
-  'بروسيسور': ['processor', 'cpu'],
-  'كارت': ['card', 'gpu'],
-  'كارت شاشه': ['graphics', 'gpu', 'video card'],
-  'جرافيك': ['graphics', 'gpu'],
-  'مذربورد': ['motherboard'],
-  'مادر بورد': ['motherboard'],
-  'بور سبلاي': ['power supply', 'psu'],
-  'باور': ['power', 'psu'],
-  'كيس': ['case', 'chassis'],
-  'مبرد': ['cooling', 'cooler', 'fan'],
-  'تبريد': ['cooling', 'cooler'],
-  'تخزين': ['storage', 'ssd', 'hdd', 'nvme'],
-  'هارد': ['storage', 'ssd', 'hdd', 'drive'],
-  'فلاش': ['usb', 'flash'],
-  'طابعه': ['printer'],
-  'طابعة': ['printer'],
-  'راوتر': ['router', 'networking', 'wifi'],
-  'شبكه': ['network', 'router', 'ethernet'],
-  'مايك': ['microphone', 'mic'],
-  'مايكروفون': ['microphone', 'mic'],
-  'سبيكر': ['speaker'],
-  'مكبر': ['speaker'],
-  'ساوند': ['sound', 'audio', 'speaker'],
-  'اكسسوار': ['accessory', 'accessories'],
-  'اكسسوارات': ['accessory', 'accessories'],
-  'شاحن': ['charger', 'charging'],
-  'كابل': ['cable'],
-  'هرتز': ['hz'],
-  'بوصه': ['inch'],
-  'انش': ['inch'],
-  'جيجا': ['gb'],
-  'تيرا': ['tb'],
-  'برو': ['pro'],
-  'جرافيكس': ['graphics'],
-}
-
-function searchTokenMatches(token: string, haystack: string) {
-  if (haystack.includes(token)) return true
-  const synonyms = AR_TO_EN_SEARCH[token]
-  return !!synonyms && synonyms.some((syn) => haystack.includes(syn))
 }
 
 function matchesFilters(product: any, searchParams: URLSearchParams, skipFacet?: string) {
@@ -112,43 +39,48 @@ function matchesFilters(product: any, searchParams: URLSearchParams, skipFacet?:
   }
 
   const brands = searchParams.getAll('brand')
-  if (brands.length && !brands.includes('all') && !brands.some((b) => b.toLowerCase() === String(product.brand || '').toLowerCase())) return false
+  if (skipFacet !== 'brand' && brands.length && !brands.includes('all') && !brands.some((b) => b.toLowerCase() === String(product.brand || '').toLowerCase())) return false
 
-  const search = normalizeSearchText((searchParams.get('search') || '').trim())
+  const search = (searchParams.get('search') || '').trim()
   if (search) {
-    const haystack = normalizeSearchText([product.name, product.brand, product.sku, product.model, product.mpn, product.category, product.subcategory, product.accessoryType, product.description, JSON.stringify(product.specifications || {})]
-      .filter(Boolean).join(' '))
-    if (haystack.includes(search)) {
-      // full-phrase match
-    } else {
-      const tokens = search.split(/\s+/).filter((token) => token.length > 1)
-      if (tokens.length === 0 || !tokens.every((token) => searchTokenMatches(token, haystack))) return false
-    }
+    if (!productSearchMatches(search, [
+      product.name, product.brand, product.sku, product.model, product.mpn,
+      product.category, product.subcategory, product.accessoryType,
+      product.description, product.specifications,
+    ])) return false
   }
 
-  const minPrice = Number(searchParams.get('minPrice') || 0)
-  const maxPriceParam = searchParams.get('maxPrice')
-  const maxPrice = maxPriceParam === null || maxPriceParam === '' ? Number.MAX_SAFE_INTEGER : Number(maxPriceParam)
-  if (!Number.isFinite(minPrice) || !Number.isFinite(maxPrice) || minPrice > maxPrice) return false
-  if (Number(product.price) < minPrice || Number(product.price) > maxPrice) return false
+  if (skipFacet !== 'price') {
+    const minPrice = Number(searchParams.get('minPrice') || 0)
+    const maxPriceParam = searchParams.get('maxPrice')
+    const maxPrice = maxPriceParam === null || maxPriceParam === '' ? Number.MAX_SAFE_INTEGER : Number(maxPriceParam)
+    if (!Number.isFinite(minPrice) || !Number.isFinite(maxPrice) || minPrice > maxPrice) return false
+    if (Number(product.price) < minPrice || Number(product.price) > maxPrice) return false
+  }
 
-  if (searchParams.get('inStock') === 'true' && Number(product.stock) <= 0) return false
+  if (skipFacet !== 'stock' && searchParams.get('inStock') === 'true' && Number(product.stock) <= 0) return false
 
   const conditions = searchParams.getAll('condition').map(normalizeConditionLabel)
-  if (conditions.length > 0 && !conditions.includes(getProductCondition(product))) return false
+  if (skipFacet !== 'condition' && conditions.length > 0 && !conditions.includes(getProductCondition(product))) return false
 
   const specifications = getSpecificationValues(product)
   const accessoryType = searchParams.getAll('accessoryType')
-  if (accessoryType.length > 0 && !accessoryType.includes(String(product.accessoryType || ''))) return false
+  if (skipFacet !== 'accessoryType' && accessoryType.length > 0 && !accessoryType.includes(String(product.accessoryType || ''))) return false
+
+  const selectedFacets = new Map<string, string[]>()
   for (const entry of searchParams.getAll('facet')) {
     const separator = entry.indexOf(':')
     if (separator < 1) continue
     const key = entry.slice(0, separator)
     const value = entry.slice(separator + 1)
-    if (skipFacet === key) continue
-    if (String(specifications[key] ?? '').toLowerCase() !== value.toLowerCase()) return false
+    if (skipFacet === 'facet' || skipFacet === `facet:${key}`) continue
+    selectedFacets.set(key, [...(selectedFacets.get(key) || []), value])
   }
-  return true
+  let facetFailed = false
+  selectedFacets.forEach((values, key) => {
+    if (!facetFailed && !values.some((value) => String(specifications[key] ?? '').toLowerCase() === value.toLowerCase())) facetFailed = true
+  })
+  return !facetFailed
 }
 
 function countFacet(products: any[], key: string) {
@@ -178,9 +110,14 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Invalid price range' }, { status: 400 })
     }
 
+    const sortBy = params.get('sort') || 'default'
+    const validSorts = ['default', 'price-low', 'price-high', 'name-asc', 'name-desc', 'newest']
+    if (!validSorts.includes(sortBy)) {
+      return NextResponse.json({ error: 'Invalid sort order' }, { status: 400 })
+    }
+
     let products = allProducts.filter((product) => matchesFilters(product, params))
 
-    const sortBy = params.get('sort') || 'default'
     if (sortBy === 'price-low') products.sort((a, b) => Number(a.price) - Number(b.price))
     if (sortBy === 'price-high') products.sort((a, b) => Number(b.price) - Number(a.price))
     if (sortBy === 'name-asc') products.sort((a, b) => String(a.name).localeCompare(String(b.name)))
@@ -188,14 +125,15 @@ export async function GET(request: NextRequest) {
     if (sortBy === 'newest') products.sort((a, b) => String(b.createdAt || b.sourceMetadata?.lastSynced || '').localeCompare(String(a.createdAt || a.sourceMetadata?.lastSynced || '')))
     if (sortBy === 'default') products.sort((a, b) => Number(b.stock > 0) - Number(a.stock > 0))
 
-    const categoryParam = normalizedCategory(params.get('category') || 'all')
-    const categoryParams = params.getAll('category').filter((category) => normalizedCategory(category) !== 'all')
-    const categorySource = categoryParams.length > 0 || (categoryParam && categoryParam !== 'all')
-      ? allProducts.filter((product) => matchesFilters(product, params, 'category'))
-      : allProducts.filter((product) => matchesFilters(product, params, 'category'))
+    const categorySource = allProducts.filter((product) => matchesFilters(product, params, 'category'))
+    const brandSource = allProducts.filter((product) => matchesFilters(product, params, 'brand'))
+    const conditionSource = allProducts.filter((product) => matchesFilters(product, params, 'condition'))
+    const accessoryTypeSource = allProducts.filter((product) => matchesFilters(product, params, 'accessoryType'))
+    const specificationSource = allProducts.filter((product) => matchesFilters(product, params, 'facet'))
+    const stockSource = allProducts.filter((product) => matchesFilters(product, params, 'stock'))
 
     const brandCounts = new Map<string, number>()
-    for (const product of categorySource) {
+    for (const product of brandSource) {
       if (!product.brand || product.brand === 'Unknown') continue
       brandCounts.set(product.brand, (brandCounts.get(product.brand) || 0) + 1)
     }
@@ -205,7 +143,7 @@ export async function GET(request: NextRequest) {
       .sort((a, b) => b.count - a.count || a.brand.localeCompare(b.brand))
 
     const conditionCounts = new Map<string, number>()
-    for (const product of categorySource) {
+    for (const product of conditionSource) {
       const condition = getProductCondition(product)
       if (!condition) continue
       conditionCounts.set(condition, (conditionCounts.get(condition) || 0) + 1)
@@ -215,7 +153,7 @@ export async function GET(request: NextRequest) {
       .sort((a, b) => b.count - a.count)
 
     const accessoryTypeCounts = new Map<string, number>()
-    for (const product of categorySource) {
+    for (const product of accessoryTypeSource) {
       const type = String(product.accessoryType || '').trim()
       if (!type) continue
       accessoryTypeCounts.set(type, (accessoryTypeCounts.get(type) || 0) + 1)
@@ -225,7 +163,7 @@ export async function GET(request: NextRequest) {
       .sort((a, b) => b.count - a.count)
 
     const categorySet = new Set<string>()
-    for (const product of allProducts) {
+    for (const product of categorySource) {
       categorySet.add(normalizedCategory(product.category))
       if (Array.isArray(product.categories)) {
         for (const category of product.categories) categorySet.add(normalizedCategory(category))
@@ -234,22 +172,30 @@ export async function GET(request: NextRequest) {
     const categories = Array.from(categorySet).filter(Boolean)
       .map((category) => ({
         category,
-        count: allProducts.filter((product) => {
-          const productCategories = [normalizedCategory(product.category), ...(Array.isArray(product.categories) ? product.categories.map(normalizedCategory) : [])]
-          return productCategories.includes(category)
-        }).length,
+        count: categorySource.filter((product) => new Set([
+          normalizedCategory(product.category),
+          ...(Array.isArray(product.categories) ? product.categories.map(normalizedCategory) : []),
+        ]).has(category)).length,
       }))
       .sort((a, b) => b.count - a.count)
 
     const specificationKeys = new Set<string>()
-    for (const product of categorySource) {
+    for (const product of specificationSource) {
       for (const key of Object.keys(getSpecificationValues(product))) specificationKeys.add(key)
     }
 
-    const specifications = Array.from(specificationKeys).map((key) => ({
-      key,
-      values: countFacet(categorySource, key),
-    })).filter((facet) => facet.values.length > 0).slice(0, 10)
+    // Compute value counts lazily and stop after 10 non-empty facets —
+    // the catalog has hundreds of spec keys, so mapping all of them would
+    // mean a full catalog scan per key.
+    const specifications: { key: string; values: { value: string; count: number }[] }[] = []
+    for (const key of Array.from(specificationKeys)) {
+      if (specifications.length >= 10) break
+      const values = countFacet(
+        allProducts.filter((product) => matchesFilters(product, params, `facet:${key}`)),
+        key,
+      )
+      if (values.length > 0) specifications.push({ key, values })
+    }
 
     const total = products.length
     const totalPages = Math.ceil(total / limit)
@@ -264,10 +210,18 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       products: paginatedProducts,
       pagination: { page: safePage, limit, total, totalPages, hasNext: safePage < totalPages, hasPrev: safePage > 1 },
-      facets: { categories, brands, conditions, accessoryTypes, specifications, stockCounts: {
-        inStock: products.filter((product) => Number(product.stock) > 0).length,
-        outOfStock: products.filter((product) => Number(product.stock) <= 0).length,
-      } },
+      facets: {
+        total: categorySource.length,
+        categories,
+        brands,
+        conditions,
+        accessoryTypes,
+        specifications,
+        stockCounts: {
+          inStock: stockSource.filter((product) => Number(product.stock) > 0).length,
+          outOfStock: stockSource.filter((product) => Number(product.stock) <= 0).length,
+        },
+      },
     }, { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' } })
   } catch (error) {
     console.error('Store products API error:', error)

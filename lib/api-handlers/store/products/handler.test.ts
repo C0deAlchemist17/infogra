@@ -2,6 +2,13 @@ import { NextRequest } from 'next/server'
 import { describe, expect, it } from 'vitest'
 import { GET } from './handler'
 
+const catalog = require('../../../../data/storage/products.json').products as Array<{
+  brand?: string
+  condition?: string
+  name?: string
+  specifications?: Record<string, unknown>
+}>
+
 async function getProducts(query: string) {
   const response = await GET(new NextRequest(`http://localhost/api/store/products?${query}`))
   expect(response.status).toBe(200)
@@ -25,6 +32,59 @@ describe('store product filters', () => {
     expect(result.products.every((product: { condition: string; name: string }) =>
       product.condition === 'refurbished' && !/\bused\b/i.test(product.name)
     )).toBe(true)
+  })
+
+  it('treats selected values in one specification facet as alternatives', async () => {
+    const valuesByKey = new Map<string, Set<string>>()
+    for (const product of catalog) {
+      for (const [key, value] of Object.entries(product.specifications || {})) {
+        if (value === undefined || value === null || String(value).trim() === '') continue
+        const values = valuesByKey.get(key) || new Set<string>()
+        values.add(String(value).trim())
+        valuesByKey.set(key, values)
+      }
+    }
+
+    const facet = Array.from(valuesByKey.entries()).find(([, values]) => values.size > 1)
+    expect(facet).toBeDefined()
+    const [key, values] = facet!
+    const [first, second] = Array.from(values)
+    const params = new URLSearchParams()
+    params.append('facet', `${key}:${first}`)
+    params.append('facet', `${key}:${second}`)
+    params.set('limit', '60')
+
+    const result = await getProducts(params.toString())
+    const expectedCount = catalog.filter((product) => {
+      const value = String(product.specifications?.[key] ?? '').toLowerCase()
+      return value === first.toLowerCase() || value === second.toLowerCase()
+    }).length
+
+    expect(result.pagination.total).toBe(expectedCount)
+    expect(result.pagination.total).toBeGreaterThan(0)
+    expect(result.products.every((product: { specifications: Record<string, unknown> }) =>
+      [first.toLowerCase(), second.toLowerCase()].includes(String(product.specifications[key]).toLowerCase())
+    )).toBe(true)
+    expect(result.facets.specifications.find((item: { key: string }) => item.key === key).values.map((item: { value: string }) => item.value))
+      .toEqual(expect.arrayContaining([first, second]))
+  })
+
+  it('keeps alternate brand and condition options available while one is selected', async () => {
+    const initial = await getProducts('limit=1')
+    const [selectedBrand, alternateBrand] = initial.facets.brands.map((item: { brand: string }) => item.brand)
+    expect(alternateBrand).toBeDefined()
+
+    const selectedBrandResult = await getProducts(`brand=${encodeURIComponent(selectedBrand)}&limit=1`)
+    const selectedConditionResult = await getProducts('condition=used&limit=1')
+    expect(selectedBrandResult.facets.brands.some((item: { brand: string }) => item.brand === alternateBrand)).toBe(true)
+    expect(selectedConditionResult.facets.conditions.some((item: { condition: string }) => item.condition !== 'used')).toBe(true)
+  })
+
+  it('rejects unsupported sort orders instead of silently returning catalog order', async () => {
+    const response = await GET(new NextRequest('http://localhost/api/store/products?sort=unknown'))
+
+    expect(response.status).toBe(400)
+    expect(await response.json()).toEqual({ error: 'Invalid sort order' })
   })
 
   it('does not cap the default catalog results at 100,000 EGP', async () => {

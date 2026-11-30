@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { extractPcSpecs, ComponentSlot } from '@/lib/pcbuilder/specs'
 import { validateBuild, BuildItem } from '@/lib/pcbuilder/compatibility'
 import { getPcBuilderProducts } from '@/lib/pcbuilder/catalog'
+import { productSearchMatches } from '@/lib/store/product-search'
 
 const productData = require('../../../data/storage/products.json')
 const allProducts: any[] = productData.products
@@ -55,20 +56,45 @@ export async function GET(request: NextRequest) {
     if (!SLOT_LABEL[slot]) {
       return NextResponse.json({ error: 'Invalid component slot' }, { status: 400 })
     }
-    const search = (params.get('search') || '').trim().toLowerCase()
+    const search = (params.get('search') || '').trim()
     const brand = (params.get('brand') || '').toLowerCase()
-    const minPrice = Number(params.get('minPrice') || 0)
-    const maxPrice = params.get('maxPrice') ? Number(params.get('maxPrice')) : Infinity
+    const minPriceParam = params.get('minPrice')
+    const maxPriceParam = params.get('maxPrice')
+    const minPrice = minPriceParam === null || minPriceParam === '' ? 0 : Number(minPriceParam)
+    const maxPrice = maxPriceParam === null || maxPriceParam === '' ? Infinity : Number(maxPriceParam)
     const inStockOnly = params.get('inStock') === 'true'
-    const page = Math.max(1, Number(params.get('page') || 1))
-    const limit = Math.min(60, Math.max(1, Number(params.get('limit') || 24)))
+    const hideConflicts = params.get('hideConflicts') === 'true'
+    const sortBy = params.get('sort') || 'default'
+    const page = Number(params.get('page') || 1)
+    const limit = Number(params.get('limit') || 24)
+
+    if (!Number.isFinite(minPrice) || minPrice < 0 ||
+      (maxPrice !== Infinity && (!Number.isFinite(maxPrice) || maxPrice < 0)) ||
+      minPrice > maxPrice) {
+      return NextResponse.json({ error: 'Invalid price range' }, { status: 400 })
+    }
+    if (!Number.isInteger(page) || page < 1 || !Number.isInteger(limit) || limit < 1 || limit > 60) {
+      return NextResponse.json({ error: 'Invalid pagination' }, { status: 400 })
+    }
+    if (!['default', 'price-low', 'price-high', 'name-asc', 'name-desc'].includes(sortBy)) {
+      return NextResponse.json({ error: 'Invalid sort order' }, { status: 400 })
+    }
 
     // Optional current build for compat annotation: build={"cpu":"id",...}
     let currentBuild: Record<string, string> = {}
     try {
       const raw = params.get('build')
-      if (raw) currentBuild = JSON.parse(raw)
-    } catch { /* ignore */ }
+      if (raw) {
+        const parsed = JSON.parse(raw)
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) ||
+          Object.entries(parsed).some(([key, value]) => !SLOT_LABEL[key as ComponentSlot] || typeof value !== 'string')) {
+          return NextResponse.json({ error: 'Invalid current build' }, { status: 400 })
+        }
+        currentBuild = parsed
+      }
+    } catch {
+      return NextResponse.json({ error: 'Invalid current build' }, { status: 400 })
+    }
 
     const currentItems: BuildItem[] = Object.entries(currentBuild)
       .map(([s, id]) => {
@@ -77,13 +103,18 @@ export async function GET(request: NextRequest) {
       })
       .filter(Boolean) as BuildItem[]
 
-    let pool = productsForSlot(slot).filter((p) => {
-      if (search && !(p.name || '').toLowerCase().includes(search) && !(p.sku || '').toLowerCase().includes(search)) return false
-      if (brand && brand !== 'all' && (p.brand || '').toLowerCase() !== brand) return false
+    const hasCompatibilityContext = currentItems.some((item) => item.slot !== slot) && slot !== 'fans'
+    if (hideConflicts && !hasCompatibilityContext) {
+      return NextResponse.json({ error: 'Select another component before filtering by compatibility' }, { status: 400 })
+    }
+
+    const filterPool = productsForSlot(slot).filter((p) => {
+      if (!productSearchMatches(search, [p.name, p.brand, p.sku, p.model, p.specifications])) return false
       if (Number(p.price) < minPrice || Number(p.price) > maxPrice) return false
       if (inStockOnly && Number(p.stock) <= 0) return false
       return true
     })
+    const pool = filterPool.filter((p) => !brand || brand === 'all' || (p.brand || '').toLowerCase() === brand)
 
     // Annotate compatibility vs current build (excluding same slot)
     let annotated: { product: any; compat: 'pass' | 'fail' | 'unverified' | 'unknown'; reason?: string }[] = []
@@ -107,12 +138,19 @@ export async function GET(request: NextRequest) {
       annotated.sort((a, b) => Number(b.product.stock > 0) - Number(a.product.stock > 0) || Number(a.product.price) - Number(b.product.price))
     }
 
+    if (hideConflicts) annotated = annotated.filter((item) => item.compat !== 'fail')
+
+    if (sortBy === 'price-low') annotated.sort((a, b) => Number(a.product.price) - Number(b.product.price))
+    if (sortBy === 'price-high') annotated.sort((a, b) => Number(b.product.price) - Number(a.product.price))
+    if (sortBy === 'name-asc') annotated.sort((a, b) => String(a.product.name).localeCompare(String(b.product.name)))
+    if (sortBy === 'name-desc') annotated.sort((a, b) => String(b.product.name).localeCompare(String(a.product.name)))
+
     const total = annotated.length
     const totalPages = Math.max(1, Math.ceil(total / limit))
     const safePage = Math.min(page, totalPages)
     const slice = annotated.slice((safePage - 1) * limit, safePage * limit)
 
-    const brands = Array.from(new Set(pool.map((p) => p.brand).filter((b) => b && b !== 'Unknown'))).sort()
+    const brands = Array.from(new Set(filterPool.map((p) => p.brand).filter((b) => b && b !== 'Unknown'))).sort()
 
     return NextResponse.json({
       slot,
