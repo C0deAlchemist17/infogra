@@ -97,6 +97,7 @@ function Store({ department }: { department?: StoreDepartment }) {
   const [selectedBrands, setSelectedBrands] = useState<string[]>([])
   const [selectedConditions, setSelectedConditions] = useState<string[]>([])
   const [selectedSpecs, setSelectedSpecs] = useState<Record<string, string[]>>({})
+  const [selectedRanges, setSelectedRanges] = useState<Record<string, { min: string; max: string }>>({})
   const [selectedAccessoryTypes, setSelectedAccessoryTypes] = useState<string[]>([])
   const [priceRange, setPriceRange] = useState<{ min: number; max: number | null }>({ min: 0, max: null })
   const [sortBy, setSortBy] = useState('default')
@@ -195,6 +196,15 @@ function Store({ department }: { department?: StoreDepartment }) {
         specs[key] = [...(specs[key] || []), value]
       })
       setSelectedSpecs(specs)
+      const ranges: Record<string, { min: string; max: string }> = {}
+      params.getAll('range').forEach((entry) => {
+        const split = entry.indexOf(':')
+        if (split < 1) return
+        const key = entry.slice(0, split)
+        const [min = '', max = ''] = entry.slice(split + 1).split(':')
+        ranges[key] = { min, max }
+      })
+      setSelectedRanges(ranges)
     }
     parseUrl()
     window.addEventListener('popstate', parseUrl)
@@ -217,9 +227,12 @@ function Store({ department }: { department?: StoreDepartment }) {
     if (sortBy !== 'default') params.set('sort', sortBy)
     if (currentPage > 1) params.set('page', String(currentPage))
     Object.entries(selectedSpecs).forEach(([key, values]) => values.forEach((value) => params.append('facet', `${key}:${value}`)))
+    Object.entries(selectedRanges).forEach(([key, range]) => {
+      if (range.min !== '' || range.max !== '') params.append('range', `${key}:${range.min}:${range.max}`)
+    })
     const query = params.toString()
     window.history.replaceState({}, '', query ? `${basePath}?${query}` : basePath)
-  }, [urlStateReady, selectedCategories, selectedCategory, selectedBrands, selectedConditions, selectedAccessoryTypes, debouncedSearch, priceRange, inStockOnly, sortBy, currentPage, selectedSpecs, basePath])
+  }, [urlStateReady, selectedCategories, selectedCategory, selectedBrands, selectedConditions, selectedAccessoryTypes, debouncedSearch, priceRange, inStockOnly, sortBy, currentPage, selectedSpecs, selectedRanges, basePath])
 
   useEffect(() => {
     if (!urlStateReady) return
@@ -243,6 +256,9 @@ function Store({ department }: { department?: StoreDepartment }) {
     selectedAccessoryTypes.forEach((type) => params.append('accessoryType', type))
     selectedCategories.forEach((category) => params.append('category', category))
     Object.entries(selectedSpecs).forEach(([key, values]) => values.forEach((value) => params.append('facet', `${key}:${value}`)))
+    Object.entries(selectedRanges).forEach(([key, range]) => {
+      if (range.min !== '' || range.max !== '') params.append('range', `${key}:${range.min}:${range.max}`)
+    })
 
     fetch(`/api/store/products?${params}`, { signal: controller.signal })
       .then((response) => {
@@ -280,10 +296,11 @@ function Store({ department }: { department?: StoreDepartment }) {
       })
 
     return () => controller.abort()
-  }, [urlStateReady, currentPage, selectedCategories, selectedCategory, selectedBrands, selectedConditions, selectedAccessoryTypes, selectedSpecs, priceRange, sortBy, inStockOnly, debouncedSearch, department])
+  }, [urlStateReady, currentPage, selectedCategories, selectedCategory, selectedBrands, selectedConditions, selectedAccessoryTypes, selectedSpecs, selectedRanges, priceRange, sortBy, inStockOnly, debouncedSearch, department])
 
   const hasActiveFilters = selectedCategories.length > 0 || selectedAccessoryTypes.length > 0 || selectedBrands.length > 0 || selectedConditions.length > 0 || searchQuery ||
-    priceRange.min > 0 || priceRange.max !== null || inStockOnly || Object.values(selectedSpecs).some((values) => values.length > 0)
+    priceRange.min > 0 || priceRange.max !== null || inStockOnly || Object.values(selectedSpecs).some((values) => values.length > 0) ||
+    Object.values(selectedRanges).some((range) => range.min !== '' || range.max !== '')
 
   const clearFilters = () => {
     setSelectedCategory('all')
@@ -292,6 +309,7 @@ function Store({ department }: { department?: StoreDepartment }) {
     setSelectedBrands([])
     setSelectedConditions([])
     setSelectedSpecs({})
+    setSelectedRanges({})
     setPriceRange({ min: 0, max: null })
     setSearchQuery('')
     setDebouncedSearch('')
@@ -312,6 +330,24 @@ function Store({ department }: { department?: StoreDepartment }) {
       const nextValues = values.includes(value) ? values.filter((item) => item !== value) : [...values, value]
       const next = { ...previous, [key]: nextValues }
       if (nextValues.length === 0) delete next[key]
+      return next
+    })
+  }
+
+  const setRangeBound = (key: string, field: 'min' | 'max', value: string) => {
+    setCurrentPage(1)
+    setSelectedRanges((previous) => {
+      const next = { ...previous, [key]: { min: previous[key]?.min ?? '', max: previous[key]?.max ?? '', [field]: value } }
+      if (next[key].min === '' && next[key].max === '') delete next[key]
+      return next
+    })
+  }
+
+  const clearRange = (key: string) => {
+    setCurrentPage(1)
+    setSelectedRanges((previous) => {
+      const next = { ...previous }
+      delete next[key]
       return next
     })
   }
@@ -450,18 +486,33 @@ function Store({ department }: { department?: StoreDepartment }) {
             className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded text-sm text-white" />
         </div>
       </section>
-      {facets?.specifications?.map((facet: any) => (
+      {facets?.specifications?.map((facet: any) => facet.type === 'range' ? (
+        <section key={facet.key}>
+          <h3 className="text-sm font-medium text-gray-300 mb-3">{ar && facet.labelAr ? facet.labelAr : (facet.label || facet.key)}{facet.unit ? ` (${facet.unit})` : ''}</h3>
+          <div className="flex gap-2">
+            <input aria-label={`${facet.label || facet.key} ${ar ? 'الأدنى' : 'min'}`} type="number" min="0"
+              value={selectedRanges[facet.key]?.min ?? ''} placeholder={ar ? 'من' : 'Min'}
+              onChange={(event) => setRangeBound(facet.key, 'min', event.target.value)}
+              className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded text-sm text-white" />
+            <input aria-label={`${facet.label || facet.key} ${ar ? 'الأقصى' : 'max'}`} type="number" min="0"
+              value={selectedRanges[facet.key]?.max ?? ''} placeholder={ar ? 'إلى' : 'Max'}
+              onChange={(event) => setRangeBound(facet.key, 'max', event.target.value)}
+              className="w-full px-3 py-2 bg-white/5 border border-white/10 rounded text-sm text-white" />
+          </div>
+          <p className="mt-1 text-[11px] text-gray-500">{facet.min} – {facet.max}{facet.unit ? ` ${facet.unit}` : ''}</p>
+        </section>
+      ) : (
         <section key={facet.key}>
           <h3 className="text-sm font-medium text-gray-300 mb-3">{ar && facet.labelAr ? facet.labelAr : (facet.label || facet.key)}</h3>
           <div className="space-y-1 pr-1">
-            {facet.values.slice(0, expandedSpecGroups[facet.key] ? undefined : 8).map((item: any) => (
+            {(facet.values || []).slice(0, expandedSpecGroups[facet.key] ? undefined : 8).map((item: any) => (
               <label key={item.value} className="flex items-center gap-3 text-sm text-gray-300 cursor-pointer">
                 <input type="checkbox" checked={(selectedSpecs[facet.key] || []).includes(item.value)} onChange={() => toggleSpec(facet.key, item.value)} className="w-4 h-4 accent-[#1d54b8]" />
                 <span className="flex-1">{item.value}</span><span className="text-xs text-gray-500">({item.count})</span>
               </label>
             ))}
           </div>
-          {facet.values.length > 8 && (
+          {(facet.values || []).length > 8 && (
             <button type="button" onClick={() => setExpandedSpecGroups((previous) => ({ ...previous, [facet.key]: !previous[facet.key] }))} className="mt-2 min-h-9 text-xs font-medium text-[#77a8ed]">
               {expandedSpecGroups[facet.key] ? (ar ? 'عرض أقل' : 'Show Less') : (ar ? `عرض ${facet.values.length - 8} إضافية` : `Show ${facet.values.length - 8} More`)}
             </button>
@@ -670,6 +721,9 @@ function Store({ department }: { department?: StoreDepartment }) {
                 {Object.entries(selectedSpecs).map(([key, values]) => values.map((value) => (
                   <Chip key={`${key}:${value}`} label={`${key}: ${value}`} onRemove={() => toggleSpec(key, value)} />
                 )))}
+                {Object.entries(selectedRanges).map(([key, range]) => (range.min !== '' || range.max !== '') && (
+                  <Chip key={`range:${key}`} label={`${key}: ${range.min || '…'}–${range.max || '…'}`} onRemove={() => clearRange(key)} />
+                ))}
                 {selectedConditions.map((condition) => (
                   <Chip key={condition} label={condLabel(condition)} onRemove={() => setSelectedConditions((previous) => previous.filter((item) => item !== condition))} />
                 ))}
@@ -708,7 +762,7 @@ function Store({ department }: { department?: StoreDepartment }) {
               <div className="fixed inset-0 bg-black/60 z-[80] lg:hidden" role="dialog" aria-modal="true" aria-label={ar ? 'تصفية المنتجات' : 'Product filters'} onMouseDown={(event) => { if (event.target === event.currentTarget) setMobileFiltersOpen(false) }}>
                 <div className="absolute inset-y-0 end-0 w-[min(88vw,380px)] bg-[#0a0a1a] p-5 overflow-y-auto">
                   <div className="sticky top-0 z-10 -mx-5 -mt-5 mb-5 px-5 py-4 bg-[#0a0a1a] border-b border-white/10 flex items-center justify-between">
-                    <h2 className="text-base font-semibold text-white">{ar ? 'التصفية' : 'Filters'} <span className="text-gray-500">({Object.values(selectedSpecs).reduce((n, v) => n + v.length, 0) + selectedBrands.length + selectedAccessoryTypes.length + selectedConditions.length + (inStockOnly ? 1 : 0)})</span></h2>
+                    <h2 className="text-base font-semibold text-white">{ar ? 'التصفية' : 'Filters'} <span className="text-gray-500">({Object.values(selectedSpecs).reduce((n, v) => n + v.length, 0) + Object.values(selectedRanges).filter((r) => r.min !== '' || r.max !== '').length + selectedBrands.length + selectedAccessoryTypes.length + selectedConditions.length + (inStockOnly ? 1 : 0)})</span></h2>
                     <button aria-label={ar ? 'إغلاق التصفية' : 'Close filters'} onClick={() => setMobileFiltersOpen(false)} className="p-2 text-gray-400"><X className="w-5 h-5" /></button>
                   </div>
                   <FilterContent />

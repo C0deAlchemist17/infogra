@@ -16,6 +16,7 @@ beforeAll(() => {
     { id: 'f1', key: 'RAM', labelEn: 'RAM', type: 'multi-select', departments: ['laptops'], displayOrder: 1, visible: true, searchable: true, showOnCards: true, showOnDetail: true, createdAt: '', updatedAt: '' },
     { id: 'f2', key: 'GPU', labelEn: 'GPU', type: 'multi-select', departments: ['computers'], displayOrder: 2, visible: true, searchable: true, showOnCards: true, showOnDetail: true, createdAt: '', updatedAt: '' },
     { id: 'f3', key: 'SecretSpec', labelEn: 'Hidden', type: 'text', departments: ['computers'], displayOrder: 3, visible: false, searchable: true, showOnCards: true, showOnDetail: true, createdAt: '', updatedAt: '' },
+    { id: 'f4', key: 'ScreenSize', labelEn: 'Screen', type: 'range', departments: ['laptops'], displayOrder: 4, visible: true, searchable: true, showOnCards: true, showOnDetail: true, createdAt: '', updatedAt: '' },
   ]))
   invalidateFilterConfigCache()
 })
@@ -28,7 +29,7 @@ afterAll(() => {
 
 const laptop = {
   id: 'p1', name: 'Laptop', department: 'laptops', brand: 'Lenovo', price: 100,
-  specifications: { RAM: '8 GB', Storage: '512GB', Processor: 'Core i5' },
+  specifications: { RAM: '8 GB', Storage: '512GB', Processor: 'Core i5', ScreenSize: '15.6"' },
 }
 const desktop = {
   id: 'p2', name: 'PC', department: 'computers', brand: 'ASUS', price: 200,
@@ -53,6 +54,11 @@ describe('department isolation', () => {
     expect(sanitizeFacetParams(params2).getAll('facet')).toEqual(['GPU:RTX 4060'])
   })
 
+  it('sanitizes range params by department too', () => {
+    const params = new URLSearchParams('department=laptops&range=ScreenSize:14:16&range=GPU:1:9')
+    expect(sanitizeFacetParams(params).getAll('range')).toEqual(['ScreenSize:14:16'])
+  })
+
   it('ignores facet params when no configs exist for department', () => {
     const params = new URLSearchParams('department=mobile&facet=Anything:Yes')
     // mobile has no configs → legacy passthrough
@@ -72,6 +78,14 @@ describe('normalized facet matching', () => {
     expect(matchesFilters(laptop, p)).toBe(true) // RAM 8GB matches one of the OR values
     const p2 = new URLSearchParams('department=laptops&facet=RAM:16GB&facet=Storage:512GB')
     expect(matchesFilters(laptop, p2)).toBe(false)
+  })
+
+  it('matches numeric ranges', () => {
+    expect(matchesFilters(laptop, new URLSearchParams('department=laptops&range=ScreenSize:14:16'))).toBe(true)
+    expect(matchesFilters(laptop, new URLSearchParams('department=laptops&range=ScreenSize:16:18'))).toBe(false)
+    expect(matchesFilters(laptop, new URLSearchParams('department=laptops&range=ScreenSize::16'))).toBe(true)
+    expect(matchesFilters(laptop, new URLSearchParams('department=laptops&range=ScreenSize:15:'))).toBe(true)
+    expect(matchesFilters(laptop, new URLSearchParams('department=laptops&range=ScreenSize:abc:16'))).toBe(false)
   })
 
   it('matches GPU normalization', () => {

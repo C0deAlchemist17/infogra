@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { Check, ChevronLeft, ChevronRight, Copy, Heart, Minus, Package, Plus, ShoppingBag, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -9,6 +9,7 @@ import { useWishlist } from '@/lib/store/wishlist-context'
 import { useLanguage } from '@/providers/LanguageProvider'
 import { siteConfig } from '@/lib/navigation'
 import { getSpecificationEntries, getProductCompleteness } from '@/lib/store/product-information'
+import { variantDimensions, matchVariant, variantView, type ProductVariant } from '@/lib/store/variants'
 
 const CATEGORY_AR: Record<string, string> = {
   accessories: 'إكسسوارات',
@@ -53,6 +54,7 @@ export default function ProductPageClient({ product, related = [] }: { product: 
   const [mainImageFailed, setMainImageFailed] = useState(false)
   const [quantity, setQuantity] = useState(1)
   const [copied, setCopied] = useState(false)
+  const [variantSelection, setVariantSelection] = useState<Record<string, string>>({})
   const { addItem } = useCart()
   const { isInWishlist, addItem: addToWishlist, removeItem: removeFromWishlist } = useWishlist()
   const { locale, isRTL } = useLanguage()
@@ -62,6 +64,16 @@ export default function ProductPageClient({ product, related = [] }: { product: 
   const price = (n: number) => `${ar ? 'ج.م' : 'EGP'} ${numberFmt.format(n)}`
 
   const specifications = useMemo(() => getSpecificationEntries(product), [product])
+  const variants = useMemo<ProductVariant[]>(() => Array.isArray(product.variants) ? product.variants : [], [product])
+  const variantDims = useMemo(() => variantDimensions(variants), [variants])
+  const activeVariant = useMemo(() => matchVariant(variants, variantSelection), [variants, variantSelection])
+  const display = variantView(product, activeVariant)
+  const displayImages = activeVariant?.images?.length ? activeVariant.images : (product.images || [])
+
+  useEffect(() => {
+    setSelectedImage(0)
+    setMainImageFailed(false)
+  }, [activeVariant?.id])
   const completeness = getProductCompleteness(product)
   const features = Array.isArray(product.features)
     ? product.features.map((feature: unknown) => String(feature).trim()).filter(Boolean)
@@ -73,13 +85,18 @@ export default function ProductPageClient({ product, related = [] }: { product: 
 
   if (!product) return null
 
+  const variantLabel = activeVariant?.label
+    || (activeVariant?.attributes ? Object.values(activeVariant.attributes).join(' / ') : '')
+  const cartProductId = activeVariant ? `${product.id}::${activeVariant.id}` : product.id
+  const cartName = variantLabel ? `${product.name} — ${variantLabel}` : product.name
+
   const handleAddToCart = () => {
     addItem({
-      productId: product.id,
-      name: product.name,
-      price: product.price,
-      image: product.images?.[0] || '',
-      sku: product.sku || '',
+      productId: cartProductId,
+      name: cartName,
+      price: Number(display.price),
+      image: displayImages?.[0] || '',
+      sku: display.sku || '',
     })
   }
 
@@ -96,15 +113,15 @@ export default function ProductPageClient({ product, related = [] }: { product: 
 
   const handleWhatsAppOrder = () => {
     const productUrl = typeof window !== 'undefined' ? window.location.href : `https://www.infogra.tech/store/product/${product.id}`
-    const priceText = product.price === null || product.price === undefined
+    const priceText = display.price === null || display.price === undefined
       ? (ar ? 'السعر عند الطلب' : 'Price on request')
-      : `EGP ${numberFmt.format(Number(product.price))}`
-    const totalText = product.price === null || product.price === undefined
+      : `EGP ${numberFmt.format(Number(display.price))}`
+    const totalText = display.price === null || display.price === undefined
       ? ''
-      : `\n${ar ? 'الإجمالي' : 'Total'}: EGP ${numberFmt.format(Number(product.price) * quantity)}`
+      : `\n${ar ? 'الإجمالي' : 'Total'}: EGP ${numberFmt.format(Number(display.price) * quantity)}`
     const message = ar
-      ? `مرحباً INFOGRA!\n\nأود طلب:\n\nالمنتج: ${product.name}\nSKU: ${product.sku || 'N/A'}\nالكمية: ${quantity}\nالسعر: ${priceText}${totalText}\n\nرابط المنتج:\n${productUrl}\n\nمن فضلكم تأكيد التوفر.`
-      : `Hello INFOGRA!\n\nI would like to order:\n\nProduct: ${product.name}\nSKU: ${product.sku || 'N/A'}\nQuantity: ${quantity}\nPrice: ${priceText}${totalText}\n\nProduct link:\n${productUrl}\n\nPlease confirm availability.`
+      ? `مرحباً INFOGRA!\n\nأود طلب:\n\nالمنتج: ${cartName}\nSKU: ${display.sku || 'N/A'}\nالكمية: ${quantity}\nالسعر: ${priceText}${totalText}\n\nرابط المنتج:\n${productUrl}\n\nمن فضلكم تأكيد التوفر.`
+      : `Hello INFOGRA!\n\nI would like to order:\n\nProduct: ${cartName}\nSKU: ${display.sku || 'N/A'}\nQuantity: ${quantity}\nPrice: ${priceText}${totalText}\n\nProduct link:\n${productUrl}\n\nPlease confirm availability.`
     window.open(`https://wa.me/${siteConfig.whatsapp}?text=${encodeURIComponent(message)}`, '_blank')
   }
 
@@ -158,9 +175,9 @@ export default function ProductPageClient({ product, related = [] }: { product: 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(360px,520px)_minmax(360px,1fr)]">
           <section aria-label={ar ? 'صور المنتج' : 'Product images'}>
             <div className="mb-4 aspect-square overflow-hidden rounded-lg border border-white/10 bg-white/[0.035]">
-              {product.images?.[selectedImage] && !mainImageFailed ? (
+              {displayImages?.[selectedImage] && !mainImageFailed ? (
                 <img
-                  src={normalizeCatalogImage(product.images[selectedImage])}
+                  src={normalizeCatalogImage(displayImages[selectedImage])}
                   alt={product.name}
                   className="h-full w-full object-contain p-4 md:p-8"
                   onError={() => setMainImageFailed(true)}
@@ -172,9 +189,9 @@ export default function ProductPageClient({ product, related = [] }: { product: 
                 </div>
               )}
             </div>
-            {product.images?.length > 1 && (
+            {displayImages?.length > 1 && (
               <div className="flex gap-3 overflow-x-auto pb-2">
-                {product.images.map((image: string, index: number) => (
+                {displayImages.map((image: string, index: number) => (
                   <button
                     key={`${image}-${index}`}
                     type="button"
@@ -195,7 +212,7 @@ export default function ProductPageClient({ product, related = [] }: { product: 
             <h1 id="product-title" className="mb-3 text-2xl font-bold leading-tight text-white md:text-3xl">{product.name}</h1>
 
             <dl className="mb-5 grid grid-cols-1 gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
-              {product.sku && <div><dt className="text-gray-500">SKU</dt><dd className="text-gray-200" dir="ltr">{product.sku}</dd></div>}
+              {product.sku && <div><dt className="text-gray-500">SKU</dt><dd className="text-gray-200" dir="ltr">{display.sku || product.sku}</dd></div>}
               {product.model && <div><dt className="text-gray-500">{ar ? 'الموديل' : 'Model'}</dt><dd className="text-gray-200" dir="auto">{product.model}</dd></div>}
               {product.mpn && <div><dt className="text-gray-500">MPN</dt><dd className="text-gray-200" dir="ltr">{product.mpn}</dd></div>}
               {product.ean && <div><dt className="text-gray-500">EAN</dt><dd className="text-gray-200" dir="ltr">{product.ean}</dd></div>}
@@ -203,19 +220,65 @@ export default function ProductPageClient({ product, related = [] }: { product: 
               {product.condition && <div><dt className="text-gray-500">{ar ? 'الحالة' : 'Condition'}</dt><dd className="text-gray-200">{conditionLabel}</dd></div>}
             </dl>
 
+            {variantDims.length > 0 && (
+              <div className="mb-5 space-y-3">
+                {variantDims.map((dim) => {
+                  const options = Array.from(new Set(variants.map((v) => v.attributes?.[dim]).filter(Boolean) as string[]))
+                  return (
+                    <div key={dim}>
+                      <p className="mb-1.5 text-xs font-medium text-gray-500">{dim}</p>
+                      <div className="flex flex-wrap gap-2">
+                        {options.map((option) => {
+                          const selected = variantSelection[dim] === option
+                          const compatible = variants.some((v) =>
+                            v.attributes?.[dim] === option &&
+                            Object.entries(variantSelection).every(([d, val]) => d === dim || v.attributes?.[d] === val))
+                          return (
+                            <button
+                              key={option}
+                              type="button"
+                              disabled={!compatible}
+                              onClick={() => {
+                                setVariantSelection((previous) => {
+                                  const next = { ...previous }
+                                  if (selected) delete next[dim]
+                                  else next[dim] = option
+                                  return next
+                                })
+                              }}
+                              className={`min-h-9 rounded-lg border px-3 text-sm transition-colors ${
+                                selected
+                                  ? 'border-[#1d54b8] bg-[#1d54b8]/20 text-white'
+                                  : compatible
+                                    ? 'border-white/15 bg-white/[0.04] text-gray-200 hover:border-[#1d54b8]/60'
+                                    : 'border-white/5 bg-white/[0.02] text-gray-600 cursor-not-allowed'
+                              }`}
+                            >
+                              {option}
+                            </button>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  )
+                })}
+                {variantLabel && <p className="text-xs text-[#77a8ed]">{ar ? 'الخيار المحدد' : 'Selected'}: {variantLabel}</p>}
+              </div>
+            )}
+
             <div className="mb-5 flex items-baseline gap-3">
-              {product.price === null || product.price === undefined ? (
+              {display.price === null || display.price === undefined ? (
                 <p className="text-xl font-semibold text-amber-400">{ar ? 'السعر عند الطلب — تواصل معنا' : 'Price on request — contact us'}</p>
               ) : (
-                <p className="text-3xl font-bold text-white">{price(Number(product.price))}</p>
+                <p className="text-3xl font-bold text-white">{price(Number(display.price))}</p>
               )}
-              {Number(product.originalPrice) > Number(product.price) && (
-                <p className="text-base text-gray-500 line-through">{price(Number(product.originalPrice))}</p>
+              {Number(display.originalPrice) > Number(display.price) && (
+                <p className="text-base text-gray-500 line-through">{price(Number(display.originalPrice))}</p>
               )}
             </div>
 
             <div className="mb-5 flex items-center gap-3">
-              {Number(product.stock) > 0 ? (
+              {Number(display.stock) > 0 ? (
                 <><Check className="h-5 w-5 text-green-500" /><span className="text-sm font-medium text-green-500">{ar ? 'متوفر' : 'In stock'}</span></>
               ) : (
                 <><X className="h-5 w-5 text-red-500" /><span className="text-sm font-medium text-red-500">{ar ? 'غير متوفر' : 'Out of stock'}</span></>
@@ -239,7 +302,7 @@ export default function ProductPageClient({ product, related = [] }: { product: 
                 <span className="min-w-10 text-center text-base font-medium" dir="ltr">{quantity}</span>
                 <button type="button" aria-label={ar ? 'زيادة الكمية' : 'Increase quantity'} onClick={() => setQuantity((value) => value + 1)} className="flex h-12 w-12 items-center justify-center"><Plus className="h-4 w-4" /></button>
               </div>
-              <Button type="button" onClick={handleAddToCart} disabled={Number(product.stock) <= 0 || product.price === null || product.price === undefined} className="h-12 flex-1 bg-[#1d54b8] text-white">
+              <Button type="button" onClick={handleAddToCart} disabled={Number(display.stock) <= 0 || display.price === null || display.price === undefined} className="h-12 flex-1 bg-[#1d54b8] text-white">
                 <ShoppingBag className="me-2 h-5 w-5" />{ar ? 'أضف إلى السلة' : 'Add to Cart'}
               </Button>
             </div>

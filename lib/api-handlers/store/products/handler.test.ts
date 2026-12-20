@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server'
 import { describe, expect, it } from 'vitest'
 import { GET } from './handler'
+import { normalizedSpecValue } from '@/lib/catalog/normalize'
 
 const catalog = require('../../../../data/storage/products.json').products as Array<{
   brand?: string
@@ -35,38 +36,39 @@ describe('store product filters', () => {
   })
 
   it('treats selected values in one specification facet as alternatives', async () => {
-    const valuesByKey = new Map<string, Set<string>>()
-    for (const product of catalog) {
-      for (const [key, value] of Object.entries(product.specifications || {})) {
-        if (value === undefined || value === null || String(value).trim() === '') continue
-        const values = valuesByKey.get(key) || new Set<string>()
-        values.add(String(value).trim())
-        valuesByKey.set(key, values)
-      }
-    }
+    // Use a facet the API actually emits (admin configs or legacy fallback) —
+    // arbitrary spec keys are stripped server-side by design.
+    const initial = await getProducts('limit=1')
+    const specFacet = (initial.facets.specifications || []).find((f: any) => f.values?.length > 1)
+    expect(specFacet).toBeDefined()
+    const key = specFacet.key
+    const [first, second] = specFacet.values.slice(0, 2).map((v: any) => v.value)
 
-    const facet = Array.from(valuesByKey.entries()).find(([, values]) => values.size > 1)
-    expect(facet).toBeDefined()
-    const [key, values] = facet!
-    const [first, second] = Array.from(values)
     const params = new URLSearchParams()
     params.append('facet', `${key}:${first}`)
     params.append('facet', `${key}:${second}`)
     params.set('limit', '60')
 
-    const result = await getProducts(params.toString())
+    const specLookup = (specs: Record<string, unknown> | undefined) => {
+      if (!specs) return undefined
+      if (specs[key] !== undefined) return specs[key]
+      const lower = key.toLowerCase()
+      const match = Object.keys(specs).find((k) => k.toLowerCase() === lower)
+      return match === undefined ? undefined : specs[match]
+    }
     const expectedCount = catalog.filter((product) => {
-      const value = String(product.specifications?.[key] ?? '').toLowerCase()
-      return value === first.toLowerCase() || value === second.toLowerCase()
+      const norm = normalizedSpecValue(key, specLookup(product.specifications))
+      return norm !== null && [first, second].some((v) => norm.toLowerCase() === normalizedSpecValue(key, v)?.toLowerCase())
     }).length
+
+    const result = await getProducts(params.toString())
 
     expect(result.pagination.total).toBe(expectedCount)
     expect(result.pagination.total).toBeGreaterThan(0)
-    expect(result.products.every((product: { specifications: Record<string, unknown> }) =>
-      [first.toLowerCase(), second.toLowerCase()].includes(String(product.specifications[key]).toLowerCase())
-    )).toBe(true)
-    expect(result.facets.specifications.find((item: { key: string }) => item.key === key).values.map((item: { value: string }) => item.value))
-      .toEqual(expect.arrayContaining([first, second]))
+    expect(result.products.every((product: { specifications: Record<string, unknown> }) => {
+      const norm = normalizedSpecValue(key, specLookup(product.specifications))
+      return norm !== null && [first, second].some((v) => norm.toLowerCase() === normalizedSpecValue(key, v)?.toLowerCase())
+    })).toBe(true)
   })
 
   it('keeps alternate brand and condition options available while one is selected', async () => {

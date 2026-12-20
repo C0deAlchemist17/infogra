@@ -43,16 +43,24 @@ function validate(b: any, partial = false) {
 // Default storefront filters seeded once, mirroring the legacy attribute-system
 // coverage but expressed per department so isolation is explicit.
 type SeedConfig = Partial<FilterConfig> & Pick<FilterConfig, 'key' | 'labelEn' | 'type' | 'departments' | 'displayOrder'>
+// Keys mirror the real spec keys found in the catalog (verified against
+// data/storage/products.json). Brand/condition/price stay on dedicated facets.
 const SEED: SeedConfig[] = [
-  // Brand/condition/price stay on their dedicated facets; these cover spec keys.
-  { key: 'Processor', labelEn: 'Processor', labelAr: 'المعالج', type: 'multi-select', departments: ['computers', 'laptops'], displayOrder: 2, visible: true, searchable: true, showOnCards: true, showOnDetail: true },
-  { key: 'GPU', labelEn: 'Graphics Card', labelAr: 'كرت الشاشة', type: 'multi-select', departments: ['computers', 'laptops'], displayOrder: 3, visible: true, showOnCards: true, showOnDetail: true },
-  { key: 'RAM', labelEn: 'RAM', type: 'multi-select', departments: ['computers', 'laptops', 'mobile'], displayOrder: 4, visible: true, showOnCards: true, showOnDetail: true },
-  { key: 'Storage', labelEn: 'Storage', labelAr: 'التخزين', type: 'multi-select', departments: ['computers', 'laptops', 'mobile'], displayOrder: 5, visible: true, showOnCards: true, showOnDetail: true },
-  { key: 'Display', labelEn: 'Screen Size', labelAr: 'حجم الشاشة', type: 'multi-select', departments: ['laptops', 'mobile'], displayOrder: 6, visible: true, showOnDetail: true },
-  { key: 'OS', labelEn: 'Operating System', labelAr: 'نظام التشغيل', type: 'multi-select', departments: ['laptops', 'mobile'], displayOrder: 7, visible: true, showOnDetail: true },
-  { key: 'Network', labelEn: 'Network', labelAr: 'الشبكة', type: 'multi-select', departments: ['mobile'], displayOrder: 8, visible: true, showOnDetail: true },
-  { key: 'Type', labelEn: 'Type', type: 'multi-select', departments: ['computers'], displayOrder: 9, visible: true, showOnDetail: true },
+  { key: 'Type', labelEn: 'Type', labelAr: 'النوع', type: 'multi-select', departments: ['computers', 'laptops', 'mobile', 'other'], displayOrder: 1, visible: true, searchable: true, showOnCards: true, showOnDetail: true },
+  { key: 'Model', labelEn: 'Model', labelAr: 'الموديل', type: 'multi-select', departments: ['computers', 'laptops', 'mobile', 'other'], displayOrder: 2, visible: true, searchable: true, showOnCards: false, showOnDetail: true },
+  { key: 'Color', labelEn: 'Color', labelAr: 'اللون', type: 'multi-select', departments: ['computers', 'laptops', 'mobile', 'other'], displayOrder: 3, visible: true, showOnCards: false, showOnDetail: true },
+  { key: 'Status', labelEn: 'Status', labelAr: 'الحالة', type: 'multi-select', departments: ['computers', 'laptops', 'mobile', 'other'], displayOrder: 4, visible: true, showOnCards: true, showOnDetail: true },
+  { key: 'Processor', labelEn: 'Processor', labelAr: 'المعالج', type: 'multi-select', departments: ['laptops'], displayOrder: 5, visible: true, searchable: true, showOnCards: false, showOnDetail: true },
+  { key: 'Ram', labelEn: 'RAM', type: 'multi-select', departments: ['laptops'], displayOrder: 6, visible: true, showOnCards: true, showOnDetail: true },
+  { key: 'Hard Drive', labelEn: 'Storage', labelAr: 'التخزين', type: 'multi-select', departments: ['laptops'], displayOrder: 7, visible: true, showOnCards: true, showOnDetail: true },
+  { key: 'Video Graphics', labelEn: 'Graphics', labelAr: 'كرت الشاشة', type: 'multi-select', departments: ['laptops'], displayOrder: 8, visible: true, showOnCards: false, showOnDetail: true },
+  { key: 'Display', labelEn: 'Screen', labelAr: 'الشاشة', type: 'multi-select', departments: ['laptops', 'mobile'], displayOrder: 9, visible: true, showOnCards: false, showOnDetail: true },
+  { key: 'Operating System', labelEn: 'OS', labelAr: 'نظام التشغيل', type: 'multi-select', departments: ['laptops', 'mobile'], displayOrder: 10, visible: true, showOnDetail: true },
+  { key: 'Battery Capacity', labelEn: 'Battery', labelAr: 'البطارية', type: 'multi-select', departments: ['mobile'], displayOrder: 11, visible: true, showOnDetail: true },
+  { key: 'Connectivity', labelEn: 'Connectivity', labelAr: 'التوصيل', type: 'multi-select', departments: ['computers', 'mobile', 'other'], displayOrder: 12, visible: true, showOnDetail: true },
+  { key: 'Compatible With', labelEn: 'Compatible With', labelAr: 'متوافق مع', type: 'multi-select', departments: ['computers', 'mobile', 'other'], displayOrder: 13, visible: true, showOnDetail: true },
+  { key: 'Interface', labelEn: 'Interface', labelAr: 'المنفذ', type: 'multi-select', departments: ['computers'], displayOrder: 14, visible: true, showOnDetail: true },
+  { key: 'Warranty', labelEn: 'Warranty', labelAr: 'الضمان', type: 'multi-select', departments: ['computers', 'laptops', 'mobile', 'other'], displayOrder: 15, visible: true, showOnDetail: true },
 ]
 
 async function ensureSeeded() {

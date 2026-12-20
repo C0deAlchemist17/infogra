@@ -141,7 +141,7 @@ const SPECIAL: Record<string, (v: unknown) => string | null> = {
   brand: normalizeBrand, manufacturer: normalizeBrand, vendor: normalizeBrand,
   processor: normalizeProcessor, cpu: normalizeProcessor,
   gpu: normalizeGpu, graphics: normalizeGpu, 'graphics card': normalizeGpu, vga: normalizeGpu,
-  network: normalizeNetwork, connectivity: normalizeNetwork, 'network type': normalizeNetwork,
+  network: normalizeNetwork, 'network type': normalizeNetwork,
   os: normalizeOs, 'operating system': normalizeOs,
   condition: normalizeCondition,
 }

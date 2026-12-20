@@ -10,7 +10,7 @@ export async function POST(request: Request) {
     const allowedFields = new Set([
       'name','sku','barcode','category','brand','description','price','originalPrice','purchasePrice','wholesalePrice',
       'discountPrice','stock','minStock','maxStock','unit','warranty','warrantyType','status','images','features',
-      'specifications','specificationSources','documentation','slug','condition','mpn','ean','upc','model'
+      'specifications','specificationSources','documentation','slug','condition','mpn','ean','upc','model','variants'
     ])
     const unknownFields = Object.keys(body).filter((key) => !allowedFields.has(key))
     if (unknownFields.length) {
@@ -27,6 +27,9 @@ export async function POST(request: Request) {
     }
     if (body.features !== undefined && !Array.isArray(body.features)) {
       return NextResponse.json({ error: 'Features must be an array' }, { status: 400 })
+    }
+    if (body.variants !== undefined && !Array.isArray(body.variants)) {
+      return NextResponse.json({ error: 'Variants must be an array' }, { status: 400 })
     }
     const storage = new JSONStorageManager()
 
@@ -56,7 +59,7 @@ export async function PUT(request: Request) {
     const allowedFields = new Set([
       'name','sku','barcode','category','brand','description','price','originalPrice','purchasePrice','wholesalePrice',
       'discountPrice','stock','minStock','maxStock','unit','warranty','warrantyType','status','images','features',
-      'specifications','specificationSources','documentation','slug','condition','mpn','ean','upc','model','changes'
+      'specifications','specificationSources','documentation','slug','condition','mpn','ean','upc','model','changes','variants'
     ])
     const unknownFields = Object.keys(updates).filter((key) => !allowedFields.has(key))
     if (unknownFields.length) {
@@ -82,6 +85,9 @@ export async function PUT(request: Request) {
     }
     if (updates.documentation !== undefined && !Array.isArray(updates.documentation)) {
       return NextResponse.json({ error: 'Documentation must be a JSON array' }, { status: 400 })
+    }
+    if (updates.variants !== undefined && !Array.isArray(updates.variants)) {
+      return NextResponse.json({ error: 'Variants must be an array' }, { status: 400 })
     }
     const storage = new JSONStorageManager()
 

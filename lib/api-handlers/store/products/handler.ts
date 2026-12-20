@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getProductCondition, normalizeConditionLabel } from '@/lib/store/product-condition'
 import { productSearchMatches } from '@/lib/store/product-search'
 import { normalizedSpecValue } from '@/lib/catalog/normalize'
+import { publicVariants } from '@/lib/store/variants'
 import * as fs from 'fs'
 import * as path from 'path'
 
@@ -54,6 +55,14 @@ function specValueMatches(key: string, rawValue: unknown, filterValue: string): 
     || normalizedSpecValue(key, filterValue)?.toLowerCase() === normalized.toLowerCase()
 }
 
+// First numeric component of a normalized spec value ("8GB" → 8, "15.6\"" → 15.6).
+function numericSpecValue(key: string, rawValue: unknown): number | null {
+  const normalized = normalizedSpecValue(key, rawValue)
+  if (normalized === null) return null
+  const match = String(normalized).match(/-?\d+(?:\.\d+)?/)
+  return match ? Number(match[0]) : null
+}
+
 export function invalidateFilterConfigCache() {
   filterConfigCache = null
 }
@@ -73,6 +82,13 @@ export function sanitizeFacetParams(params: URLSearchParams): URLSearchParams {
     const sep = entry.indexOf(':')
     if (sep < 1) continue
     if (allowed.has(entry.slice(0, sep).trim().toLowerCase())) out.append('facet', entry)
+  }
+  const ranges = params.getAll('range')
+  out.delete('range')
+  for (const entry of ranges) {
+    const sep = entry.indexOf(':')
+    if (sep < 1) continue
+    if (allowed.has(entry.slice(0, sep).trim().toLowerCase())) out.append('range', entry)
   }
   return out
 }
@@ -165,6 +181,26 @@ export function matchesFilters(product: any, searchParams: URLSearchParams, skip
   selectedFacets.forEach((values, key) => {
     if (!facetFailed && !values.some((value) => specValueMatches(key, specLookup(specifications, key), value))) facetFailed = true
   })
+  if (!facetFailed) {
+    // Numeric range params: range=KEY:min:max (either bound may be empty).
+    for (const entry of searchParams.getAll('range')) {
+      const sep = entry.indexOf(':')
+      if (sep < 1) continue
+      const key = entry.slice(0, sep)
+      if (skipFacet === `range:${key}` || skipFacet === `facet:${key}`) continue
+      const bounds = entry.slice(sep + 1).split(':')
+      const minRaw = bounds[0] ?? ''
+      const maxRaw = bounds[1] ?? ''
+      const hasMin = minRaw.trim() !== ''
+      const hasMax = maxRaw.trim() !== ''
+      if (!hasMin && !hasMax) continue
+      const min = hasMin ? Number(minRaw) : -Infinity
+      const max = hasMax ? Number(maxRaw) : Infinity
+      if ((hasMin && !Number.isFinite(min)) || (hasMax && !Number.isFinite(max))) { facetFailed = true; break }
+      const value = numericSpecValue(key, specLookup(specifications, key))
+      if (value === null || value < min || value > max) { facetFailed = true; break }
+    }
+  }
   return !facetFailed
 }
 
@@ -274,11 +310,31 @@ export async function executeStoreQuery(params: URLSearchParams): Promise<any> {
       for (const cfg of filterConfigs.slice(0, 24)) {
         const eligible = allProducts.filter((product) =>
           matchesFilters(product, params, `facet:${cfg.key}`) && configAppliesToProduct(cfg, product))
+        if (cfg.type === 'range' || cfg.type === 'number') {
+          let min = Infinity, max = -Infinity, count = 0
+          for (const product of eligible) {
+            const v = numericSpecValue(cfg.key, specLookup(getSpecificationValues(product), cfg.key))
+            if (v === null) continue
+            count++
+            if (v < min) min = v
+            if (v > max) max = v
+          }
+          if (count > 0) {
+            specifications.push({
+              key: cfg.key, label: cfg.labelEn || cfg.key, labelAr: cfg.labelAr,
+              type: 'range', unit: cfg.unit, min, max, values: [],
+            })
+          }
+          continue
+        }
         let values = countFacet(eligible, cfg.key)
         if (cfg.values?.length) {
           const allowed = new Set(cfg.values.map((v) => normalizedSpecValue(cfg.key, v)?.toLowerCase()).filter(Boolean))
           values = values.filter((v) => allowed.has(v.value.toLowerCase()))
         }
+        // Cap emitted options — high-cardinality keys (Warranty, Model) would
+        // otherwise flood the storefront filter panel.
+        values = values.slice(0, 30)
         if (values.length > 0) {
           specifications.push({
             key: cfg.key,
@@ -318,6 +374,7 @@ export async function executeStoreQuery(params: URLSearchParams): Promise<any> {
         ...publicProduct,
         condition: getProductCondition(product),
         images: (product.images || []).map(normalizeImageUrl).filter(Boolean),
+        variants: publicVariants(product),
       }
     })
 
