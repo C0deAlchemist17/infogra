@@ -1,6 +1,9 @@
 import { NextResponse } from 'next/server'
+import { requirePermission } from '@/lib/admin/auth-context'
 
 export async function POST(request: Request) {
+  const denied = await requirePermission(request, 'products', 'edit')
+  if (denied) return denied
   try {
     const formData = await request.formData()
     const file = formData.get('file') as File

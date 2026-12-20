@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { isAdminRequest, unauthorizedResponse } from '@/lib/auth/admin-auth'
+import { requirePermission } from '@/lib/admin/auth-context'
 import { listEntities, getEntity, createEntity, updateEntity } from '@/lib/admin/store'
 import { logActivity } from '@/lib/admin/audit'
 import type { Service } from '@/lib/admin/types'
@@ -25,7 +25,8 @@ function sanitize(input: Record<string, any>) {
 }
 
 export async function GET(request: NextRequest) {
-  if (!isAdminRequest(request)) return unauthorizedResponse()
+  const denied = await requirePermission(request, 'services', 'view')
+  if (denied) return denied
   const { searchParams } = new URL(request.url)
   const status = searchParams.get('status')
   const categoryId = searchParams.get('categoryId')
@@ -39,7 +40,8 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  if (!isAdminRequest(request)) return unauthorizedResponse()
+  const denied = await requirePermission(request, 'services', 'create')
+  if (denied) return denied
   try {
     const body = await request.json()
     if (!body.nameEn?.trim()) return NextResponse.json({ error: 'Service name is required' }, { status: 400 })
@@ -67,7 +69,8 @@ export async function POST(request: NextRequest) {
 }
 
 export async function PUT(request: NextRequest) {
-  if (!isAdminRequest(request)) return unauthorizedResponse()
+  const denied = await requirePermission(request, 'services', 'edit')
+  if (denied) return denied
   try {
     const body = await request.json()
     const { id, ...patch } = body
@@ -88,7 +91,8 @@ export async function PUT(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
-  if (!isAdminRequest(request)) return unauthorizedResponse()
+  const denied = await requirePermission(request, 'services', 'delete')
+  if (denied) return denied
   const { searchParams } = new URL(request.url)
   const id = searchParams.get('id')
   const permanent = searchParams.get('permanent') === '1'

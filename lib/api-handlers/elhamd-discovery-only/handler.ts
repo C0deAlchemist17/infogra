@@ -1,12 +1,11 @@
 // Elhamd Discovery Only - Fast discovery without extraction
 import { NextRequest, NextResponse } from 'next/server'
 import { ElhamdDiscovery } from '@/lib/importers/discovery/elhamd-discovery'
-import { isAdminRequest, unauthorizedResponse } from '@/lib/auth/admin-auth'
+import { requirePermission } from '@/lib/admin/auth-context'
 
 export async function GET(request: NextRequest) {
-  if (!isAdminRequest(request)) {
-    return unauthorizedResponse()
-  }
+  const denied = await requirePermission(request, 'product-imports', 'import')
+  if (denied) return denied
 
   try {
     console.log('=== ELHAMD DISCOVERY ONLY STARTED ===')

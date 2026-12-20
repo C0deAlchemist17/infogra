@@ -5,13 +5,12 @@ import { ElhamdDiscovery } from '@/lib/importers/discovery/elhamd-discovery'
 import { ElhamdScraper } from '@/lib/importers/elhamd-scraper'
 import { ElhamdProductMapper } from '@/lib/importers/elhamd-mapper'
 import { JSONStorageManager } from '@/lib/importers/json-storage-manager'
-import { isAdminRequest, unauthorizedResponse } from '@/lib/auth/admin-auth'
+import { requirePermission } from '@/lib/admin/auth-context'
 import { APPROVED_PRICING } from '@/lib/pricing/policy'
 
 export async function GET(request: NextRequest) {
-  if (!isAdminRequest(request)) {
-    return unauthorizedResponse()
-  }
+  const denied = await requirePermission(request, 'product-imports', 'import')
+  if (denied) return denied
 
   const startTime = Date.now()
 

@@ -5,13 +5,12 @@ import { KimoDiscovery } from '@/lib/importers/discovery/kimo-discovery'
 import { KimoScraper } from '@/lib/importers/kimo-scraper'
 import { KimoProductMapper } from '@/lib/importers/kimo-mapper'
 import { JSONStorageManager } from '@/lib/importers/json-storage-manager'
-import { isAdminRequest, unauthorizedResponse } from '@/lib/auth/admin-auth'
+import { requirePermission } from '@/lib/admin/auth-context'
 import { APPROVED_PRICING } from '@/lib/pricing/policy'
 
 export async function GET(request: NextRequest) {
-  if (!isAdminRequest(request)) {
-    return unauthorizedResponse()
-  }
+  const denied = await requirePermission(request, 'kimo-sync', 'import')
+  if (denied) return denied
 
   const startTime = Date.now()
 

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { isAdminRequest, unauthorizedResponse } from '@/lib/auth/admin-auth'
+import { requirePermission } from '@/lib/admin/auth-context'
 import { listEntities, createEntity, updateEntity } from '@/lib/admin/store'
 import { logActivity } from '@/lib/admin/audit'
 import type { ServiceCategory } from '@/lib/admin/types'
@@ -34,13 +34,15 @@ async function ensureSeeded() {
 }
 
 export async function GET(request: NextRequest) {
-  if (!isAdminRequest(request)) return unauthorizedResponse()
+  const denied = await requirePermission(request, 'service-categories', 'view')
+  if (denied) return denied
   const categories = await ensureSeeded()
   return NextResponse.json({ success: true, categories: categories.sort((a, b) => a.order - b.order) })
 }
 
 export async function POST(request: NextRequest) {
-  if (!isAdminRequest(request)) return unauthorizedResponse()
+  const denied = await requirePermission(request, 'service-categories', 'create')
+  if (denied) return denied
   try {
     const body = await request.json()
     if (!body.nameEn?.trim()) return NextResponse.json({ error: 'Category name is required' }, { status: 400 })
@@ -68,7 +70,8 @@ export async function POST(request: NextRequest) {
 }
 
 export async function PUT(request: NextRequest) {
-  if (!isAdminRequest(request)) return unauthorizedResponse()
+  const denied = await requirePermission(request, 'service-categories', 'edit')
+  if (denied) return denied
   try {
     const body = await request.json()
     const { id, ...patch } = body

@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { JSONStorageManager } from '@/lib/importers/json-storage-manager'
 import { listEntities } from '@/lib/admin/store'
-import { isAdminRequest, unauthorizedResponse } from '@/lib/auth/admin-auth'
+import { requirePermission } from '@/lib/admin/auth-context'
 import type { Service, ServiceRequest, ActivityEntry } from '@/lib/admin/types'
 
 export async function GET(request: NextRequest) {
-  if (!isAdminRequest(request)) return unauthorizedResponse()
+  const denied = await requirePermission(request, 'overview', 'view')
+  if (denied) return denied
   const storage = new JSONStorageManager()
   const products = await storage.getProducts()
   const active = products.filter((p: any) => !p.deletedAt && p.status !== 'archived')

@@ -138,3 +138,63 @@ export interface ActivityEntry {
   newValue?: string
   note?: string
 }
+
+// ---- Phase 2: catalog structure ----
+
+export type Department = 'computers' | 'laptops' | 'mobile' | 'other'
+
+export interface ProductCategory {
+  id: string
+  nameEn: string
+  nameAr?: string
+  slug: string
+  description?: string
+  department: Department
+  image?: string
+  banner?: string
+  order: number
+  active: boolean
+  featured?: boolean
+  seoTitle?: string
+  seoDescription?: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface Brand {
+  id: string
+  name: string
+  nameAr?: string
+  slug: string
+  logo?: string
+  description?: string
+  departments: Department[]
+  featured?: boolean
+  visible?: boolean
+  seoTitle?: string
+  seoDescription?: string
+  order: number
+  createdAt: string
+  updatedAt: string
+}
+
+export type FilterType = 'text' | 'number' | 'boolean' | 'single-select' | 'multi-select' | 'range'
+
+export interface FilterConfig {
+  id: string
+  key: string            // product spec key, e.g. 'RAM'
+  labelEn: string
+  labelAr?: string
+  type: FilterType
+  departments: Department[]   // empty = all
+  categories?: string[]       // restrict to category ids/slugs
+  values?: string[]           // allowed values for select types
+  displayOrder: number
+  visible: boolean
+  searchable: boolean
+  showOnCards: boolean
+  showOnDetail: boolean
+  unit?: string
+  createdAt: string
+  updatedAt: string
+}

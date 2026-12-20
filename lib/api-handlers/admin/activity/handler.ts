@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { isAdminRequest, unauthorizedResponse } from '@/lib/auth/admin-auth'
+import { requirePermission } from '@/lib/admin/auth-context'
 import { listEntities } from '@/lib/admin/store'
 import type { ActivityEntry } from '@/lib/admin/types'
 
 export async function GET(request: NextRequest) {
-  if (!isAdminRequest(request)) return unauthorizedResponse()
+  const denied = await requirePermission(request, 'activity-logs', 'view')
+  if (denied) return denied
   const { searchParams } = new URL(request.url)
   const entityType = searchParams.get('entityType')
   const action = searchParams.get('action')

@@ -1,13 +1,14 @@
 // Inspection API to understand Kimo's HTML structure
 import { NextRequest, NextResponse } from 'next/server'
-import { isAdminRequest, unauthorizedResponse } from '@/lib/auth/admin-auth'
+import { requirePermission } from '@/lib/admin/auth-context'
 
 const ALLOWED_HOST = 'kimostore.net'
 const FETCH_TIMEOUT_MS = 15000
 const MAX_HTML_BYTES = 2_000_000
 
 export async function GET(request: NextRequest) {
-  if (!isAdminRequest(request)) return unauthorizedResponse()
+  const denied = await requirePermission(request, 'kimo-sync', 'import')
+  if (denied) return denied
   try {
     const response = await fetch(`https://${ALLOWED_HOST}/`, {
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),

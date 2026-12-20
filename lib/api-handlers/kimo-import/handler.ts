@@ -3,13 +3,12 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { ImportOrchestrator, ImportOptions, ImportReport } from '@/lib/importers/import-orchestrator'
-import { isAdminRequest, unauthorizedResponse } from '@/lib/auth/admin-auth'
+import { requirePermission } from '@/lib/admin/auth-context'
 
 export async function POST(request: NextRequest) {
   // Check authentication
-  if (!isAdminRequest(request)) {
-    return unauthorizedResponse()
-  }
+  const denied = await requirePermission(request, 'kimo-sync', 'import')
+  if (denied) return denied
   
   try {
     const body = await request.json()
@@ -42,9 +41,8 @@ export async function POST(request: NextRequest) {
 
 export async function GET(request: NextRequest) {
   // Check authentication
-  if (!isAdminRequest(request)) {
-    return unauthorizedResponse()
-  }
+  const denied = await requirePermission(request, 'kimo-sync', 'import')
+  if (denied) return denied
   
   try {
     const orchestrator = new ImportOrchestrator()

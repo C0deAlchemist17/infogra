@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { JSONStorageManager } from '@/lib/importers/json-storage-manager'
+import { requirePermission } from '@/lib/admin/auth-context'
 
 interface Supplier {
   id: string
@@ -55,7 +56,9 @@ async function realProductCounts(): Promise<Map<string, number>> {
   return counts
 }
 
-export async function GET() {
+export async function GET(request: Request) {
+  const denied = await requirePermission(request, 'products', 'view')
+  if (denied) return denied
   try {
     const counts = await realProductCounts()
     const withCounts = suppliers.map((s) => ({
@@ -70,6 +73,8 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const denied = await requirePermission(request, 'products', 'edit')
+  if (denied) return denied
   try {
     const body = await request.json()
     const { name, contact, email, phone, address, notes } = body
@@ -96,6 +101,8 @@ export async function POST(request: Request) {
 }
 
 export async function PUT(request: Request) {
+  const denied = await requirePermission(request, 'products', 'edit')
+  if (denied) return denied
   try {
     const body = await request.json()
     const { id, name, contact, email, phone, address, notes } = body
@@ -122,6 +129,8 @@ export async function PUT(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  const denied = await requirePermission(request, 'products', 'delete')
+  if (denied) return denied
   try {
     const { searchParams } = new URL(request.url)
     const id = searchParams.get('id')

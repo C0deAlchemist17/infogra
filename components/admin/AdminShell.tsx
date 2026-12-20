@@ -26,8 +26,12 @@ const NAV: NavSection[] = [
     items: [
       { name: 'All Products', href: '/admin/products/all' },
       { name: 'Add Product', href: '/admin/products/add' },
-      { name: 'Categories', href: '/admin/products/categories' },
-      { name: 'Brands', href: '/admin/products/brands' },
+      { name: 'Product Health', href: '/admin/product-health' },
+      { name: 'Categories', href: '/admin/categories' },
+      { name: 'Brands', href: '/admin/brands' },
+      { name: 'Filters', href: '/admin/filters' },
+      { name: 'Product Categories', href: '/admin/products/categories' },
+      { name: 'Product Brands', href: '/admin/products/brands' },
       { name: 'Tags', href: '/admin/products/tags' },
       { name: 'Inventory', href: '/admin/products/stock' },
       { name: 'Low Stock', href: '/admin/products/low-stock' },
@@ -42,6 +46,7 @@ const NAV: NavSection[] = [
     title: 'Pricing & Import',
     items: [
       { name: 'Price Management', href: '/admin/products/price-management' },
+      { name: 'Import Center', href: '/admin/import-center' },
       { name: 'Product Import', href: '/admin/products/import' },
       { name: 'Kimo Import', href: '/admin/kimo-import' },
       { name: 'Suppliers', href: '/admin/products/suppliers' },
@@ -60,6 +65,7 @@ const NAV: NavSection[] = [
   {
     title: 'System',
     items: [
+      { name: 'Users & Permissions', href: '/admin/users' },
       { name: 'Export', href: '/admin/export' },
       { name: 'Import', href: '/admin/import' },
       { name: 'Media', href: '/admin/products/images' },

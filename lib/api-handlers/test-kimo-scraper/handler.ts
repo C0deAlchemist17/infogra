@@ -3,13 +3,12 @@
 
 import { NextRequest, NextResponse } from 'next/server'
 import { KimoScraper } from '@/lib/importers/kimo-scraper'
-import { isAdminRequest, unauthorizedResponse } from '@/lib/auth/admin-auth'
+import { requirePermission } from '@/lib/admin/auth-context'
 
 export async function GET(request: NextRequest) {
   // Check authentication
-  if (!isAdminRequest(request)) {
-    return unauthorizedResponse()
-  }
+  const denied = await requirePermission(request, 'product-imports', 'import')
+  if (denied) return denied
   
   const startTime = Date.now()
   

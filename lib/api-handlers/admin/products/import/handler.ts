@@ -1,7 +1,10 @@
 import { NextResponse } from 'next/server'
 import { JSONStorageManager } from '@/lib/importers/json-storage-manager'
+import { requirePermission } from '@/lib/admin/auth-context'
 
 export async function POST(request: Request) {
+  const denied = await requirePermission(request, 'product-imports', 'import')
+  if (denied) return denied
   try {
     const body = await request.json()
     const { products } = body

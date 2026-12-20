@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { isAdminRequest, unauthorizedResponse } from '@/lib/auth/admin-auth'
+import { requirePermission } from '@/lib/admin/auth-context'
 import { listEntities, getEntity, updateEntity } from '@/lib/admin/store'
 import { logActivity } from '@/lib/admin/audit'
 import { REQUEST_STATUSES, type ServiceRequest, type RequestStatus } from '@/lib/admin/types'
@@ -12,7 +12,8 @@ const EDITABLE = [
 ] as const
 
 export async function GET(request: NextRequest) {
-  if (!isAdminRequest(request)) return unauthorizedResponse()
+  const denied = await requirePermission(request, 'service-requests', 'view')
+  if (denied) return denied
   const { searchParams } = new URL(request.url)
   const status = searchParams.get('status')
   const search = (searchParams.get('search') || '').toLowerCase()
@@ -26,7 +27,8 @@ export async function GET(request: NextRequest) {
 }
 
 export async function PUT(request: NextRequest) {
-  if (!isAdminRequest(request)) return unauthorizedResponse()
+  const denied = await requirePermission(request, 'service-requests', 'edit')
+  if (denied) return denied
   try {
     const body = await request.json()
     const { id, status, note, ...fields } = body

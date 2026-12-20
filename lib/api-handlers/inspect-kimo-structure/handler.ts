@@ -1,11 +1,10 @@
 // Inspect Kimo Store HTML structure to understand selectors
 import { NextRequest, NextResponse } from 'next/server'
-import { isAdminRequest, unauthorizedResponse } from '@/lib/auth/admin-auth'
+import { requirePermission } from '@/lib/admin/auth-context'
 
 export async function GET(request: NextRequest) {
-  if (!isAdminRequest(request)) {
-    return unauthorizedResponse()
-  }
+  const denied = await requirePermission(request, 'kimo-sync', 'import')
+  if (denied) return denied
 
   try {
     const response = await fetch('https://kimostore.net/collections/processor', {

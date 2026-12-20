@@ -1,7 +1,10 @@
 import { NextResponse } from 'next/server'
 import { JSONStorageManager } from '@/lib/importers/json-storage-manager'
+import { requirePermission } from '@/lib/admin/auth-context'
 
 export async function GET(request: Request) {
+  const denied = await requirePermission(request, 'products', 'export')
+  if (denied) return denied
   try {
     const { searchParams } = new URL(request.url)
     const format = searchParams.get('format') || 'csv'

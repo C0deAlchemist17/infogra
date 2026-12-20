@@ -1,13 +1,12 @@
 // API endpoint for job management
 import { NextRequest, NextResponse } from 'next/server'
 import { getJobManager } from '@/lib/jobs/job-manager'
-import { isAdminRequest, unauthorizedResponse } from '@/lib/auth/admin-auth'
+import { requirePermission } from '@/lib/admin/auth-context'
 
 export async function GET(request: NextRequest) {
   // Check authentication
-  if (!isAdminRequest(request)) {
-    return unauthorizedResponse()
-  }
+  const denied = await requirePermission(request, 'product-imports', 'view')
+  if (denied) return denied
   
   const searchParams = request.nextUrl.searchParams
   const jobId = searchParams.get('jobId')
@@ -65,9 +64,8 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   // Check authentication
-  if (!isAdminRequest(request)) {
-    return unauthorizedResponse()
-  }
+  const denied = await requirePermission(request, 'product-imports', 'view')
+  if (denied) return denied
   
   try {
     const body = await request.json()
