@@ -1,9 +1,81 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getProductCondition, normalizeConditionLabel } from '@/lib/store/product-condition'
 import { productSearchMatches } from '@/lib/store/product-search'
+import { normalizedSpecValue } from '@/lib/catalog/normalize'
+import * as fs from 'fs'
+import * as path from 'path'
 
 const productData = require('../../../../data/storage/products.json')
 let allProducts: any[] = productData.products
+
+// ---- Admin-managed filter configs (authoritative when present) ----
+interface FilterConfig {
+  id: string; key: string; labelEn: string; labelAr?: string
+  type?: string; departments?: string[]; categories?: string[]; values?: string[]
+  displayOrder?: number; visible?: boolean; unit?: string
+}
+let filterConfigCache: { at: number; items: FilterConfig[] } | null = null
+const FILTER_CACHE_MS = 60_000
+
+function loadFilterConfigs(): FilterConfig[] {
+  if (filterConfigCache && Date.now() - filterConfigCache.at < FILTER_CACHE_MS) return filterConfigCache.items
+  try {
+    const file = path.join(process.cwd(), 'data', 'storage', 'collections', 'filter-configs.json')
+    if (!fs.existsSync(file)) { filterConfigCache = { at: Date.now(), items: [] }; return [] }
+    const items = JSON.parse(fs.readFileSync(file, 'utf-8'))
+    filterConfigCache = { at: Date.now(), items: Array.isArray(items) ? items : [] }
+  } catch { filterConfigCache = { at: Date.now(), items: [] } }
+  return filterConfigCache.items
+}
+
+function deptOf(product: any) { return product.department || 'other' }
+
+function configAppliesToProduct(cfg: FilterConfig, product: any): boolean {
+  const depts = cfg.departments?.length ? cfg.departments : ['computers', 'laptops', 'mobile', 'other']
+  if (!depts.includes(deptOf(product))) return false
+  if (cfg.categories?.length) {
+    const cats = [normalizedCategory(product.category), ...(Array.isArray(product.categories) ? product.categories.map(normalizedCategory) : [])]
+    if (!cfg.categories.some((c) => cats.includes(normalizedCategory(c)))) return false
+  }
+  return true
+}
+
+function configsForDepartment(department: string | null): FilterConfig[] {
+  return loadFilterConfigs()
+    .filter((c) => c.visible !== false && c.key?.trim())
+    .filter((c) => !department || !c.departments?.length || c.departments.includes(department))
+    .sort((a, b) => (a.displayOrder ?? 999) - (b.displayOrder ?? 999) || a.key.localeCompare(b.key))
+}
+
+function specValueMatches(key: string, rawValue: unknown, filterValue: string): boolean {
+  const normalized = normalizedSpecValue(key, rawValue)
+  if (normalized === null) return false
+  return normalized.toLowerCase() === filterValue.toLowerCase()
+    || normalizedSpecValue(key, filterValue)?.toLowerCase() === normalized.toLowerCase()
+}
+
+export function invalidateFilterConfigCache() {
+  filterConfigCache = null
+}
+
+const VALID_DEPARTMENTS = new Set(['computers', 'laptops', 'mobile', 'other', 'review'])
+
+// Drop facet params whose keys are not enabled configs for the requested
+// department, so arbitrary client-supplied attribute names cannot steer queries.
+export function sanitizeFacetParams(params: URLSearchParams): URLSearchParams {
+  const configs = configsForDepartment(params.get('department'))
+  if (configs.length === 0) return params
+  const allowed = new Set(configs.map((c) => c.key.trim().toLowerCase()))
+  const facets = params.getAll('facet')
+  const out = new URLSearchParams(params)
+  out.delete('facet')
+  for (const entry of facets) {
+    const sep = entry.indexOf(':')
+    if (sep < 1) continue
+    if (allowed.has(entry.slice(0, sep).trim().toLowerCase())) out.append('facet', entry)
+  }
+  return out
+}
 
 function normalizedCategory(category: string) {
   return (category || '').trim().toLowerCase()
@@ -20,9 +92,19 @@ function getSpecificationValues(product: any) {
   return product.specifications
 }
 
-function matchesFilters(product: any, searchParams: URLSearchParams, skipFacet?: string) {
+// Spec keys vary in case across imports ("RAM" vs "Ram"); match case-insensitively.
+function specLookup(specifications: Record<string, any>, key: string) {
+  if (specifications[key] !== undefined) return specifications[key]
+  const lower = key.toLowerCase()
+  for (const k of Object.keys(specifications)) {
+    if (k.toLowerCase() === lower) return specifications[k]
+  }
+  return undefined
+}
+
+export function matchesFilters(product: any, searchParams: URLSearchParams, skipFacet?: string) {
   const department = searchParams.get('department')
-  if (department && product.department !== department) return false
+  if (department && deptOf(product) !== department) return false
 
   if (skipFacet !== 'category') {
     const categories = searchParams.getAll('category').filter((category) => normalizedCategory(category) !== 'all')
@@ -81,7 +163,7 @@ function matchesFilters(product: any, searchParams: URLSearchParams, skipFacet?:
   }
   let facetFailed = false
   selectedFacets.forEach((values, key) => {
-    if (!facetFailed && !values.some((value) => String(specifications[key] ?? '').toLowerCase() === value.toLowerCase())) facetFailed = true
+    if (!facetFailed && !values.some((value) => specValueMatches(key, specLookup(specifications, key), value))) facetFailed = true
   })
   return !facetFailed
 }
@@ -89,19 +171,19 @@ function matchesFilters(product: any, searchParams: URLSearchParams, skipFacet?:
 function countFacet(products: any[], key: string) {
   const counts = new Map<string, number>()
   for (const product of products) {
-    const value = getSpecificationValues(product)[key]
-    if (value === undefined || value === null || String(value).trim() === '') continue
-    const label = String(value).trim()
-    counts.set(label, (counts.get(label) || 0) + 1)
+    const value = specLookup(getSpecificationValues(product), key)
+    const normalized = normalizedSpecValue(key, value)
+    if (normalized === null) continue
+    counts.set(normalized, (counts.get(normalized) || 0) + 1)
   }
   return Array.from(counts.entries())
     .map(([value, count]) => ({ value, count }))
     .sort((a, b) => b.count - a.count || a.value.localeCompare(b.value))
 }
 
-export async function GET(request: NextRequest) {
-  try {
-    const params = request.nextUrl.searchParams
+// Shared query pipeline used by both the public API and the admin filter
+// preview, guaranteeing identical filtering/facet behavior.
+export async function executeStoreQuery(params: URLSearchParams): Promise<any> {
     const rawPage = Number(params.get('page') || 1)
     const rawLimit = Number(params.get('limit') || 24)
     const page = Number.isFinite(rawPage) && rawPage > 0 ? Math.floor(rawPage) : 1
@@ -110,13 +192,13 @@ export async function GET(request: NextRequest) {
     const maxPriceParam = params.get('maxPrice')
     const maxPrice = maxPriceParam === null || maxPriceParam === '' ? Number.MAX_SAFE_INTEGER : Number(maxPriceParam)
     if (!Number.isFinite(minPrice) || !Number.isFinite(maxPrice) || minPrice < 0 || maxPrice < 0 || minPrice > maxPrice) {
-      return NextResponse.json({ error: 'Invalid price range' }, { status: 400 })
+      return { error: 'Invalid price range', status: 400 }
     }
 
     const sortBy = params.get('sort') || 'default'
     const validSorts = ['default', 'price-low', 'price-high', 'name-asc', 'name-desc', 'newest']
     if (!validSorts.includes(sortBy)) {
-      return NextResponse.json({ error: 'Invalid sort order' }, { status: 400 })
+      return { error: 'Invalid sort order', status: 400 }
     }
 
     let products = allProducts.filter((product) => matchesFilters(product, params))
@@ -182,22 +264,48 @@ export async function GET(request: NextRequest) {
       }))
       .sort((a, b) => b.count - a.count)
 
-    const specificationKeys = new Set<string>()
-    for (const product of specificationSource) {
-      for (const key of Object.keys(getSpecificationValues(product))) specificationKeys.add(key)
-    }
+    // Admin-managed filter configs are authoritative; legacy top-10 spec keys
+    // are the fallback when no configs exist for this department.
+    const departmentParam = params.get('department')
+    const filterConfigs = configsForDepartment(departmentParam)
+    const specifications: any[] = []
 
-    // Compute value counts lazily and stop after 10 non-empty facets —
-    // the catalog has hundreds of spec keys, so mapping all of them would
-    // mean a full catalog scan per key.
-    const specifications: { key: string; values: { value: string; count: number }[] }[] = []
-    for (const key of Array.from(specificationKeys)) {
-      if (specifications.length >= 10) break
-      const values = countFacet(
-        allProducts.filter((product) => matchesFilters(product, params, `facet:${key}`)),
-        key,
-      )
-      if (values.length > 0) specifications.push({ key, values })
+    if (filterConfigs.length > 0) {
+      for (const cfg of filterConfigs.slice(0, 24)) {
+        const eligible = allProducts.filter((product) =>
+          matchesFilters(product, params, `facet:${cfg.key}`) && configAppliesToProduct(cfg, product))
+        let values = countFacet(eligible, cfg.key)
+        if (cfg.values?.length) {
+          const allowed = new Set(cfg.values.map((v) => normalizedSpecValue(cfg.key, v)?.toLowerCase()).filter(Boolean))
+          values = values.filter((v) => allowed.has(v.value.toLowerCase()))
+        }
+        if (values.length > 0) {
+          specifications.push({
+            key: cfg.key,
+            label: cfg.labelEn || cfg.key,
+            labelAr: cfg.labelAr,
+            type: cfg.type || 'multi-select',
+            unit: cfg.unit,
+            values,
+          })
+        }
+      }
+    } else {
+      const specificationKeys = new Set<string>()
+      for (const product of specificationSource) {
+        for (const key of Object.keys(getSpecificationValues(product))) specificationKeys.add(key)
+      }
+      // Compute value counts lazily and stop after 10 non-empty facets —
+      // the catalog has hundreds of spec keys, so mapping all of them would
+      // mean a full catalog scan per key.
+      for (const key of Array.from(specificationKeys)) {
+        if (specifications.length >= 10) break
+        const values = countFacet(
+          allProducts.filter((product) => matchesFilters(product, params, `facet:${key}`)),
+          key,
+        )
+        if (values.length > 0) specifications.push({ key, values })
+      }
     }
 
     const total = products.length
@@ -213,7 +321,7 @@ export async function GET(request: NextRequest) {
       }
     })
 
-    return NextResponse.json({
+    return {
       products: paginatedProducts,
       pagination: { page: safePage, limit, total, totalPages, hasNext: safePage < totalPages, hasPrev: safePage > 1 },
       facets: {
@@ -228,7 +336,21 @@ export async function GET(request: NextRequest) {
           outOfStock: stockSource.filter((product) => Number(product.stock) <= 0).length,
         },
       },
-    }, { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' } })
+    }
+}
+
+export async function GET(request: NextRequest) {
+  try {
+    const rawParams = request.nextUrl.searchParams
+    const department = rawParams.get('department')
+    if (department && !VALID_DEPARTMENTS.has(department)) {
+      return NextResponse.json({ error: 'Invalid department' }, { status: 400 })
+    }
+    const result = await executeStoreQuery(sanitizeFacetParams(rawParams))
+    if (result?.error) {
+      return NextResponse.json({ error: result.error }, { status: result.status || 400 })
+    }
+    return NextResponse.json(result, { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' } })
   } catch (error) {
     console.error('Store products API error:', error)
     return NextResponse.json({ error: 'Failed to load products' }, { status: 500 })

@@ -452,7 +452,7 @@ function Store({ department }: { department?: StoreDepartment }) {
       </section>
       {facets?.specifications?.map((facet: any) => (
         <section key={facet.key}>
-          <h3 className="text-sm font-medium text-gray-300 mb-3">{facet.key}</h3>
+          <h3 className="text-sm font-medium text-gray-300 mb-3">{ar && facet.labelAr ? facet.labelAr : (facet.label || facet.key)}</h3>
           <div className="space-y-1 pr-1">
             {facet.values.slice(0, expandedSpecGroups[facet.key] ? undefined : 8).map((item: any) => (
               <label key={item.value} className="flex items-center gap-3 text-sm text-gray-300 cursor-pointer">

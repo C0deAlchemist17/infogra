@@ -69,7 +69,7 @@ describe('RBAC permission resolution', () => {
     for (const role of Object.values(DEFAULT_ROLES)) {
       for (const m of Object.keys(role.permissions)) {
         expect(MODULES).toContain(m as any)
-        for (const a of Object.keys(role.permissions[m as any]!)) {
+        for (const a of Object.keys(role.permissions[m as keyof typeof role.permissions]!)) {
           expect(ACTIONS).toContain(a as any)
         }
       }
