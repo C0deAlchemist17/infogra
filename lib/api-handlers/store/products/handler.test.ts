@@ -92,4 +92,39 @@ describe('store product filters', () => {
 
     expect(Number(result.products[0].price)).toBeGreaterThan(100000)
   }, 20000)
+
+  it('scopes results to a single department with correct totals', async () => {
+    const typedCatalog = catalog as Array<{ department?: string }>
+    for (const dept of ['computers', 'laptops', 'mobile']) {
+      const expected = typedCatalog.filter((p) => p.department === dept).length
+      const result = await getProducts(`department=${dept}&limit=5`)
+      expect(result.pagination.total).toBe(expected)
+      expect(result.products.length).toBeLessThanOrEqual(5)
+      expect(result.products.every((p: { department?: string }) => p.department === dept)).toBe(true)
+    }
+  })
+
+  it('never leaks products across departments', async () => {
+    const computers = await getProducts('department=computers&limit=60')
+    const laptops = await getProducts('department=laptops&limit=60')
+    const mobile = await getProducts('department=mobile&limit=60')
+    const computerIds = new Set(computers.products.map((p: { id: string }) => p.id))
+    const laptopIds = new Set(laptops.products.map((p: { id: string }) => p.id))
+    const mobileIds = new Set(mobile.products.map((p: { id: string }) => p.id))
+    for (const id of computerIds) {
+      expect(laptopIds.has(id)).toBe(false)
+      expect(mobileIds.has(id)).toBe(false)
+    }
+    for (const id of laptopIds) expect(mobileIds.has(id)).toBe(false)
+  })
+
+  it('does not expose supplier pricing internals to customers', async () => {
+    const result = await getProducts('department=computers&limit=3')
+    for (const product of result.products) {
+      expect(product.sourceMetadata).toBeUndefined()
+      expect(product.priceBeforeUplift).toBeUndefined()
+      expect(product.priceUplift).toBeUndefined()
+      expect(product.priceCalculation).toBeUndefined()
+    }
+  })
 })

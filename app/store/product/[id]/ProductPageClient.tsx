@@ -96,9 +96,15 @@ export default function ProductPageClient({ product, related = [] }: { product: 
 
   const handleWhatsAppOrder = () => {
     const productUrl = typeof window !== 'undefined' ? window.location.href : `https://www.infogra.tech/store/product/${product.id}`
+    const priceText = product.price === null || product.price === undefined
+      ? (ar ? 'السعر عند الطلب' : 'Price on request')
+      : `EGP ${numberFmt.format(Number(product.price))}`
+    const totalText = product.price === null || product.price === undefined
+      ? ''
+      : `\n${ar ? 'الإجمالي' : 'Total'}: EGP ${numberFmt.format(Number(product.price) * quantity)}`
     const message = ar
-      ? `مرحباً INFOGRA!\n\nأود طلب:\n\nالمنتج: ${product.name}\nSKU: ${product.sku || 'N/A'}\nالكمية: ${quantity}\nالسعر: EGP ${numberFmt.format(Number(product.price))}\nالإجمالي: EGP ${numberFmt.format(Number(product.price) * quantity)}\n\nرابط المنتج:\n${productUrl}\n\nمن فضلكم تأكيد التوفر.`
-      : `Hello INFOGRA!\n\nI would like to order:\n\nProduct: ${product.name}\nSKU: ${product.sku || 'N/A'}\nQuantity: ${quantity}\nPrice: EGP ${numberFmt.format(Number(product.price))}\nTotal: EGP ${numberFmt.format(Number(product.price) * quantity)}\n\nProduct link:\n${productUrl}\n\nPlease confirm availability.`
+      ? `مرحباً INFOGRA!\n\nأود طلب:\n\nالمنتج: ${product.name}\nSKU: ${product.sku || 'N/A'}\nالكمية: ${quantity}\nالسعر: ${priceText}${totalText}\n\nرابط المنتج:\n${productUrl}\n\nمن فضلكم تأكيد التوفر.`
+      : `Hello INFOGRA!\n\nI would like to order:\n\nProduct: ${product.name}\nSKU: ${product.sku || 'N/A'}\nQuantity: ${quantity}\nPrice: ${priceText}${totalText}\n\nProduct link:\n${productUrl}\n\nPlease confirm availability.`
     window.open(`https://wa.me/${siteConfig.whatsapp}?text=${encodeURIComponent(message)}`, '_blank')
   }
 
@@ -198,7 +204,11 @@ export default function ProductPageClient({ product, related = [] }: { product: 
             </dl>
 
             <div className="mb-5 flex items-baseline gap-3">
-              <p className="text-3xl font-bold text-white">{price(Number(product.price))}</p>
+              {product.price === null || product.price === undefined ? (
+                <p className="text-xl font-semibold text-amber-400">{ar ? 'السعر عند الطلب — تواصل معنا' : 'Price on request — contact us'}</p>
+              ) : (
+                <p className="text-3xl font-bold text-white">{price(Number(product.price))}</p>
+              )}
               {Number(product.originalPrice) > Number(product.price) && (
                 <p className="text-base text-gray-500 line-through">{price(Number(product.originalPrice))}</p>
               )}
@@ -229,7 +239,7 @@ export default function ProductPageClient({ product, related = [] }: { product: 
                 <span className="min-w-10 text-center text-base font-medium" dir="ltr">{quantity}</span>
                 <button type="button" aria-label={ar ? 'زيادة الكمية' : 'Increase quantity'} onClick={() => setQuantity((value) => value + 1)} className="flex h-12 w-12 items-center justify-center"><Plus className="h-4 w-4" /></button>
               </div>
-              <Button type="button" onClick={handleAddToCart} disabled={Number(product.stock) <= 0} className="h-12 flex-1 bg-[#1d54b8] text-white">
+              <Button type="button" onClick={handleAddToCart} disabled={Number(product.stock) <= 0 || product.price === null || product.price === undefined} className="h-12 flex-1 bg-[#1d54b8] text-white">
                 <ShoppingBag className="me-2 h-5 w-5" />{ar ? 'أضف إلى السلة' : 'Add to Cart'}
               </Button>
             </div>

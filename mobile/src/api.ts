@@ -16,8 +16,8 @@ export interface Product {
   slug?: string
   category?: string
   subcategory?: string
-  price: number
-  originalPrice?: number
+  price: number | null
+  originalPrice?: number | null
   brand?: string
   images?: string[]
   image?: string | null
@@ -53,6 +53,7 @@ async function get<T>(path: string): Promise<T> {
 export interface ProductQuery {
   search?: string
   category?: string
+  department?: string
   brand?: string
   condition?: string
   minPrice?: number
@@ -68,6 +69,7 @@ export interface ProductQuery {
 export function fetchProducts(q: ProductQuery = {}): Promise<ProductListResponse> {
   const params = new URLSearchParams()
   if (q.search) params.set('search', q.search)
+  if (q.department) params.set('department', q.department)
   if (q.category && q.category !== 'all') params.set('category', q.category)
   if (q.brand && q.brand !== 'all') params.set('brand', q.brand)
   if (q.condition && q.condition !== 'all') params.set('condition', q.condition)
@@ -83,7 +85,7 @@ export function fetchProducts(q: ProductQuery = {}): Promise<ProductListResponse
 }
 
 export function fetchProduct(id: string): Promise<{ product: Product }> {
-  return get<{ product: Product }>(`/api/products?id=${encodeURIComponent(id)}&storage=true`)
+  return get<{ product: Product }>(`/api/products?id=${encodeURIComponent(id)}&storage=true&public=1`)
 }
 
 export interface PcBuilderItem {
@@ -209,7 +211,7 @@ export async function submitContactMessage(body: ContactMessage): Promise<void> 
   }
 }
 
-export function formatPrice(n?: number) {
+export function formatPrice(n?: number | null) {
   if (n === undefined || n === null) return '—'
   return `${Number(n).toLocaleString('en-US')} ${'EGP'}`
 }

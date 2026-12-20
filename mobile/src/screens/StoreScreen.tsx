@@ -19,6 +19,12 @@ import { Eyebrow } from '../components/Primitives'
 
 const CONDITIONS = ['all', 'new', 'used'] as const
 const SORTS = ['default', 'price-low', 'price-high', 'name-asc', 'newest'] as const
+const DEPARTMENTS = [
+  { id: 'all', en: 'All', ar: 'الكل' },
+  { id: 'computers', en: 'Computers', ar: 'كمبيوتر' },
+  { id: 'laptops', en: 'Laptops', ar: 'لابتوبات' },
+  { id: 'mobile', en: 'Mobile', ar: 'موبايل' },
+] as const
 
 export default function StoreScreen({ navigation, route }: any) {
   const { t, locale } = useI18n()
@@ -29,6 +35,7 @@ export default function StoreScreen({ navigation, route }: any) {
   const [search, setSearch] = useState(route.params?.search || '')
   const [debounced, setDebounced] = useState(search)
   const [category, setCategory] = useState(route.params?.category || 'all')
+  const [department, setDepartment] = useState(route.params?.department || 'all')
   const [condition, setCondition] = useState('all')
   const [brand, setBrand] = useState('all')
   const [inStockOnly, setInStockOnly] = useState(false)
@@ -42,7 +49,8 @@ export default function StoreScreen({ navigation, route }: any) {
   useEffect(() => {
     if (route.params?.search !== undefined) setSearch(route.params.search)
     if (route.params?.category) setCategory(route.params.category)
-  }, [route.params?.category, route.params?.search])
+    if (route.params?.department) setDepartment(route.params.department)
+  }, [route.params?.category, route.params?.department, route.params?.search])
 
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current)
@@ -61,6 +69,7 @@ export default function StoreScreen({ navigation, route }: any) {
       const response = await fetchProducts({
         search: debounced || undefined,
         category,
+        department: department === 'all' ? undefined : department,
         condition: condition === 'all' ? undefined : condition,
         brand: brand === 'all' ? undefined : brand,
         inStock: inStockOnly || undefined,
@@ -80,7 +89,7 @@ export default function StoreScreen({ navigation, route }: any) {
       setLoading(false)
       setLoadingMore(false)
     }
-  }, [category, condition, debounced, brand, inStockOnly, minPrice, maxPrice, sort])
+  }, [category, department, condition, debounced, brand, inStockOnly, minPrice, maxPrice, sort])
 
   useEffect(() => {
     setLoading(true)
@@ -139,6 +148,16 @@ export default function StoreScreen({ navigation, route }: any) {
       </View>
 
       <View style={styles.filters}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+          {DEPARTMENTS.map((d) => (
+            <FilterChip
+              key={d.id}
+              label={ar ? d.ar : d.en}
+              active={department === d.id}
+              onPress={() => { setDepartment(d.id); setPage(1) }}
+            />
+          ))}
+        </ScrollView>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
           <FilterChip label={t('all')} active={category === 'all'} onPress={() => { setCategory('all'); setPage(1) }} />
           {categories.map(({ category: key }) => (

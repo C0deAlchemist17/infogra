@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { JSONStorageManager } from '@/lib/importers/json-storage-manager'
 import { categories as staticCategories, brands as staticBrands } from '@/data/products'
+import { toPublicProduct } from '@/lib/store/public-product'
 
 export async function GET(request: NextRequest) {
   try {
@@ -13,12 +14,13 @@ export async function GET(request: NextRequest) {
     
     // Check for single product request
     const productId = searchParams.get('id')
+    const isPublic = searchParams.get('public') === '1'
     if (productId && useStorage) {
       const product = await storageManager.getProductById(productId)
       if (product) {
         return NextResponse.json({
           success: true,
-          product,
+          product: isPublic ? toPublicProduct(product) : product,
           source: 'json-storage'
         })
       }
@@ -72,6 +74,7 @@ export async function GET(request: NextRequest) {
       // Server-side pagination
       const startIndex = (page - 1) * limit
       const paginatedProducts = products.slice(startIndex, startIndex + limit)
+      const publicProducts = isPublic ? paginatedProducts.map((p: any) => toPublicProduct(p)) : paginatedProducts
       
       const categories = await storageManager.getCategories()
       const brands = await storageManager.getBrands()
@@ -84,7 +87,7 @@ export async function GET(request: NextRequest) {
       
       return NextResponse.json({
         success: true,
-        products: paginatedProducts,
+        products: publicProducts,
         total: products.length,
         page,
         limit,

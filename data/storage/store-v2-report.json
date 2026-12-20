@@ -1,0 +1,135 @@
+{
+  "migratedAt": "2026-12-20T03:09:19.629Z",
+  "totalProducts": 7124,
+  "departments": {
+    "other": 1967,
+    "computers": 3272,
+    "laptops": 740,
+    "mobile": 1141,
+    "review": 4
+  },
+  "priceChanged": 0,
+  "deptChanged": 2187,
+  "classificationReview": {
+    "total": 4,
+    "reasons": {
+      "unclassified:accessories>Covers": 1,
+      "unclassified:accessories>Accessories": 3
+    },
+    "samples": [
+      {
+        "id": "plastic-cd-cover-100-pcs",
+        "name": "Plastic CD Cover 100 Pcs",
+        "reason": "unclassified:accessories>Covers"
+      },
+      {
+        "id": "usb-to-type-c-ps5-cable-2m-black",
+        "name": "USB To Type-C PS5 Cable 2m - Black",
+        "reason": "unclassified:accessories>Accessories"
+      },
+      {
+        "id": "usb-to-micro-ps4-cable-1-5m-black",
+        "name": "USB To Micro PS4 Cable 2m - Black",
+        "reason": "unclassified:accessories>Accessories"
+      },
+      {
+        "id": "powera-solo-dualsense-wireless-controllers-charging-station-for-ps5-white",
+        "name": "PowerA Solo DualSense Wireless Controllers Charging Station For PS5 - White",
+        "reason": "unclassified:accessories>Accessories"
+      }
+    ]
+  },
+  "priceReview": {
+    "total": 17,
+    "reasons": {
+      "new-exactly-100": 17
+    },
+    "samples": [
+      {
+        "id": "x-scoot-cl-144-usb-to-micro-cable-60w-fast-charging-1m-gray",
+        "name": "X-Scoot CL-144 USB To Micro Cable 60W Fast Charging 1m - Gray",
+        "reason": "new-exactly-100"
+      },
+      {
+        "id": "zero-zr-1050-wireless-mouse-1000dpi",
+        "name": "Zero ZR-1050 Wireless Mouse 1000Dpi",
+        "reason": "new-exactly-100"
+      },
+      {
+        "id": "zero-zr-1200-wireless-mouse-1000dpi",
+        "name": "Zero ZR-1200 Wireless Mouse 1000Dpi",
+        "reason": "new-exactly-100"
+      },
+      {
+        "id": "zero-zr-1100-wireless-mouse-1000dpi",
+        "name": "Zero ZR-1100 Wireless Mouse 1000Dpi",
+        "reason": "new-exactly-100"
+      },
+      {
+        "id": "power-strip-zero-z20-4port-1-5m",
+        "name": "Zero ZR-20 4 Ports Power Strip 1.5m",
+        "reason": "new-exactly-100"
+      },
+      {
+        "id": "audio-cable-2x1-10m",
+        "name": "Audio Cable 2x1 10m",
+        "reason": "new-exactly-100"
+      },
+      {
+        "id": "terabyte-4k-hdmi-shield-monitor-cable-3m",
+        "name": "Terabyte 4K HDMI Shield Monitor Cable 3m",
+        "reason": "new-exactly-100"
+      },
+      {
+        "id": "point-printer-cable-5m",
+        "name": "Point Printer Cable 5m",
+        "reason": "new-exactly-100"
+      },
+      {
+        "id": "4in1-type-c-hub-converter",
+        "name": "4in1 Type-C To USB HUB Converter 4 Ports",
+        "reason": "new-exactly-100"
+      },
+      {
+        "id": "2b-dc361-usb-extension-cable-0-6m",
+        "name": "2B DC361 USB Extension Cable 0.6m",
+        "reason": "new-exactly-100"
+      },
+      {
+        "id": "utopia-screwdriver-set-24-pieces",
+        "name": "Utopia Screwdriver Set (24 Pieces)",
+        "reason": "new-exactly-100"
+      },
+      {
+        "id": "dell-laptop-power-adapter-converter-7-4mm-x-5-0mm-to-4-5mm-x-3-0mm",
+        "name": "Dell Laptop Power Adapter Converter (7.4mm x 5.0mm) to (4.5mm x 3.0mm)",
+        "reason": "new-exactly-100"
+      },
+      {
+        "id": "95927ff4-f9ca-4ef7-a719-3bdb7b9615de",
+        "name": "Front Phone Screen Protector Privacy Apple iPhone X / Xs / 11 Pro",
+        "reason": "new-exactly-100"
+      },
+      {
+        "id": "esd-front-phone-screen-protector-glass-with-curved-edges-iphone-14-pro",
+        "name": "ESD Front Phone Screen Protector Glass iPhone 14 Pro",
+        "reason": "new-exactly-100"
+      },
+      {
+        "id": "mouse-pad-300x700mm",
+        "name": "Mouse Pad 300x700mm - Multicolor",
+        "reason": "new-exactly-100"
+      },
+      {
+        "id": "hp-3100-wireless-mouse-1600dpi-copy",
+        "name": "HP 3100 Wireless Mouse 1600Dpi (Copy)",
+        "reason": "new-exactly-100"
+      },
+      {
+        "id": "angel-eye-full-coverage-coffee-brown-phone-cover-iphone",
+        "name": "Angel Eye Full Coverage Coffee Brown Phone Cover iPhone",
+        "reason": "new-exactly-100"
+      }
+    ]
+  }
+}

@@ -1,3 +1,8 @@
+// DEPRECATED — superseded by KIMO_PRICE_RULES_V1 (see lib/pricing/policy.ts
+// and scripts/kimo-rules.mjs). Running this would revert all prices to the
+// old 2% uplift. Disabled intentionally.
+console.error('This script is deprecated: pricing is now governed by KIMO_PRICE_RULES_V1. Use scripts/migrate-store-v2.ts instead.')
+process.exit(1)
 // INFOGRA_PRICE_UPLIFT_2_PERCENT_V1
 // One-time, idempotent 2% price adjustment.
 // new_price = price_before_uplift * 1.02  (NEVER current_price * 1.02 on re-run)

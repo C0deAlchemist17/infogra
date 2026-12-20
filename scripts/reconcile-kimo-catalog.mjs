@@ -2,14 +2,14 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { load } from 'cheerio'
+import { applyKimoPriceRule, classifyDepartment, effectiveCondition } from './kimo-rules.mjs'
 
 const BASE_URL = 'https://kimostore.net'
 const PAGE_SIZE = 250
 const MAX_PAGES = 100
 const PAGE_DELAY_MS = 750
 const USER_AGENT = 'Infogra Kimo catalog reconciliation/1.0'
-const PRICE_UPLIFT_VERSION = 'INFOGRA_PRICE_UPLIFT_2_PERCENT_V1'
-const PRICE_UPLIFT_FACTOR = 1.02
+const PRICE_RULES_VERSION = 'KIMO_PRICE_RULES_V1'
 const catalogPath = path.join(process.cwd(), 'data', 'storage', 'products.json')
 const categoryDefaults = {
   accessories: { name: 'Accessories', nameAr: 'إكسسوارات', icon: '🎁' },
@@ -231,6 +231,10 @@ export function mapKimoProduct(source, existingProduct, existingBrands = [], che
     : 0
   const id = String(source.handle).toLowerCase()
   const sourceUrl = `${BASE_URL}/products/${encodeURIComponent(source.handle)}`
+  const priceCondition = effectiveCondition({ name: String(source.title || ''), condition })
+  const priceResult = applyKimoPriceRule(sourcePrice, priceCondition)
+  const finalPrice = priceResult.status === 'ok' ? priceResult.displayPrice : null
+  const department = classifyDepartment({ name: String(source.title || ''), category, subcategory: productType ? titleCase(productType) : existingProduct?.subcategory || '' })
 
   return {
     ...existingProduct,
@@ -240,8 +244,18 @@ export function mapKimoProduct(source, existingProduct, existingBrands = [], che
     slug: productSlug,
     category,
     subcategory: productType ? titleCase(productType) : existingProduct?.subcategory || '',
-    price: roundMoney(sourcePrice * PRICE_UPLIFT_FACTOR),
-    originalPrice: roundMoney(sourceOriginalPrice * PRICE_UPLIFT_FACTOR),
+    price: finalPrice,
+    originalPrice: finalPrice,
+    priceReview: priceResult.status === 'review' ? priceResult.reason : null,
+    priceCalculation: {
+      version: PRICE_RULES_VERSION,
+      calculatedAt: checkedAt,
+      ...(priceResult.status === 'ok'
+        ? { rule: priceResult.rule, sourcePrice: priceResult.sourcePrice, adjustment: priceResult.adjustment, usedMarkup: priceResult.usedMarkup, exactPrice: priceResult.exactPrice, displayPrice: priceResult.displayPrice }
+        : { rule: 'manual-review', reason: priceResult.reason, sourcePrice: priceResult.sourcePrice ?? null }),
+    },
+    department: department === 'other' || department === 'review' ? undefined : department,
+    departmentReview: department === 'review' ? `unclassified:${category}>${productType || ''}` : null,
     discount,
     brand: brandName(source.vendor, existingProduct, existingBrands),
     images: images.length > 0 ? images : existingProduct?.images || [],
@@ -265,7 +279,7 @@ export function mapKimoProduct(source, existingProduct, existingBrands = [], che
     updatedAt: checkedAt,
     priceBeforeUplift: sourcePrice,
     originalPriceBeforeUplift: sourceOriginalPrice,
-    priceUplift: { version: PRICE_UPLIFT_VERSION, appliedAt: checkedAt, factor: PRICE_UPLIFT_FACTOR },
+    priceUplift: { version: PRICE_RULES_VERSION, appliedAt: checkedAt, factor: priceResult.usedMarkup ?? 1 },
     sourceMetadata: {
       ...existingProduct?.sourceMetadata,
       source: 'Kimo Store',
@@ -385,9 +399,10 @@ export function validateReconciledCatalog(catalog, remoteProducts) {
     if (!handle || handles.has(handle)) throw new Error('Reconciled catalog contains a missing or duplicate Kimo handle')
     handles.add(handle)
     if (product.sourceMetadata?.source !== 'Kimo Store') throw new Error('Reconciled catalog contains a non-Kimo product')
-    const expectedPrice = roundMoney(Number(product.sourceMetadata.sourcePrice) * PRICE_UPLIFT_FACTOR)
-    if (!Number.isFinite(expectedPrice) || product.price !== expectedPrice) {
-      throw new Error(`Product ${handle} does not have the approved 2% source-price markup`)
+    const priceCheck = applyKimoPriceRule(product.sourceMetadata.sourcePrice, effectiveCondition(product))
+    const expectedPrice = priceCheck.status === 'ok' ? priceCheck.displayPrice : null
+    if (product.price !== expectedPrice) {
+      throw new Error(`Product ${handle} does not match the approved KIMO_PRICE_RULES_V1 pricing`)
     }
     if (product.stock > 0 !== (product.sourceMetadata.availabilityStatus === 'in-stock')) {
       throw new Error(`Product ${handle} has inconsistent stock and availability status`)

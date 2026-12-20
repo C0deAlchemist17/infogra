@@ -21,6 +21,9 @@ function getSpecificationValues(product: any) {
 }
 
 function matchesFilters(product: any, searchParams: URLSearchParams, skipFacet?: string) {
+  const department = searchParams.get('department')
+  if (department && product.department !== department) return false
+
   if (skipFacet !== 'category') {
     const categories = searchParams.getAll('category').filter((category) => normalizedCategory(category) !== 'all')
     const legacyCategory = searchParams.get('category')
@@ -201,11 +204,14 @@ export async function GET(request: NextRequest) {
     const totalPages = Math.ceil(total / limit)
     const safePage = Math.min(Math.max(page, 1), Math.max(totalPages, 1))
     const start = (safePage - 1) * limit
-    const paginatedProducts = products.slice(start, start + limit).map((product) => ({
-      ...product,
-      condition: getProductCondition(product),
-      images: (product.images || []).map(normalizeImageUrl).filter(Boolean),
-    }))
+    const paginatedProducts = products.slice(start, start + limit).map((product) => {
+      const { sourceMetadata, priceBeforeUplift, originalPriceBeforeUplift, priceUplift, priceCalculation, priceReview, departmentReview, syncPrice, ...publicProduct } = product
+      return {
+        ...publicProduct,
+        condition: getProductCondition(product),
+        images: (product.images || []).map(normalizeImageUrl).filter(Boolean),
+      }
+    })
 
     return NextResponse.json({
       products: paginatedProducts,

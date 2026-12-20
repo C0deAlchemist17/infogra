@@ -15,8 +15,13 @@ interface Product {
   sku: string
   name: string
   category: string
+  subcategory?: string
+  department?: string
+  condition?: string
   brand: string
-  price: number
+  price: number | null
+  priceReview?: string | null
+  sourceMetadata?: { sourcePrice?: number; sourceUrl?: string; sourceProductId?: string }
   stock: number
   images: string[]
   status: string
@@ -307,6 +312,8 @@ export default function AllProductsPage() {
                         <th className="text-left p-4 text-white/60 text-sm font-medium">Product</th>
                         <th className="text-left p-4 text-white/60 text-sm font-medium">SKU</th>
                         <th className="text-left p-4 text-white/60 text-sm font-medium">Category</th>
+                        <th className="text-left p-4 text-white/60 text-sm font-medium">Department</th>
+                        <th className="text-left p-4 text-white/60 text-sm font-medium">Condition</th>
                         <th className="text-left p-4 text-white/60 text-sm font-medium">Brand</th>
                         <th className="text-left p-4 text-white/60 text-sm font-medium">Price</th>
                         <th className="text-left p-4 text-white/60 text-sm font-medium">Stock</th>
@@ -356,8 +363,14 @@ export default function AllProductsPage() {
                           </td>
                           <td className="p-4 text-white/80">{product.sku}</td>
                           <td className="p-4 text-white/80">{product.category}</td>
+                          <td className="p-4 text-white/80">{product.department || '—'}</td>
+                          <td className="p-4 text-white/80">{product.condition || '—'}</td>
                           <td className="p-4 text-white/80">{product.brand}</td>
-                          <td className="p-4 text-white font-medium">EGP {product.price.toLocaleString()}</td>
+                          <td className="p-4 text-white font-medium">
+                            {product.price === null || product.price === undefined
+                              ? <span className="text-amber-400 text-xs">Review ({product.priceReview || 'no price'})</span>
+                              : <>EGP {product.price.toLocaleString()}{product.sourceMetadata?.sourcePrice !== undefined && <span className="block text-[10px] text-white/40">src: {product.sourceMetadata.sourcePrice}</span>}</>}
+                          </td>
                           <td className="p-4">
                             <span className={`${product.stock > 0 ? 'text-green-400' : 'text-red-400'}`}>
                               {product.stock}

@@ -67,11 +67,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<CartCtx>(() => ({
     items,
-    addItem: (p, qty = 1) => setItems((prev) => {
-      const ex = prev.find((i) => i.productId === p.id)
-      if (ex) return prev.map((i) => i.productId === p.id ? { ...i, quantity: i.quantity + qty } : i)
-      return [...prev, { productId: p.id, name: p.name, price: Number(p.price), image: p.images?.[0], sku: p.sku, quantity: qty }]
-    }),
+    addItem: (p, qty = 1) => {
+      const price = Number(p.price)
+      if (!Number.isFinite(price)) return
+      setItems((prev) => {
+        const ex = prev.find((i) => i.productId === p.id)
+        if (ex) return prev.map((i) => i.productId === p.id ? { ...i, quantity: i.quantity + qty } : i)
+        return [...prev, { productId: p.id, name: p.name, price, image: p.images?.[0], sku: p.sku, quantity: qty }]
+      })
+    },
     removeItem: (id) => setItems((prev) => prev.filter((i) => i.productId !== id)),
     updateQty: (id, qty) => setItems((prev) => qty <= 0 ? prev.filter((i) => i.productId !== id) : prev.map((i) => i.productId === id ? { ...i, quantity: qty } : i)),
     clear: () => setItems([]),

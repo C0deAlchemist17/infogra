@@ -21,7 +21,19 @@ const nextConfig = {
     ],
   },
   experimental: {
-    optimizePackageImports: ['lucide-react', 'framer-motion', 'three']
+    optimizePackageImports: ['lucide-react', 'framer-motion', 'three'],
+    // Hostinger builds Next.js with output:'standalone'; make sure the on-disk
+    // product catalog (read via fs at request time) is traced into every
+    // function/route that needs it.
+    outputFileTracingIncludes: {
+      '/api/*': ['./data/**/*'],
+      '/api/*/*': ['./data/**/*'],
+      '/api/*/*/*': ['./data/**/*'],
+      '/api/*/*/*/*': ['./data/**/*'],
+      '/store/product/*': ['./data/**/*'],
+      '/store/categories': ['./data/**/*'],
+      '/sitemap.xml': ['./data/**/*'],
+    },
   },
   webpack: (config, { isServer }) => {
     config.resolve.fallback = {
@@ -51,18 +63,6 @@ const nextConfig = {
     return config
   },
   transpilePackages: ['three', '@react-three/fiber', '@react-three/drei'],
-  // Hostinger builds Next.js with output:'standalone'; make sure the on-disk
-  // product catalog (read via fs at request time) is traced into every
-  // function/route that needs it.
-  outputFileTracingIncludes: {
-    '/api/*': ['./data/**/*'],
-    '/api/*/*': ['./data/**/*'],
-    '/api/*/*/*': ['./data/**/*'],
-    '/api/*/*/*/*': ['./data/**/*'],
-    '/store/product/*': ['./data/**/*'],
-    '/store/categories': ['./data/**/*'],
-    '/sitemap.xml': ['./data/**/*'],
-  },
   swcMinify: true,
   compiler: {
     removeConsole: process.env.NODE_ENV === 'production',
