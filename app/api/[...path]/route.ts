@@ -55,6 +55,7 @@ import * as adminCategories from '@/lib/api-handlers/admin/categories/handler'
 import * as adminBrands from '@/lib/api-handlers/admin/brands/handler'
 import * as adminFilters from '@/lib/api-handlers/admin/filters/handler'
 import * as adminFiltersPreview from '@/lib/api-handlers/admin/filters/preview/handler'
+import * as adminContactEnquiries from '@/lib/api-handlers/admin/contact-enquiries/handler'
 
 type ApiMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' | 'OPTIONS'
 type ApiHandler = (request: NextRequest) => Response | Promise<Response>
@@ -87,6 +88,7 @@ const apiRoutes: Record<string, ApiRoute> = {
   'admin/brands': adminBrands,
   'admin/filters': adminFilters,
   'admin/filters/preview': adminFiltersPreview,
+  'admin/contact-enquiries': adminContactEnquiries,
   services: publicServices,
   'service-requests': publicServiceRequests,
   'ai/shopping-tools': aiShoppingTools,

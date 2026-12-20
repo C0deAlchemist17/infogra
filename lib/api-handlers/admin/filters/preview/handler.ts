@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server'
 import { requirePermission } from '@/lib/admin/auth-context'
 import { executeStoreQuery } from '@/lib/api-handlers/store/products/handler'
 import { listEntities } from '@/lib/admin/store'
-import { CATEGORY_ATTRIBUTES } from '@/lib/catalog/attribute-system'
 import type { FilterConfig } from '@/lib/admin/types'
 
 const VALID_DEPARTMENTS = new Set(['computers', 'laptops', 'mobile', 'other', 'review'])
@@ -49,24 +48,9 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  // Legacy migration report: attribute-system.ts is no longer imported by the
-  // storefront; this diff shows which of its facet keys are covered by admin
-  // configs and which would be lost if it were deleted.
-  const legacyKeys = new Set<string>()
-  for (const attrs of Object.values(CATEGORY_ATTRIBUTES)) {
-    for (const a of attrs) if (a.facetKey !== 'price' && a.facetKey !== 'brand') legacyKeys.add(a.key)
-  }
-  const configKeys = new Set(configs.map((c) => c.key.toLowerCase()))
-  const legacyCoverage = {
-    totalLegacyKeys: legacyKeys.size,
-    coveredByConfigs: Array.from(legacyKeys).filter((k) => configKeys.has(k.toLowerCase())),
-    missingFromConfigs: Array.from(legacyKeys).filter((k) => !configKeys.has(k.toLowerCase())),
-  }
-
   return NextResponse.json({
     success: true,
     department,
-    legacyCoverage,
     products: (result.products || []).slice(0, 12).map((p: any) => ({ id: p.id, name: p.name, price: p.price, department: p.department })),
     total: result.pagination?.total ?? 0,
     facets: result.facets,

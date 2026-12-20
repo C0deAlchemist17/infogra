@@ -3,7 +3,7 @@
 export const MODULES = [
   'overview', 'products', 'product-categories', 'brands', 'pricing', 'inventory',
   'product-imports', 'kimo-sync', 'services', 'service-categories', 'service-requests',
-  'repair-orders', 'customers', 'promotions', 'website-content', 'media-library',
+  'repair-orders', 'customers', 'contact-messages', 'promotions', 'website-content', 'media-library',
   'navigation', 'seo', 'reports', 'activity-logs', 'users', 'system-settings',
 ] as const
 export type Module = typeof MODULES[number]
@@ -62,7 +62,7 @@ export const DEFAULT_ROLES: Record<string, { label: string; permissions: Permiss
     permissions: perm(
       ['overview', 'products', 'product-categories', 'brands', 'pricing', 'inventory',
         'product-imports', 'kimo-sync', 'services', 'service-categories', 'service-requests',
-        'repair-orders', 'customers', 'promotions', 'website-content', 'media-library',
+        'repair-orders', 'customers', 'contact-messages', 'promotions', 'website-content', 'media-library',
         'navigation', 'seo', 'reports', 'activity-logs'],
       [...CRUD, 'import', 'export', 'approve', 'manage']
     ),
@@ -81,7 +81,7 @@ export const DEFAULT_ROLES: Record<string, { label: string; permissions: Permiss
   },
   'service-manager': {
     label: 'Service Manager',
-    permissions: perm(['overview', 'services', 'service-categories', 'service-requests', 'repair-orders'], [...CRUD, 'approve']),
+    permissions: perm(['overview', 'services', 'service-categories', 'service-requests', 'repair-orders', 'contact-messages'], [...CRUD, 'approve']),
   },
   technician: {
     label: 'Technician',

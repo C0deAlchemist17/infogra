@@ -100,8 +100,8 @@
     "id": "filt-seed-6",
     "key": "Ram",
     "labelEn": "RAM",
-    "labelAr": null,
-    "type": "multi-select",
+    "labelAr": "الرام",
+    "type": "range",
     "departments": [
       "laptops"
     ],
@@ -111,14 +111,15 @@
     "showOnCards": true,
     "showOnDetail": true,
     "createdAt": "2026-12-20T20:46:33.535Z",
-    "updatedAt": "2026-12-20T20:46:33.535Z"
+    "updatedAt": "2026-12-20T21:07:24.512Z",
+    "unit": "GB"
   },
   {
     "id": "filt-seed-7",
     "key": "Hard Drive",
     "labelEn": "Storage",
     "labelAr": "التخزين",
-    "type": "multi-select",
+    "type": "range",
     "departments": [
       "laptops"
     ],
@@ -128,7 +129,8 @@
     "showOnCards": true,
     "showOnDetail": true,
     "createdAt": "2026-12-20T20:46:33.535Z",
-    "updatedAt": "2026-12-20T20:46:33.535Z"
+    "updatedAt": "2026-12-20T21:07:24.512Z",
+    "unit": "GB"
   },
   {
     "id": "filt-seed-8",
@@ -274,5 +276,60 @@
     "showOnDetail": true,
     "createdAt": "2026-12-20T20:46:33.535Z",
     "updatedAt": "2026-12-20T20:46:33.535Z"
+  },
+  {
+    "id": "filt-seed-16",
+    "key": "Ram",
+    "labelEn": "RAM",
+    "labelAr": "الرام",
+    "type": "range",
+    "departments": [
+      "computers"
+    ],
+    "unit": "GB",
+    "displayOrder": 6.5,
+    "visible": true,
+    "searchable": true,
+    "showOnCards": true,
+    "showOnDetail": true,
+    "createdAt": "2026-12-20T21:07:24.512Z",
+    "updatedAt": "2026-12-20T21:07:24.512Z"
+  },
+  {
+    "id": "filt-seed-17",
+    "key": "Hard Drive",
+    "labelEn": "Storage",
+    "labelAr": "التخزين",
+    "type": "range",
+    "departments": [
+      "computers"
+    ],
+    "unit": "GB",
+    "displayOrder": 7.5,
+    "visible": true,
+    "searchable": true,
+    "showOnCards": true,
+    "showOnDetail": true,
+    "createdAt": "2026-12-20T21:07:24.512Z",
+    "updatedAt": "2026-12-20T21:07:24.512Z"
+  },
+  {
+    "id": "filt-seed-18",
+    "key": "Screen Size",
+    "labelEn": "Screen Size",
+    "labelAr": "حجم الشاشة",
+    "type": "range",
+    "departments": [
+      "computers",
+      "laptops"
+    ],
+    "unit": "inch",
+    "displayOrder": 8.5,
+    "visible": true,
+    "searchable": true,
+    "showOnCards": true,
+    "showOnDetail": true,
+    "createdAt": "2026-12-20T21:07:24.512Z",
+    "updatedAt": "2026-12-20T21:07:24.512Z"
   }
 ]

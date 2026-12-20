@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { publicVariants, variantDimensions, matchVariant, variantView, normalizeVariant } from './variants'
+import { publicVariants, variantDimensions, matchVariant, variantView, normalizeVariant, sanitizeVariants } from './variants'
 
 const product = {
   id: 'p1', name: 'RAM Kit', price: 1000, stock: 5, sku: 'BASE',
@@ -63,5 +63,33 @@ describe('product variants', () => {
     expect(v.price).toBeUndefined()
     expect(v.stock).toBeUndefined()
     expect(v.id).toBe('variant-1')
+  })
+
+  it('hides draft and archived variants from the storefront', () => {
+    const p = { ...product, variants: [
+      ...product.variants,
+      { id: 'v4', sku: 'RAM-DRAFT', attributes: { RAM: '32GB' }, status: 'draft' },
+      { id: 'v5', sku: 'RAM-OLD', attributes: { RAM: '64GB' }, status: 'archived' },
+    ] }
+    const vs = publicVariants(p)
+    expect(vs.map((v) => v.id)).not.toContain('v4')
+    expect(vs.map((v) => v.id)).not.toContain('v5')
+    expect(variantDimensions(vs)).not.toContain('64GB')
+  })
+
+  it('sanitizeVariants rejects duplicate SKUs case-insensitively', () => {
+    const bad = sanitizeVariants([
+      { sku: 'ABC-1', label: 'a' },
+      { sku: 'abc-1', label: 'b' },
+    ])
+    expect(bad.ok).toBe(false)
+    const good = sanitizeVariants([
+      { sku: 'ABC-1', label: 'a' },
+      { sku: 'ABC-2', label: 'b' },
+      { label: 'no sku' },
+    ])
+    expect(good.ok).toBe(true)
+    if (good.ok) expect(good.variants).toHaveLength(3)
+    expect(sanitizeVariants('nope').ok).toBe(false)
   })
 })

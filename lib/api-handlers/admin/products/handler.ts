@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { JSONStorageManager } from '@/lib/importers/json-storage-manager'
 import { requirePermission } from '@/lib/admin/auth-context'
+import { sanitizeVariants } from '@/lib/store/variants'
 
 export async function POST(request: Request) {
   const denied = await requirePermission(request, 'products', 'create')
@@ -28,8 +29,12 @@ export async function POST(request: Request) {
     if (body.features !== undefined && !Array.isArray(body.features)) {
       return NextResponse.json({ error: 'Features must be an array' }, { status: 400 })
     }
-    if (body.variants !== undefined && !Array.isArray(body.variants)) {
-      return NextResponse.json({ error: 'Variants must be an array' }, { status: 400 })
+    if (body.variants !== undefined) {
+      const sanitized = sanitizeVariants(body.variants)
+      if (!sanitized.ok) {
+        return NextResponse.json({ error: sanitized.error }, { status: 400 })
+      }
+      body.variants = sanitized.variants
     }
     const storage = new JSONStorageManager()
 
@@ -86,8 +91,12 @@ export async function PUT(request: Request) {
     if (updates.documentation !== undefined && !Array.isArray(updates.documentation)) {
       return NextResponse.json({ error: 'Documentation must be a JSON array' }, { status: 400 })
     }
-    if (updates.variants !== undefined && !Array.isArray(updates.variants)) {
-      return NextResponse.json({ error: 'Variants must be an array' }, { status: 400 })
+    if (updates.variants !== undefined) {
+      const sanitized = sanitizeVariants(updates.variants)
+      if (!sanitized.ok) {
+        return NextResponse.json({ error: sanitized.error }, { status: 400 })
+      }
+      updates.variants = sanitized.variants
     }
     const storage = new JSONStorageManager()
 

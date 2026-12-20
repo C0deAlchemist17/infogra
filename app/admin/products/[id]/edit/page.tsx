@@ -8,9 +8,52 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 
 import { Label } from '@/components/ui/label'
-import { ArrowLeft, Save, Upload, X, Plus, Trash2, History } from 'lucide-react'
+import { ArrowLeft, Save, Upload, X, Plus, Trash2, History, Copy, Archive, ArchiveRestore } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter, useParams } from 'next/navigation'
+
+function toVariantFormState(list: any): any[] {
+  if (!Array.isArray(list)) return []
+  return list.map((v: any, i: number) => ({
+    id: v.id || `variant-${i + 1}`,
+    label: v.label || '',
+    sku: v.sku || '',
+    barcode: v.barcode || '',
+    model: v.model || '',
+    attributes:
+      v.attributes && typeof v.attributes === 'object' && !Array.isArray(v.attributes)
+        ? { ...v.attributes }
+        : {},
+    price: v.price === undefined || v.price === null ? '' : String(v.price),
+    originalPrice: v.originalPrice === undefined || v.originalPrice === null ? '' : String(v.originalPrice),
+    stock: v.stock === undefined || v.stock === null ? '' : String(v.stock),
+    condition: v.condition || '',
+    imagesText: Array.isArray(v.images) ? v.images.join('\n') : '',
+    available: v.available !== false,
+    status: v.status || 'active',
+  }))
+}
+
+function toVariantPayload(list: any[]): any[] {
+  return list.map(({ imagesText, ...v }) => ({
+    ...v,
+    attributes: Object.fromEntries(
+      Object.entries(v.attributes || {})
+        .map(([k, val]) => [String(k).trim(), String(val).trim()])
+        .filter(([k]) => k.length > 0)
+    ),
+    price: v.price === '' || v.price === undefined || v.price === null ? undefined : Number(v.price),
+    originalPrice:
+      v.originalPrice === '' || v.originalPrice === undefined || v.originalPrice === null
+        ? undefined
+        : Number(v.originalPrice),
+    stock: v.stock === '' || v.stock === undefined || v.stock === null ? undefined : parseInt(v.stock, 10),
+    images: String(imagesText || '')
+      .split('\n')
+      .map((s: string) => s.trim())
+      .filter(Boolean),
+  }))
+}
 
 export default function EditProductPage() {
   const router = useRouter()
@@ -24,6 +67,7 @@ export default function EditProductPage() {
   const [sourcesJson, setSourcesJson] = useState('{}')
   const [documentationJson, setDocumentationJson] = useState('[]')
   const [featuresText, setFeaturesText] = useState('')
+  const [variants, setVariants] = useState<any[]>([])
   const [formData, setFormData] = useState({
     name: '',
     sku: '',
@@ -76,10 +120,7 @@ export default function EditProductPage() {
           setSourcesJson(JSON.stringify(product.specificationSources || {}, null, 2))
           setDocumentationJson(JSON.stringify(product.documentation || [], null, 2))
           setFeaturesText(Array.isArray(product.features) ? product.features.join('\n') : '')
-          setSpecificationsJson(JSON.stringify(product.specifications || {}, null, 2))
-          setSourcesJson(JSON.stringify(product.specificationSources || {}, null, 2))
-          setDocumentationJson(JSON.stringify(product.documentation || [], null, 2))
-          setFeaturesText(Array.isArray(product.features) ? product.features.join('\n') : '')
+          setVariants(toVariantFormState(product.variants))
         } else {
           // Fallback to old method if single-product endpoint fails
           const fallbackResponse = await fetch(`/api/products?storage=true`)
@@ -107,6 +148,7 @@ export default function EditProductPage() {
                 status: product.status || 'active',
               })
               setImages(product.images || [])
+              setVariants(toVariantFormState(product.variants))
             }
           }
         }
@@ -166,6 +208,7 @@ export default function EditProductPage() {
           specificationSources,
           documentation,
           features: featuresText.split('\n').map((feature) => feature.trim()).filter(Boolean),
+          variants: toVariantPayload(variants),
           changes: trackedChanges,
         }),
       })
@@ -198,6 +241,67 @@ export default function EditProductPage() {
 
   const removeImage = (index: number) => {
     setImages(images.filter((_, i) => i !== index))
+  }
+
+  const addVariant = () => {
+    setVariants((prev) => [
+      ...prev,
+      {
+        id: `variant-${Date.now().toString(36)}`,
+        label: '',
+        sku: '',
+        barcode: '',
+        model: '',
+        attributes: {},
+        price: '',
+        originalPrice: '',
+        stock: '',
+        condition: '',
+        imagesText: '',
+        available: true,
+        status: 'active',
+      },
+    ])
+  }
+
+  const updateVariant = (index: number, patch: Record<string, any>) => {
+    setVariants((prev) => prev.map((v, i) => (i === index ? { ...v, ...patch } : v)))
+  }
+
+  const duplicateVariant = (index: number) => {
+    setVariants((prev) => {
+      const copy = { ...prev[index], id: `variant-${Date.now().toString(36)}-copy`, sku: prev[index].sku ? `${prev[index].sku}-COPY` : '' }
+      const next = [...prev]
+      next.splice(index + 1, 0, copy)
+      return next
+    })
+  }
+
+  const removeVariant = (index: number) => {
+    setVariants((prev) => prev.filter((_, i) => i !== index))
+  }
+
+  const setVariantAttribute = (index: number, oldKey: string, newKey: string, value: string) => {
+    setVariants((prev) =>
+      prev.map((v, i) => {
+        if (i !== index) return v
+        const attributes = { ...v.attributes }
+        if (oldKey !== newKey) delete attributes[oldKey]
+        if (newKey.trim()) attributes[newKey] = value
+        return { ...v, attributes }
+      })
+    )
+  }
+
+  const removeVariantAttribute = (index: number, key: string) => {
+    setVariants((prev) =>
+      prev.map((v, i) => {
+        if (i !== index) return v
+        const attributes = { ...v.attributes }
+        delete attributes[key]
+        return { ...v, attributes }
+      })
+    )
   }
 
   if (loading) {
@@ -477,6 +581,227 @@ export default function EditProductPage() {
                   />
                 </div>
               </div>
+            </CardContent>
+          </Card>
+
+          <Card className="glass border border-white/10 mb-6">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0">
+              <CardTitle className="text-white">Variants</CardTitle>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="border-white/20 text-white hover:bg-white/10"
+                onClick={addVariant}
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                Add Variant
+              </Button>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {variants.length === 0 && (
+                <p className="text-text-secondary text-sm">
+                  No variants. Add variants for products sold in multiple configurations (e.g. different RAM, storage, or color). Each variant keeps its own SKU, price, stock, and images.
+                </p>
+              )}
+              {variants.map((v, index) => (
+                <div
+                  key={v.id || index}
+                  className={`rounded-lg border p-4 space-y-4 ${
+                    v.status === 'archived' ? 'border-white/5 opacity-60' : 'border-white/10'
+                  }`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="text-white font-medium">Variant {index + 1}</span>
+                      {v.status === 'archived' && (
+                        <span className="text-xs px-2 py-0.5 rounded bg-red-500/20 text-red-300">Archived</span>
+                      )}
+                      {v.status === 'draft' && (
+                        <span className="text-xs px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">Draft</span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Button type="button" variant="ghost" size="sm" className="text-white/70 hover:text-white" onClick={() => duplicateVariant(index)}>
+                        <Copy className="w-4 h-4 mr-1" /> Duplicate
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="text-white/70 hover:text-white"
+                        onClick={() => updateVariant(index, { status: v.status === 'archived' ? 'active' : 'archived' })}
+                      >
+                        {v.status === 'archived' ? <ArchiveRestore className="w-4 h-4 mr-1" /> : <Archive className="w-4 h-4 mr-1" />}
+                        {v.status === 'archived' ? 'Restore' : 'Archive'}
+                      </Button>
+                      <Button type="button" variant="ghost" size="sm" className="text-red-400 hover:text-red-300" onClick={() => removeVariant(index)}>
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div>
+                      <Label className="text-white/80 mb-1 block text-xs">Variant Name</Label>
+                      <Input
+                        value={v.label}
+                        onChange={(e) => updateVariant(index, { label: e.target.value })}
+                        placeholder="e.g. 16GB / 512GB"
+                        className="bg-white/10 border-white/20 text-white"
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-white/80 mb-1 block text-xs">SKU</Label>
+                      <Input
+                        value={v.sku}
+                        onChange={(e) => updateVariant(index, { sku: e.target.value })}
+                        className="bg-white/10 border-white/20 text-white"
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-white/80 mb-1 block text-xs">Barcode</Label>
+                      <Input
+                        value={v.barcode}
+                        onChange={(e) => updateVariant(index, { barcode: e.target.value })}
+                        className="bg-white/10 border-white/20 text-white"
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-white/80 mb-1 block text-xs">Model</Label>
+                      <Input
+                        value={v.model}
+                        onChange={(e) => updateVariant(index, { model: e.target.value })}
+                        className="bg-white/10 border-white/20 text-white"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      <Label className="text-white/80 text-xs">Variant Attributes (shown as selectors on the store)</Label>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="text-white/70 hover:text-white h-6 px-2"
+                        onClick={() => updateVariant(index, { attributes: { ...v.attributes, '': '' } })}
+                      >
+                        <Plus className="w-3 h-3 mr-1" /> Attribute
+                      </Button>
+                    </div>
+                    {Object.entries(v.attributes || {}).map(([key, val]: [string, any], ai) => (
+                      <div key={ai} className="flex items-center gap-2 mb-2">
+                        <Input
+                          value={key}
+                          onChange={(e) => setVariantAttribute(index, key, e.target.value, String(val))}
+                          placeholder="Attribute (e.g. RAM)"
+                          className="bg-white/10 border-white/20 text-white flex-1"
+                        />
+                        <Input
+                          value={String(val)}
+                          onChange={(e) => setVariantAttribute(index, key, key, e.target.value)}
+                          placeholder="Value (e.g. 16GB)"
+                          className="bg-white/10 border-white/20 text-white flex-1"
+                        />
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="text-red-400 hover:text-red-300"
+                          onClick={() => removeVariantAttribute(index, key)}
+                        >
+                          <X className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    ))}
+                    {Object.keys(v.attributes || {}).length === 0 && (
+                      <p className="text-xs text-text-secondary">No attributes — e.g. RAM: 16GB, Storage: 512GB, Color: Black</p>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+                    <div>
+                      <Label className="text-white/80 mb-1 block text-xs">Price (EGP)</Label>
+                      <Input
+                        type="number"
+                        step="0.01"
+                        value={v.price}
+                        onChange={(e) => updateVariant(index, { price: e.target.value })}
+                        className="bg-white/10 border-white/20 text-white"
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-white/80 mb-1 block text-xs">Source Price (EGP)</Label>
+                      <Input
+                        type="number"
+                        step="0.01"
+                        value={v.originalPrice}
+                        onChange={(e) => updateVariant(index, { originalPrice: e.target.value })}
+                        className="bg-white/10 border-white/20 text-white"
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-white/80 mb-1 block text-xs">Stock</Label>
+                      <Input
+                        type="number"
+                        value={v.stock}
+                        onChange={(e) => updateVariant(index, { stock: e.target.value })}
+                        className="bg-white/10 border-white/20 text-white"
+                      />
+                    </div>
+                    <div>
+                      <Label className="text-white/80 mb-1 block text-xs">Condition</Label>
+                      <select
+                        value={v.condition}
+                        onChange={(e) => updateVariant(index, { condition: e.target.value })}
+                        className="w-full px-3 py-2 rounded-lg bg-white/10 border border-white/20 text-white text-sm focus:outline-none focus:border-accent-primary/50"
+                      >
+                        <option value="">Same as product</option>
+                        <option value="new">New</option>
+                        <option value="used">Used</option>
+                        <option value="refurbished">Refurbished</option>
+                        <option value="open-box">Open Box</option>
+                      </select>
+                    </div>
+                    <div>
+                      <Label className="text-white/80 mb-1 block text-xs">Status</Label>
+                      <select
+                        value={v.status}
+                        onChange={(e) => updateVariant(index, { status: e.target.value })}
+                        className="w-full px-3 py-2 rounded-lg bg-white/10 border border-white/20 text-white text-sm focus:outline-none focus:border-accent-primary/50"
+                      >
+                        <option value="active">Published</option>
+                        <option value="draft">Draft (hidden)</option>
+                        <option value="archived">Archived (hidden)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      id={`variant-available-${index}`}
+                      checked={v.available}
+                      onChange={(e) => updateVariant(index, { available: e.target.checked })}
+                      className="w-4 h-4"
+                    />
+                    <Label htmlFor={`variant-available-${index}`} className="text-white/80 text-xs">
+                      Available for purchase (uncheck to show as unavailable)
+                    </Label>
+                  </div>
+
+                  <div>
+                    <Label className="text-white/80 mb-1 block text-xs">Variant Images (one URL per line — overrides product images when set)</Label>
+                    <Textarea
+                      value={v.imagesText}
+                      onChange={(e) => updateVariant(index, { imagesText: e.target.value })}
+                      className="bg-white/10 border-white/20 text-white min-h-[60px] font-mono text-xs"
+                      placeholder={'https://.../variant-image.jpg'}
+                    />
+                  </div>
+                </div>
+              ))}
             </CardContent>
           </Card>
 

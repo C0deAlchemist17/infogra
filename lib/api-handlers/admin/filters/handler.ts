@@ -40,8 +40,8 @@ function validate(b: any, partial = false) {
   return null
 }
 
-// Default storefront filters seeded once, mirroring the legacy attribute-system
-// coverage but expressed per department so isolation is explicit.
+// Default storefront filters seeded once. filter-configs is the single
+// authoritative source for public storefront filters.
 type SeedConfig = Partial<FilterConfig> & Pick<FilterConfig, 'key' | 'labelEn' | 'type' | 'departments' | 'displayOrder'>
 // Keys mirror the real spec keys found in the catalog (verified against
 // data/storage/products.json). Brand/condition/price stay on dedicated facets.
@@ -51,8 +51,8 @@ const SEED: SeedConfig[] = [
   { key: 'Color', labelEn: 'Color', labelAr: 'اللون', type: 'multi-select', departments: ['computers', 'laptops', 'mobile', 'other'], displayOrder: 3, visible: true, showOnCards: false, showOnDetail: true },
   { key: 'Status', labelEn: 'Status', labelAr: 'الحالة', type: 'multi-select', departments: ['computers', 'laptops', 'mobile', 'other'], displayOrder: 4, visible: true, showOnCards: true, showOnDetail: true },
   { key: 'Processor', labelEn: 'Processor', labelAr: 'المعالج', type: 'multi-select', departments: ['laptops'], displayOrder: 5, visible: true, searchable: true, showOnCards: false, showOnDetail: true },
-  { key: 'Ram', labelEn: 'RAM', type: 'multi-select', departments: ['laptops'], displayOrder: 6, visible: true, showOnCards: true, showOnDetail: true },
-  { key: 'Hard Drive', labelEn: 'Storage', labelAr: 'التخزين', type: 'multi-select', departments: ['laptops'], displayOrder: 7, visible: true, showOnCards: true, showOnDetail: true },
+  { key: 'Ram', labelEn: 'RAM', labelAr: 'الرام', type: 'range', unit: 'GB', departments: ['laptops'], displayOrder: 6, visible: true, showOnCards: true, showOnDetail: true },
+  { key: 'Hard Drive', labelEn: 'Storage', labelAr: 'التخزين', type: 'range', unit: 'GB', departments: ['laptops'], displayOrder: 7, visible: true, showOnCards: true, showOnDetail: true },
   { key: 'Video Graphics', labelEn: 'Graphics', labelAr: 'كرت الشاشة', type: 'multi-select', departments: ['laptops'], displayOrder: 8, visible: true, showOnCards: false, showOnDetail: true },
   { key: 'Display', labelEn: 'Screen', labelAr: 'الشاشة', type: 'multi-select', departments: ['laptops', 'mobile'], displayOrder: 9, visible: true, showOnCards: false, showOnDetail: true },
   { key: 'Operating System', labelEn: 'OS', labelAr: 'نظام التشغيل', type: 'multi-select', departments: ['laptops', 'mobile'], displayOrder: 10, visible: true, showOnDetail: true },
@@ -61,6 +61,9 @@ const SEED: SeedConfig[] = [
   { key: 'Compatible With', labelEn: 'Compatible With', labelAr: 'متوافق مع', type: 'multi-select', departments: ['computers', 'mobile', 'other'], displayOrder: 13, visible: true, showOnDetail: true },
   { key: 'Interface', labelEn: 'Interface', labelAr: 'المنفذ', type: 'multi-select', departments: ['computers'], displayOrder: 14, visible: true, showOnDetail: true },
   { key: 'Warranty', labelEn: 'Warranty', labelAr: 'الضمان', type: 'multi-select', departments: ['computers', 'laptops', 'mobile', 'other'], displayOrder: 15, visible: true, showOnDetail: true },
+  { key: 'Ram', labelEn: 'RAM', labelAr: 'الرام', type: 'range', unit: 'GB', departments: ['computers'], displayOrder: 6.5, visible: true, showOnCards: true, showOnDetail: true },
+  { key: 'Hard Drive', labelEn: 'Storage', labelAr: 'التخزين', type: 'range', unit: 'GB', departments: ['computers'], displayOrder: 7.5, visible: true, showOnCards: true, showOnDetail: true },
+  { key: 'Screen Size', labelEn: 'Screen Size', labelAr: 'حجم الشاشة', type: 'range', unit: 'inch', departments: ['computers', 'laptops'], displayOrder: 8.5, visible: true, showOnCards: true, showOnDetail: true },
 ]
 
 async function ensureSeeded() {

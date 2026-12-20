@@ -83,20 +83,6 @@ function FilterPreview() {
                 <li key={p.id} className="truncate">{p.name} <span className="text-white/30">— {p.department}</span></li>
               ))}
             </ul>
-            {data.legacyCoverage && (
-              <div className="mt-4 rounded-lg border border-white/10 bg-white/[0.03] p-3 text-xs">
-                <p className="font-medium text-white/70 mb-1">Legacy attribute-system migration</p>
-                <p className="text-white/50">
-                  {data.legacyCoverage.coveredByConfigs.length}/{data.legacyCoverage.totalLegacyKeys} legacy keys covered by filter configs.
-                </p>
-                {data.legacyCoverage.missingFromConfigs.length > 0 && (
-                  <p className="mt-1 text-amber-400/80">
-                    Not covered: {data.legacyCoverage.missingFromConfigs.slice(0, 10).join(', ')}
-                    {data.legacyCoverage.missingFromConfigs.length > 10 ? ` +${data.legacyCoverage.missingFromConfigs.length - 10} more` : ''}
-                  </p>
-                )}
-              </div>
-            )}
           </div>
         </div>
       )}

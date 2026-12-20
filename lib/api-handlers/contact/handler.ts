@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { createHash, randomBytes } from 'crypto'
+import { createEntity, listEntities, updateEntity } from '@/lib/admin/store'
 
 const RATE_LIMIT = new Map<string, { count: number; resetAt: number }>()
 const MAX_REQUESTS = 5
@@ -83,6 +85,39 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Message is too long.' }, { status: 400 })
     }
 
+    // Persist first — an enquiry must never be lost because email fails.
+    const fingerprint = createHash('sha256')
+      .update([email.trim().toLowerCase(), subject.trim().toLowerCase(), message.trim()].join('|'))
+      .digest('hex')
+
+    // Duplicate guard: identical enquiry within the window is not re-saved
+    // or re-sent — prevents spam retries and duplicate admin entries.
+    const DEDUPE_WINDOW_MS = 15 * 60 * 1000
+    const existing = await listEntities<any>('contact-enquiries')
+    const duplicate = existing.find(
+      (e) => e.fingerprint === fingerprint && Date.now() - new Date(e.createdAt).getTime() < DEDUPE_WINDOW_MS
+    )
+    if (duplicate) {
+      return NextResponse.json({ success: true, duplicate: true, emailDelivered: duplicate.emailStatus === 'sent' })
+    }
+
+    const enquiryId = `enq-${Date.now().toString(36)}-${randomBytes(3).toString('hex')}`
+    const now = new Date().toISOString()
+    await createEntity('contact-enquiries', {
+      id: enquiryId,
+      name: name.trim(),
+      email: email.trim(),
+      phone: phone?.trim() || '',
+      company: company?.trim() || '',
+      subject: subject.trim(),
+      message: message.trim(),
+      fingerprint,
+      status: 'new',
+      emailStatus: 'pending',
+      createdAt: now,
+      updatedAt: now,
+    })
+
     const toEmail = process.env.CONTACT_TO_EMAIL || 'infograofficial1@gmail.com'
     const fromEmail = process.env.CONTACT_FROM_EMAIL || 'INFOGRA Contact <onboarding@resend.dev>'
 
@@ -111,20 +146,22 @@ export async function POST(request: NextRequest) {
       replyTo: email.trim(),
     })
 
+    // Record delivery outcome separately from enquiry persistence.
+    await updateEntity<any>('contact-enquiries', enquiryId, {
+      emailStatus: result.ok ? 'sent' : result.reason,
+      emailSentAt: result.ok ? new Date().toISOString() : undefined,
+      updatedAt: new Date().toISOString(),
+    })
+
     if (!result.ok) {
-      // Honest failure — never pretend the message was delivered.
-      console.error('[Contact] Delivery failed:', result.reason)
-      return NextResponse.json(
-        {
-          error: 'خدمة الرسائل غير متاحة مؤقتاً. يرجى المحاولة لاحقاً أو التواصل معنا عبر واتساب. / Our messaging service is temporarily unavailable. Please try again later or reach us on WhatsApp.',
-          code: 'delivery_unavailable',
-        },
-        { status: 503 }
-      )
+      // The enquiry is safely stored and visible to admins; only the email
+      // notification failed. Report honestly but do not lose the message.
+      console.error('[Contact] Delivery failed (enquiry saved):', result.reason)
+      return NextResponse.json({ success: true, emailDelivered: false, code: 'email_failed' })
     }
 
     console.log('[Contact] Message delivered:', { to: toEmail, subject: subject.trim().slice(0, 80) })
-    return NextResponse.json({ success: true })
+    return NextResponse.json({ success: true, emailDelivered: true })
   } catch (error) {
     console.error('Contact form API error:', error)
     return NextResponse.json({ error: 'Failed to process request.' }, { status: 500 })

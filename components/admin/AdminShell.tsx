@@ -60,6 +60,7 @@ const NAV: NavSection[] = [
       { name: 'All Services', href: '/admin/services' },
       { name: 'Service Categories', href: '/admin/service-categories' },
       { name: 'Service Requests', href: '/admin/service-requests' },
+      { name: 'Contact Messages', href: '/admin/messages' },
     ],
   },
   {
