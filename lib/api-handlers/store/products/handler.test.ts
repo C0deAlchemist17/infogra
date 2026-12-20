@@ -111,11 +111,11 @@ describe('store product filters', () => {
     const computerIds = new Set(computers.products.map((p: { id: string }) => p.id))
     const laptopIds = new Set(laptops.products.map((p: { id: string }) => p.id))
     const mobileIds = new Set(mobile.products.map((p: { id: string }) => p.id))
-    for (const id of computerIds) {
+    for (const id of Array.from(computerIds)) {
       expect(laptopIds.has(id)).toBe(false)
       expect(mobileIds.has(id)).toBe(false)
     }
-    for (const id of laptopIds) expect(mobileIds.has(id)).toBe(false)
+    for (const id of Array.from(laptopIds)) expect(mobileIds.has(id)).toBe(false)
   })
 
   it('does not expose supplier pricing internals to customers', async () => {

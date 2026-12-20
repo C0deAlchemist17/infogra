@@ -13,7 +13,7 @@ describe('Kimo catalog reconciliation', () => {
     expect(inferCategory({ product_type: 'LAPTOP BAG', title: 'Laptop Bag' })).toBe('accessories')
   })
 
-  it('uses the lowest available variant price and applies the 2% markup to sale and compare prices', () => {
+  it('uses the lowest available variant price and applies KIMO_PRICE_RULES_V1 (+100 for new >100 EGP)', () => {
     const product = mapKimoProduct({
       handle: 'variant-product',
       title: 'Variant Product',
@@ -28,8 +28,9 @@ describe('Kimo catalog reconciliation', () => {
       body_html: '<p>Wireless mouse</p>',
     }, undefined, [], '2025-01-01T00:00:00.000Z')
 
-    expect(product.price).toBe(510)
-    expect(product.originalPrice).toBe(586.5)
+    expect(product.price).toBe(600)
+    expect(product.originalPrice).toBe(600)
+    expect(product.priceCalculation.rule).toBe('new-plus-100')
     expect(product.sourceMetadata.sourcePrice).toBe(500)
     expect(product.sku).toBe('B')
     expect(product.stock).toBe(100)
@@ -60,7 +61,8 @@ describe('Kimo catalog reconciliation', () => {
 
     expect(result.products).toHaveLength(1)
     expect(result.products[0].sourceMetadata.source).toBe('Kimo Store')
-    expect(result.products[0].price).toBe(102)
+    expect(result.products[0].price).toBeNull()
+    expect(result.products[0].priceReview).toBe('new-exactly-100')
     expect(result.products[0].stock).toBe(0)
     expect(result.categories).toMatchObject([{ id: 'speakers', productCount: 1 }])
     expect(result.brands).toMatchObject([{ name: 'Example' }])

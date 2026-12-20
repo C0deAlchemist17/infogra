@@ -43,6 +43,13 @@ import * as testImport from '@/lib/api-handlers/test-import/handler'
 import * as testImport100 from '@/lib/api-handlers/test-import-100/handler'
 import * as testImport25 from '@/lib/api-handlers/test-import-25/handler'
 import * as testKimoScraper from '@/lib/api-handlers/test-kimo-scraper/handler'
+import * as adminServices from '@/lib/api-handlers/admin/services/handler'
+import * as adminServiceCategories from '@/lib/api-handlers/admin/service-categories/handler'
+import * as adminServiceRequests from '@/lib/api-handlers/admin/service-requests/handler'
+import * as adminActivity from '@/lib/api-handlers/admin/activity/handler'
+import * as adminOverview from '@/lib/api-handlers/admin/overview/handler'
+import * as publicServices from '@/lib/api-handlers/services/handler'
+import * as publicServiceRequests from '@/lib/api-handlers/service-requests/handler'
 
 type ApiMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' | 'OPTIONS'
 type ApiHandler = (request: NextRequest) => Response | Promise<Response>
@@ -65,6 +72,13 @@ const apiRoutes: Record<string, ApiRoute> = {
   'admin/products/stock-transfers': adminProductsStockTransfers,
   'admin/products/suppliers': adminProductsSuppliers,
   'admin/products/tags': adminProductsTags,
+  'admin/services': adminServices,
+  'admin/service-categories': adminServiceCategories,
+  'admin/service-requests': adminServiceRequests,
+  'admin/activity': adminActivity,
+  'admin/overview': adminOverview,
+  services: publicServices,
+  'service-requests': publicServiceRequests,
   'ai/shopping-tools': aiShoppingTools,
   'batch-kimo-import': batchKimoImport,
   contact,

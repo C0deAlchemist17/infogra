@@ -1,14 +1,51 @@
 'use client'
 
+import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { useScrollTrigger } from '@/hooks/useScrollTrigger'
 import { useCustomCursor } from '@/hooks/useCustomCursor'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Code, Smartphone, Palette, Megaphone, Brain, Cloud, Cpu, BarChart, ArrowRight, Sparkles, CheckCircle, ChevronRight, Zap, Globe } from 'lucide-react'
+import { Code, Smartphone, Palette, Megaphone, Brain, Cloud, Cpu, BarChart, ArrowRight, Sparkles, CheckCircle, ChevronRight, Zap, Globe, Wrench } from 'lucide-react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { useLanguage } from '@/providers/LanguageProvider'
+import ServiceRequestForm from '@/components/services/ServiceRequestForm'
+
+const GRADIENTS = ['from-blue-500 to-cyan-500', 'from-purple-500 to-pink-500', 'from-pink-500 to-rose-500', 'from-orange-500 to-amber-500', 'from-emerald-500 to-teal-500', 'from-indigo-500 to-blue-500']
+
+function dynamicServicePrice(s: any) {
+  switch (s.priceDisplay) {
+    case 'exact': return `${s.priceFixed ?? '—'} EGP`
+    case 'starting': return `from ${s.priceStarting ?? '—'} EGP`
+    case 'range': return `${s.priceMin ?? '—'}–${s.priceMax ?? '—'} EGP`
+    default: return 'Request a quote'
+  }
+}
+
+function toServiceCard(s: any, i: number) {
+  const price = dynamicServicePrice(s)
+  const duration = s.estimatedDurationMax ? `Up to ${Math.round(s.estimatedDurationMax / 60)}h` : ''
+  const features = [price, duration, s.warrantyAvailable ? `Warranty: ${s.warrantyDuration || 'available'}` : ''].filter(Boolean)
+  return {
+    id: s.slug || s.id,
+    requestId: s.id,
+    requestName: s.nameEn,
+    icon: Wrench,
+    image: s.mainImage || s.images?.[0] || '/assets/img/work-2.png',
+    imageFit: 'cover',
+    imageAlt: s.nameEn,
+    imageAltAr: s.nameAr || s.nameEn,
+    title: s.nameEn,
+    titleAr: s.nameAr || s.nameEn,
+    description: s.shortDescription || s.description || '',
+    descriptionAr: s.shortDescription || s.description || '',
+    features,
+    featuresAr: features,
+    gradient: GRADIENTS[i % GRADIENTS.length],
+    stats: { projects: '—', satisfaction: '—' },
+  }
+}
 
 const services = [
   {
@@ -153,10 +190,24 @@ export default function ServicesPage() {
   const { elementRef: servicesRef, hasBeenVisible: servicesVisible } = useScrollTrigger({ threshold: 0.1, triggerOnce: true })
   const { elementRef: processRef, hasBeenVisible: processVisible } = useScrollTrigger({ threshold: 0.1, triggerOnce: true })
   const { elementRef: ctaRef, hasBeenVisible: ctaVisible } = useScrollTrigger({ threshold: 0.1, triggerOnce: true })
-  
+
   const { addHoverEffect, removeHoverEffect } = useCustomCursor()
   const { locale, isRTL } = useLanguage()
   const ar = locale === 'ar'
+
+  const [dynamicServices, setDynamicServices] = useState<any[] | null>(null)
+  const [requestTarget, setRequestTarget] = useState<{ id: string; name: string } | null>(null)
+
+  useEffect(() => {
+    fetch('/api/services')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (d?.services?.length) setDynamicServices(d.services) })
+      .catch(() => {})
+  }, [])
+
+  const displayServices = dynamicServices
+    ? dynamicServices.map(toServiceCard)
+    : services
 
   return (
     <div className="min-h-screen bg-background-primary">
@@ -227,7 +278,7 @@ export default function ServicesPage() {
       <section ref={servicesRef} className="relative py-24">
         <div className="container mx-auto px-8">
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {services.map((service, index) => (
+            {displayServices.map((service, index) => (
               <motion.div
                 key={service.id}
                 id={service.id}
@@ -281,7 +332,15 @@ export default function ServicesPage() {
                           <div className="text-caption text-text-tertiary">{ar ? 'رضا العملاء' : 'Satisfaction'}</div>
                         </div>
                       </div>
-                      <ChevronRight className="w-5 h-5 text-text-tertiary group-hover:text-accent-primary group-hover:translate-x-1 transition-all" />
+                      <div className="flex items-center gap-2">
+                        {(service as any).requestId && (
+                          <Button size="sm" variant="outline" className="border-accent-primary/50 text-accent-primary hover:bg-accent-primary/10"
+                            onClick={(e) => { e.preventDefault(); setRequestTarget({ id: (service as any).requestId, name: service.title }) }}>
+                            {ar ? 'اطلب الخدمة' : 'Request'}
+                          </Button>
+                        )}
+                        <ChevronRight className="w-5 h-5 text-text-tertiary group-hover:text-accent-primary group-hover:translate-x-1 transition-all" />
+                      </div>
                     </div>
                   </CardContent>
                 </Card>
@@ -363,6 +422,14 @@ export default function ServicesPage() {
           </motion.div>
         </div>
       </section>
+
+      {requestTarget && (
+        <ServiceRequestForm
+          serviceId={requestTarget.id}
+          serviceName={requestTarget.name}
+          onClose={() => setRequestTarget(null)}
+        />
+      )}
     </div>
   )
 }
